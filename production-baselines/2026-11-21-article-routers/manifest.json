@@ -1,0 +1,549 @@
+{
+  "scope": "Exact source bundle shared by the two named router deployments, sanitized for a public repository. Not an inventory of every deployed function or Hosting release.",
+  "captured_at": "2026-11-21",
+  "source_zip_sha256": "d53661f43c7f839b6e0eaa704330f7993c5b92ef1df3a0c4863796e64e2fd1bf",
+  "comparison_main_commit": "f3a63ccc85f7e4830c103e960f0be319956aad74",
+  "deployments": [
+    {
+      "function": "handleArticleRouting",
+      "revision": "handlearticlerouting-00086-zit",
+      "bucket": "gcf-v2-sources-343812872871-us-central1",
+      "object": "handleArticleRouting/function-source.zip",
+      "generation": "1791810747127006"
+    },
+    {
+      "function": "handleHebrewRouting",
+      "revision": "handlehebrewrouting-00044-vut",
+      "bucket": "gcf-v2-sources-343812872871-us-central1",
+      "object": "handleHebrewRouting/function-source.zip",
+      "generation": "1791810822026666"
+    }
+  ],
+  "files": [
+    {
+      "path": ".eslintrc.js",
+      "deployed_sha256": "e02d02ad79acf005b7e3d480e9a360e21073e82e9ea89866729b743e4033c78e",
+      "status": "exact",
+      "snapshot_sha256": "e02d02ad79acf005b7e3d480e9a360e21073e82e9ea89866729b743e4033c78e"
+    },
+    {
+      "path": ".gitignore",
+      "deployed_sha256": "e7c878f1962b5d93d05eb30ef6cb9f15afd803595a5d47208c7d62c10213d3a9",
+      "status": "exact",
+      "snapshot_sha256": "e7c878f1962b5d93d05eb30ef6cb9f15afd803595a5d47208c7d62c10213d3a9"
+    },
+    {
+      "path": "admin/articles.js",
+      "deployed_sha256": "8ea8ba8664c6de875a997dc6e1097c4e02b2e347d0f61aabcb7a64376a3fb708",
+      "status": "exact",
+      "snapshot_sha256": "8ea8ba8664c6de875a997dc6e1097c4e02b2e347d0f61aabcb7a64376a3fb708"
+    },
+    {
+      "path": "admin/auth.js",
+      "deployed_sha256": "6151326cb2a7ad48125c2938c414e0b32b23ff69f4a12ce18e7d8cf5ca1d04ec",
+      "status": "exact",
+      "snapshot_sha256": "6151326cb2a7ad48125c2938c414e0b32b23ff69f4a12ce18e7d8cf5ca1d04ec"
+    },
+    {
+      "path": "admin/email/admin.js",
+      "deployed_sha256": "be859b98063717d6364e6e3676de5449d81bc00e4694773e4aceabdeef0b2dda",
+      "status": "exact",
+      "snapshot_sha256": "be859b98063717d6364e6e3676de5449d81bc00e4694773e4aceabdeef0b2dda"
+    },
+    {
+      "path": "admin/email/campaigns.js",
+      "deployed_sha256": "1cae80e29643d668f92955c5ff77c0e7c8fcf6770fbd076645f71e0f1d883351",
+      "status": "exact",
+      "snapshot_sha256": "1cae80e29643d668f92955c5ff77c0e7c8fcf6770fbd076645f71e0f1d883351"
+    },
+    {
+      "path": "admin/email/db.js",
+      "deployed_sha256": "db2ecb3976bea9f7cf5a5c4697d9350ebd860cbc32c08313884e1dd50503ddde",
+      "status": "exact",
+      "snapshot_sha256": "db2ecb3976bea9f7cf5a5c4697d9350ebd860cbc32c08313884e1dd50503ddde"
+    },
+    {
+      "path": "admin/email/index.js",
+      "deployed_sha256": "75aa76e6484e950b106a4c0e4db86382c14667a54cd2a466c20703a033a189e2",
+      "status": "exact",
+      "snapshot_sha256": "75aa76e6484e950b106a4c0e4db86382c14667a54cd2a466c20703a033a189e2"
+    },
+    {
+      "path": "admin/email/lists.js",
+      "deployed_sha256": "6928947cc246d24cd6776feddfdbc848b11c607f6bb1fe65ff5feb7d7e855c2c",
+      "status": "exact",
+      "snapshot_sha256": "6928947cc246d24cd6776feddfdbc848b11c607f6bb1fe65ff5feb7d7e855c2c"
+    },
+    {
+      "path": "admin/email/nodemailer-sending.js",
+      "deployed_sha256": "6f351a42a1ece7e3446289a713fe032a4af5116c56ea896760426c2747e796ea",
+      "status": "exact",
+      "snapshot_sha256": "6f351a42a1ece7e3446289a713fe032a4af5116c56ea896760426c2747e796ea"
+    },
+    {
+      "path": "admin/email/sending.js",
+      "deployed_sha256": "f72bc841646243b4e243f25e2f0a0f848f9675d713176248d65464e9b887af1d",
+      "status": "exact",
+      "snapshot_sha256": "f72bc841646243b4e243f25e2f0a0f848f9675d713176248d65464e9b887af1d"
+    },
+    {
+      "path": "admin/email/service-account-email.js",
+      "deployed_sha256": "4f9b0d917022365547896b161243677b5866265c69e0697071ffdc90fb8755e9",
+      "status": "exact",
+      "snapshot_sha256": "4f9b0d917022365547896b161243677b5866265c69e0697071ffdc90fb8755e9"
+    },
+    {
+      "path": "admin/email/subscribers.js",
+      "deployed_sha256": "8fed995bcb820a6862fd198429426885cf662f11579daef7730e61c70947485c",
+      "status": "exact",
+      "snapshot_sha256": "8fed995bcb820a6862fd198429426885cf662f11579daef7730e61c70947485c"
+    },
+    {
+      "path": "admin/email/templates.js",
+      "deployed_sha256": "7a25ec00759beaf29c8b0be8006622b67179215f136efb692362a04a73155f4d",
+      "status": "exact",
+      "snapshot_sha256": "7a25ec00759beaf29c8b0be8006622b67179215f136efb692362a04a73155f4d"
+    },
+    {
+      "path": "admin/email/tracking.js",
+      "deployed_sha256": "2ca03c79103b825c519af18c826708b2e82ba08050b27f7a58ed0990bd43e51a",
+      "status": "exact",
+      "snapshot_sha256": "2ca03c79103b825c519af18c826708b2e82ba08050b27f7a58ed0990bd43e51a"
+    },
+    {
+      "path": "admin/email/workflows.js",
+      "deployed_sha256": "5f4fa3c516bc6f6c6fbceb990fe794ffae9a3e7b236781eeb51af93b249dd7d0",
+      "status": "exact",
+      "snapshot_sha256": "5f4fa3c516bc6f6c6fbceb990fe794ffae9a3e7b236781eeb51af93b249dd7d0"
+    },
+    {
+      "path": "admin/uploads.js",
+      "deployed_sha256": "61a2c18dced5b28a40485aba9baed0777d7903907fd9c9e77fe7452e5b36f52e",
+      "status": "exact",
+      "snapshot_sha256": "61a2c18dced5b28a40485aba9baed0777d7903907fd9c9e77fe7452e5b36f52e"
+    },
+    {
+      "path": "api/index.js",
+      "deployed_sha256": "4a3b60118516767f32aff1ba16e9d28c130fd07856c9226a4b057e0eee96819c",
+      "status": "exact",
+      "snapshot_sha256": "4a3b60118516767f32aff1ba16e9d28c130fd07856c9226a4b057e0eee96819c"
+    },
+    {
+      "path": "api/routes/admin.js",
+      "deployed_sha256": "ffcccd848dbd73487b03b5773901803a82eee0f51d82b4f860061412f5aad40f",
+      "status": "exact",
+      "snapshot_sha256": "ffcccd848dbd73487b03b5773901803a82eee0f51d82b4f860061412f5aad40f"
+    },
+    {
+      "path": "api/routes/ai.js",
+      "deployed_sha256": "65fc02b1d77125dded98ad5245df7e483aef3b05fea6076289f67f1eb108b9c1",
+      "status": "exact",
+      "snapshot_sha256": "65fc02b1d77125dded98ad5245df7e483aef3b05fea6076289f67f1eb108b9c1"
+    },
+    {
+      "path": "api/routes/articles.js",
+      "deployed_sha256": "ec81f59d743318b053de8e41dd406a5a7affd41fe6c9c96f6b68c92c1261a6c9",
+      "status": "exact",
+      "snapshot_sha256": "ec81f59d743318b053de8e41dd406a5a7affd41fe6c9c96f6b68c92c1261a6c9"
+    },
+    {
+      "path": "api/routes/search.js",
+      "deployed_sha256": "c109eddb2a4333f46ec1f7f7467b6f0beaea58ce894b88a5582bc91e9cd587d7",
+      "status": "exact",
+      "snapshot_sha256": "c109eddb2a4333f46ec1f7f7467b6f0beaea58ce894b88a5582bc91e9cd587d7"
+    },
+    {
+      "path": "api/routes/stocks.js",
+      "deployed_sha256": "af0e6451649e2d1138a0a3d1561c668d4ed10c38e8c4355b7aa89b21d8073dc5",
+      "status": "exact",
+      "snapshot_sha256": "af0e6451649e2d1138a0a3d1561c668d4ed10c38e8c4355b7aa89b21d8073dc5"
+    },
+    {
+      "path": "batchArticleGenerator.js",
+      "deployed_sha256": "3a2f8762123d7d5cfddba65916b24290e7e1624611ed70d536f576111a30c51e",
+      "status": "exact",
+      "snapshot_sha256": "3a2f8762123d7d5cfddba65916b24290e7e1624611ed70d536f576111a30c51e"
+    },
+    {
+      "path": "callable/admin.js",
+      "deployed_sha256": "122bbe6f874e5250fc9725b3c34d72275f9de368b461434e18c88a6ee9122787",
+      "status": "exact",
+      "snapshot_sha256": "122bbe6f874e5250fc9725b3c34d72275f9de368b461434e18c88a6ee9122787"
+    },
+    {
+      "path": "callable/ai.js",
+      "deployed_sha256": "1fd028979a25adfa77b3ee90e762f7461082ed1bebf0efd9e62e43c2882bc581",
+      "status": "exact",
+      "snapshot_sha256": "1fd028979a25adfa77b3ee90e762f7461082ed1bebf0efd9e62e43c2882bc581"
+    },
+    {
+      "path": "callable/proxies.js",
+      "deployed_sha256": "eb3b60784ff064aa1f216834401f46d9a878752dae1550ea5e97e93139a5f66b",
+      "status": "exact",
+      "snapshot_sha256": "eb3b60784ff064aa1f216834401f46d9a878752dae1550ea5e97e93139a5f66b"
+    },
+    {
+      "path": "callable/search.js",
+      "deployed_sha256": "5dd4fde988613de1ecdc7fdb2c6f53d0cc7e9e63b0b096cf441c6c8c9e1c2115",
+      "status": "exact",
+      "snapshot_sha256": "5dd4fde988613de1ecdc7fdb2c6f53d0cc7e9e63b0b096cf441c6c8c9e1c2115"
+    },
+    {
+      "path": "callable/socialRadar.js",
+      "deployed_sha256": "a4e16e1f2225d6e01113c1712ab4a1a3d4e32e435f01ed67712762a60990dc2f",
+      "status": "redacted",
+      "snapshot_sha256": "3fa031355134a20ed87ab4115f0c979f81a53a94735322b4805b0b09704c13cd",
+      "redacted_literal_occurrences": 1
+    },
+    {
+      "path": "callable/tools.js",
+      "deployed_sha256": "19476ba29e6de3c648b8a70575229e772e4e2711f13ef94bd294704947289610",
+      "status": "exact",
+      "snapshot_sha256": "19476ba29e6de3c648b8a70575229e772e4e2711f13ef94bd294704947289610"
+    },
+    {
+      "path": "config.js",
+      "deployed_sha256": "55548c866d9d4061f24e07fc6ab01920c061ae2deec346953e243d627202acc1",
+      "status": "exact",
+      "snapshot_sha256": "55548c866d9d4061f24e07fc6ab01920c061ae2deec346953e243d627202acc1"
+    },
+    {
+      "path": "dailyCatalogScraper.js",
+      "deployed_sha256": "770582ccb4831e7d6987d5fa30c29c27bf44d8eaaaaed8e15ba5680a2b72e6ca",
+      "status": "exact",
+      "snapshot_sha256": "770582ccb4831e7d6987d5fa30c29c27bf44d8eaaaaed8e15ba5680a2b72e6ca"
+    },
+    {
+      "path": "email/campaigns.js",
+      "deployed_sha256": "0a2152bbc4b4d44b7c7ca831baf402d1a2ed3c130dcec435661dbe83d63c221f",
+      "status": "exact",
+      "snapshot_sha256": "0a2152bbc4b4d44b7c7ca831baf402d1a2ed3c130dcec435661dbe83d63c221f"
+    },
+    {
+      "path": "email/lists.js",
+      "deployed_sha256": "fee42a34f93b459d493af8a164017053f48d7ece60d6a374d3159be85e82ae81",
+      "status": "exact",
+      "snapshot_sha256": "fee42a34f93b459d493af8a164017053f48d7ece60d6a374d3159be85e82ae81"
+    },
+    {
+      "path": "email/schedulers.js",
+      "deployed_sha256": "3fe2d6abbb9815e517d69bfae1b6318b295ee64f21e744768fdcb0a3e4f95d53",
+      "status": "exact",
+      "snapshot_sha256": "3fe2d6abbb9815e517d69bfae1b6318b295ee64f21e744768fdcb0a3e4f95d53"
+    },
+    {
+      "path": "email/sending.js",
+      "deployed_sha256": "24a6de5b056c7fd8749a556c0255bc646a439abf941e0cd66aba3d524f9f5019",
+      "status": "exact",
+      "snapshot_sha256": "24a6de5b056c7fd8749a556c0255bc646a439abf941e0cd66aba3d524f9f5019"
+    },
+    {
+      "path": "email/subscribers.js",
+      "deployed_sha256": "a65a839826c2085a02a92d0e85d82890dd9513d69eddb3d50ed271a5e9a8ae5c",
+      "status": "exact",
+      "snapshot_sha256": "a65a839826c2085a02a92d0e85d82890dd9513d69eddb3d50ed271a5e9a8ae5c"
+    },
+    {
+      "path": "email/templates/newsletter-dispatch-en.html",
+      "deployed_sha256": "f76cac6651b144bc97bb8fb7126fe0106ab56a4e18a0b342752cce41d126920a",
+      "status": "exact",
+      "snapshot_sha256": "f76cac6651b144bc97bb8fb7126fe0106ab56a4e18a0b342752cce41d126920a"
+    },
+    {
+      "path": "email/templates/newsletter-dispatch-he.html",
+      "deployed_sha256": "b6c1a9be232703d43dac894b115060c3d4b73e026154d61150207b54a1f45721",
+      "status": "exact",
+      "snapshot_sha256": "b6c1a9be232703d43dac894b115060c3d4b73e026154d61150207b54a1f45721"
+    },
+    {
+      "path": "email/templates.js",
+      "deployed_sha256": "6904d62bb627b22687abfa0c1bf83f90f6ff0539e37795a94c00826cbe972c16",
+      "status": "exact",
+      "snapshot_sha256": "6904d62bb627b22687abfa0c1bf83f90f6ff0539e37795a94c00826cbe972c16"
+    },
+    {
+      "path": "email/tracking.js",
+      "deployed_sha256": "905d9d2fdca9db388a382d2db181cca55986934f251e830c31d3a5192baeeb81",
+      "status": "exact",
+      "snapshot_sha256": "905d9d2fdca9db388a382d2db181cca55986934f251e830c31d3a5192baeeb81"
+    },
+    {
+      "path": "email/workflows.js",
+      "deployed_sha256": "6920561e0eed71c0ce8df74866cf7b2ceaf3d11d7670bdbac395cfb8b4247d6e",
+      "status": "exact",
+      "snapshot_sha256": "6920561e0eed71c0ce8df74866cf7b2ceaf3d11d7670bdbac395cfb8b4247d6e"
+    },
+    {
+      "path": "email-function.js",
+      "deployed_sha256": "36b5dcb697d0cb643fd03adf7441d1019483e4733e513000127061497c9b2785",
+      "status": "exact",
+      "snapshot_sha256": "36b5dcb697d0cb643fd03adf7441d1019483e4733e513000127061497c9b2785"
+    },
+    {
+      "path": "http/hebrew-routing.js",
+      "deployed_sha256": "61b887bb6d2acb50f70fab52317779a757aecd20f770186ea16a8cc7bf6cf94b",
+      "status": "exact",
+      "snapshot_sha256": "61b887bb6d2acb50f70fab52317779a757aecd20f770186ea16a8cc7bf6cf94b"
+    },
+    {
+      "path": "http/legacy.js",
+      "deployed_sha256": "2f9a8fd93a59563029558c861f1864cd3537edbc673154f92202fed3f02a5d3a",
+      "status": "exact",
+      "snapshot_sha256": "2f9a8fd93a59563029558c861f1864cd3537edbc673154f92202fed3f02a5d3a"
+    },
+    {
+      "path": "http/newsFetcher.js",
+      "deployed_sha256": "4c02c9ac949dedb4f6f809f8de2db4d97d557736534547fe457c5c948214af76",
+      "status": "exact",
+      "snapshot_sha256": "4c02c9ac949dedb4f6f809f8de2db4d97d557736534547fe457c5c948214af76"
+    },
+    {
+      "path": "http/routing.js",
+      "deployed_sha256": "f6635eb53f70d275c3b16033387bcfaa68f5d64419247ed5d08b1d8e480adb53",
+      "status": "exact",
+      "snapshot_sha256": "f6635eb53f70d275c3b16033387bcfaa68f5d64419247ed5d08b1d8e480adb53"
+    },
+    {
+      "path": "http/routing.js.may30backup",
+      "deployed_sha256": "f8cfc64728924ae4b829695651610e0c2db3f01db083a0e71be6849e1b3fa8a7",
+      "status": "exact",
+      "snapshot_sha256": "f8cfc64728924ae4b829695651610e0c2db3f01db083a0e71be6849e1b3fa8a7"
+    },
+    {
+      "path": "http/sitemap.js",
+      "deployed_sha256": "251314bf54aa97898036be9f3b8350cd434652e97241a6efdad18c78035a3b57",
+      "status": "exact",
+      "snapshot_sha256": "251314bf54aa97898036be9f3b8350cd434652e97241a6efdad18c78035a3b57"
+    },
+    {
+      "path": "index.js",
+      "deployed_sha256": "0122671ee534bc2f054ed5ece4e1f1568e54f33ba758253f30a1bf32242b4e1c",
+      "status": "exact",
+      "snapshot_sha256": "0122671ee534bc2f054ed5ece4e1f1568e54f33ba758253f30a1bf32242b4e1c"
+    },
+    {
+      "path": "index.js.backup",
+      "deployed_sha256": "47cb7c9a2dac4c985ab3c16c2c2413bde4fb15972a5b35c789f4c0031d257305",
+      "status": "exact",
+      "snapshot_sha256": "47cb7c9a2dac4c985ab3c16c2c2413bde4fb15972a5b35c789f4c0031d257305"
+    },
+    {
+      "path": "mcp-demo/client.js",
+      "deployed_sha256": "ba5ee54c463ca93f779a947f7e88254f2c687c592271003e359ce84988470ce2",
+      "status": "exact",
+      "snapshot_sha256": "ba5ee54c463ca93f779a947f7e88254f2c687c592271003e359ce84988470ce2"
+    },
+    {
+      "path": "mcp-demo/package-lock.json",
+      "deployed_sha256": "02042a257b640196695eaaac76a710af4c04879f10fd3d66acdc88c6c5345cc3",
+      "status": "exact",
+      "snapshot_sha256": "02042a257b640196695eaaac76a710af4c04879f10fd3d66acdc88c6c5345cc3"
+    },
+    {
+      "path": "mcp-demo/package.json",
+      "deployed_sha256": "63347d1097e5d4c98da776da5b2ecd5e1adf3bd5f8609a845389fc4cbc73dd1f",
+      "status": "exact",
+      "snapshot_sha256": "63347d1097e5d4c98da776da5b2ecd5e1adf3bd5f8609a845389fc4cbc73dd1f"
+    },
+    {
+      "path": "mcp-demo/server.js",
+      "deployed_sha256": "a2b97d6bb63b3481f7a5bc84a01e28eb469db8b4d82da7c8cac12a9bcd91d3fc",
+      "status": "exact",
+      "snapshot_sha256": "a2b97d6bb63b3481f7a5bc84a01e28eb469db8b4d82da7c8cac12a9bcd91d3fc"
+    },
+    {
+      "path": "middleware/auth.js",
+      "deployed_sha256": "453e4e5535c29e2d30dae545f803637d917fb1e6f1da20598baa9a1ca4b6980a",
+      "status": "exact",
+      "snapshot_sha256": "453e4e5535c29e2d30dae545f803637d917fb1e6f1da20598baa9a1ca4b6980a"
+    },
+    {
+      "path": "package-lock.json",
+      "deployed_sha256": "4d035922712b2887ca7b2b7dedb28f1f07671107a047d5b21d926b61e974f909",
+      "status": "exact",
+      "snapshot_sha256": "4d035922712b2887ca7b2b7dedb28f1f07671107a047d5b21d926b61e974f909"
+    },
+    {
+      "path": "package.json",
+      "deployed_sha256": "dca5567932dd3729cd7d9292c8b75f6f88f8c35d1a89707200081a2d82b4e822",
+      "status": "exact",
+      "snapshot_sha256": "dca5567932dd3729cd7d9292c8b75f6f88f8c35d1a89707200081a2d82b4e822"
+    },
+    {
+      "path": "redditPublisher.js",
+      "deployed_sha256": "0bcdf9a371b189cc9b989136f1048c229279fbd60ef06a12b317af538542b843",
+      "status": "redacted",
+      "snapshot_sha256": "c9e4a4d8d21219b25f2ae2602044c2ff6de4a67b9f76c61dbdf5bf998c81d408",
+      "redacted_literal_occurrences": 3
+    },
+    {
+      "path": "scheduledArticles.js",
+      "deployed_sha256": "9652d106d18a123994e1d5c8ffc8a5462e3f5f0372ca533ea8aeb9effdb85372",
+      "status": "exact",
+      "snapshot_sha256": "9652d106d18a123994e1d5c8ffc8a5462e3f5f0372ca533ea8aeb9effdb85372"
+    },
+    {
+      "path": "schedulers.js",
+      "deployed_sha256": "ff35fc1895e8341ae791fec3c6d48d69901e9f923e1b429a608cea54c3f91aae",
+      "status": "exact",
+      "snapshot_sha256": "ff35fc1895e8341ae791fec3c6d48d69901e9f923e1b429a608cea54c3f91aae"
+    },
+    {
+      "path": "services/articleEnrichmentService.js",
+      "deployed_sha256": "a75df980a86b0dec898d947871d831b1de06647c13bdbdb85335e10fc1edbd49",
+      "status": "exact",
+      "snapshot_sha256": "a75df980a86b0dec898d947871d831b1de06647c13bdbdb85335e10fc1edbd49"
+    },
+    {
+      "path": "services/editorialImageService.js",
+      "deployed_sha256": "31245a48312a1316402053af2447413a7c5f75589da3eb39daf049de23d30210",
+      "status": "exact",
+      "snapshot_sha256": "31245a48312a1316402053af2447413a7c5f75589da3eb39daf049de23d30210"
+    },
+    {
+      "path": "services/firestoreService.js",
+      "deployed_sha256": "c88fd18c953a0f74d7794930a9195ae1de3f491816ed3bdd0baa62b099a248bf",
+      "status": "exact",
+      "snapshot_sha256": "c88fd18c953a0f74d7794930a9195ae1de3f491816ed3bdd0baa62b099a248bf"
+    },
+    {
+      "path": "services/gcpTtsService.js",
+      "deployed_sha256": "37dbfefecf47203ce70a8ac40788ca650fbd535947f3e25d30f7f72db5e557e5",
+      "status": "exact",
+      "snapshot_sha256": "37dbfefecf47203ce70a8ac40788ca650fbd535947f3e25d30f7f72db5e557e5"
+    },
+    {
+      "path": "services/newsService.js",
+      "deployed_sha256": "f16c56e0314df2cc0d259eb4f4f50cf35b81f3e1467944bad435d25961d6f177",
+      "status": "exact",
+      "snapshot_sha256": "f16c56e0314df2cc0d259eb4f4f50cf35b81f3e1467944bad435d25961d6f177"
+    },
+    {
+      "path": "services/pexelsService.js",
+      "deployed_sha256": "dcb3c0f44fcd670a52bb6c6c5ff5149bc1128538f8687e88479073f336b27c93",
+      "status": "exact",
+      "snapshot_sha256": "dcb3c0f44fcd670a52bb6c6c5ff5149bc1128538f8687e88479073f336b27c93"
+    },
+    {
+      "path": "services/socialRadarService.js",
+      "deployed_sha256": "4f656bc3c767f779586693641efeca9b8da9368534e1f38b3fded1b5a262f193",
+      "status": "redacted",
+      "snapshot_sha256": "10163eaff74a95c99aaa826afb6dd211793cbce0268ccfdb03c152f7cdade4c9",
+      "redacted_literal_occurrences": 1
+    },
+    {
+      "path": "services/spotifyService.js",
+      "deployed_sha256": "55ca8e7b84572ee73973c7e44ed286fbc9df2dd8719790e44969b2493630bfc5",
+      "status": "exact",
+      "snapshot_sha256": "55ca8e7b84572ee73973c7e44ed286fbc9df2dd8719790e44969b2493630bfc5"
+    },
+    {
+      "path": "services/unsplashService.js",
+      "deployed_sha256": "b1751749a6014a5e47551fa37b42db37427cf6db310340b0947c81eb3c86a4f2",
+      "status": "exact",
+      "snapshot_sha256": "b1751749a6014a5e47551fa37b42db37427cf6db310340b0947c81eb3c86a4f2"
+    },
+    {
+      "path": "services/videoConcept.js",
+      "deployed_sha256": "f1626779c4eb748fcffbf450be92b3e92d91ff0fc1edf8621da3361355099988",
+      "status": "exact",
+      "snapshot_sha256": "f1626779c4eb748fcffbf450be92b3e92d91ff0fc1edf8621da3361355099988"
+    },
+    {
+      "path": "telegramPublisher.js",
+      "deployed_sha256": "9b85ef8a75f19d6c7aa362cd64f390bc5d8325f9e4783b1e822b0d064aba6b40",
+      "status": "redacted",
+      "snapshot_sha256": "cf59420eec16ebcd8a4e748435651bda87d874fd0d09e9b6ca42588a3e3c3e13",
+      "redacted_literal_occurrences": 2
+    },
+    {
+      "path": "templates/404.html",
+      "deployed_sha256": "7713d1b09c7c77eaeb398c2209cbb00cdc8a3e033577d394351b53ebe57e18aa",
+      "status": "exact",
+      "snapshot_sha256": "7713d1b09c7c77eaeb398c2209cbb00cdc8a3e033577d394351b53ebe57e18aa"
+    },
+    {
+      "path": "templates/article.html",
+      "deployed_sha256": "ceccf6973551c347e689e2bbb5c3c949de1547c5d71ba72bfa2e7fa2da18b999",
+      "status": "exact",
+      "snapshot_sha256": "ceccf6973551c347e689e2bbb5c3c949de1547c5d71ba72bfa2e7fa2da18b999"
+    },
+    {
+      "path": "templates/category.html",
+      "deployed_sha256": "eddb1d0df72c629fb61e5f1d3c2532de69abf6ae3481e2d7e7f8eaacee1ef5cc",
+      "status": "exact",
+      "snapshot_sha256": "eddb1d0df72c629fb61e5f1d3c2532de69abf6ae3481e2d7e7f8eaacee1ef5cc"
+    },
+    {
+      "path": "templates/he/article.html",
+      "deployed_sha256": "3a3f13c6f0a775028019d88e28216cdfbfe3fb43a4f2d9efaaf3507c308f25fa",
+      "status": "exact",
+      "snapshot_sha256": "3a3f13c6f0a775028019d88e28216cdfbfe3fb43a4f2d9efaaf3507c308f25fa"
+    },
+    {
+      "path": "templates/he-article.html",
+      "deployed_sha256": "cc89dd783e0620a3247f47f49484b2ae9e664e59adea413e800663ecbe1dd68d",
+      "status": "exact",
+      "snapshot_sha256": "cc89dd783e0620a3247f47f49484b2ae9e664e59adea413e800663ecbe1dd68d"
+    },
+    {
+      "path": "templates/he-category.html",
+      "deployed_sha256": "ce938e9a79913fc5450136dc7f118a8ee3d8a726617781628d9d832c28756bdc",
+      "status": "exact",
+      "snapshot_sha256": "ce938e9a79913fc5450136dc7f118a8ee3d8a726617781628d9d832c28756bdc"
+    },
+    {
+      "path": "test/dynamicRouting.test.js",
+      "deployed_sha256": "be23bbb5174e179f397640c04c78ade72c29398c162088f3695c9d9761e05761",
+      "status": "exact",
+      "snapshot_sha256": "be23bbb5174e179f397640c04c78ade72c29398c162088f3695c9d9761e05761"
+    },
+    {
+      "path": "test/routing.test.js",
+      "deployed_sha256": "924ed80cf11ae37b8a77745104c157a025f1a7c42d5b325635def37f48e52d31",
+      "status": "exact",
+      "snapshot_sha256": "924ed80cf11ae37b8a77745104c157a025f1a7c42d5b325635def37f48e52d31"
+    },
+    {
+      "path": "test/utils.test.js",
+      "deployed_sha256": "9d55fd2c0710c001738537d65b02f7b0dd222d2ca75ed25e2d2662151f9b6db1",
+      "status": "exact",
+      "snapshot_sha256": "9d55fd2c0710c001738537d65b02f7b0dd222d2ca75ed25e2d2662151f9b6db1"
+    },
+    {
+      "path": "test-function.js",
+      "deployed_sha256": "940ee41935032be056f99ef30675458c2064ea1d5ecda0772a1c4557f12de4e5",
+      "status": "exact",
+      "snapshot_sha256": "940ee41935032be056f99ef30675458c2064ea1d5ecda0772a1c4557f12de4e5"
+    },
+    {
+      "path": "utils.js",
+      "deployed_sha256": "c670d585e91c6e90e0e3dbf812c69cd611a3d6a53b8472b400636ff8f052940f",
+      "status": "exact",
+      "snapshot_sha256": "c670d585e91c6e90e0e3dbf812c69cd611a3d6a53b8472b400636ff8f052940f"
+    },
+    {
+      "path": "welcome.js",
+      "deployed_sha256": "5c3db67331b800cbefd392c34887ff32731a8669c61c1c0ba89a95caae90c458",
+      "status": "exact",
+      "snapshot_sha256": "5c3db67331b800cbefd392c34887ff32731a8669c61c1c0ba89a95caae90c458"
+    },
+    {
+      "path": "youtubePipeline.js",
+      "deployed_sha256": "6ba7d2a2a12a723fe654727f30141c6b556f813c3f6002b2a192a46c1c84d911",
+      "status": "redacted",
+      "snapshot_sha256": "206a1c165f46f2d3a7315d42b0743a7b33a1a4499b2da4d120c89e0456c3187d",
+      "redacted_literal_occurrences": 6
+    },
+    {
+      "path": "youtube_client_secret.json",
+      "deployed_sha256": "c1a6542f00b5ebe37e0d777147ed6fe58fdcdbdd7f4cc7b86d446648cde15bda",
+      "status": "excluded-credential-file"
+    },
+    {
+      "path": "youtube_tokens.json",
+      "deployed_sha256": "7419687aac35f7e366cf50a2cf83508e9e964e28d9bf61c2e95149a7dcc75dea",
+      "status": "excluded-credential-file"
+    }
+  ]
+}

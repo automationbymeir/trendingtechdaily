@@ -1,0 +1,74 @@
+{
+  "excluded_files": [
+    "youtube_client_secret.json",
+    "youtube_tokens.json"
+  ],
+  "code_redactions": [
+    {
+      "file": "telegramPublisher.js",
+      "line": 30,
+      "key": "TELEGRAM_BOT_TOKEN"
+    },
+    {
+      "file": "telegramPublisher.js",
+      "line": 1351,
+      "key": "CARTOON_TEST_ADMIN_KEY fallback"
+    },
+    {
+      "file": "services/socialRadarService.js",
+      "line": 18,
+      "key": "TELEGRAM_BOT_TOKEN"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 33,
+      "key": "IG_ACCESS_TOKEN"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 34,
+      "key": "FB_ACCESS_TOKEN"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 704,
+      "key": "Twitter appKey"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 705,
+      "key": "Twitter appSecret"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 706,
+      "key": "Twitter accessToken"
+    },
+    {
+      "file": "youtubePipeline.js",
+      "line": 707,
+      "key": "Twitter accessSecret"
+    },
+    {
+      "file": "redditPublisher.js",
+      "line": 24,
+      "key": "REDDIT_CLIENT_SECRET"
+    },
+    {
+      "file": "redditPublisher.js",
+      "line": 27,
+      "key": "REDDIT_REFRESH_TOKEN"
+    },
+    {
+      "file": "redditPublisher.js",
+      "line": 295,
+      "key": "CARTOON_TEST_ADMIN_KEY fallback"
+    },
+    {
+      "file": "callable/socialRadar.js",
+      "line": 42,
+      "key": "CARTOON_TEST_ADMIN_KEY fallback"
+    }
+  ],
+  "live_locations": "Excluded credentials exist in the generation-pinned source ZIPs above. Code literals occur in the listed deployed source files. No Secret Manager value/version mapping was verified, and no credential was accessed there or rotated."
+}

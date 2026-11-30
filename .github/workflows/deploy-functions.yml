@@ -1,21 +1,13 @@
-name: Deploy Firebase Functions (targeted HTTP routers)
+name: Deploy Firebase Functions (manual, targeted)
 
+# Note: Automatic Hosting deployments run via deploy.yml on every push to main.
+# To run this workflow, ensure secrets.FIREBASE_SERVICE_ACCOUNT_TRENDINGTECH_DAILY
+# has Cloud Functions Admin, Cloud Run Admin, and Service Account User roles.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'functions/http/**'
-      - 'functions/api/**'
-      - 'functions/admin/articles.js'
-      - 'functions/templates/**'
-      - 'functions/config.js'
-      - 'functions/index.js'
-      - '.github/workflows/deploy-functions.yml'
   workflow_dispatch:
     inputs:
       targets:
-        description: 'firebase --only target, e.g. functions:serveSitemap or functions:handleArticleRouting,functions:handleHebrewRouting'
+        description: 'firebase --only target, e.g. functions:handleEnHomepage,functions:handleArticleRouting,functions:handleHebrewRouting,functions:serveSitemap,functions:api'
         required: true
       dry_run_note:
         description: 'Free-text note for the run log (reason for deploy)'
@@ -42,10 +34,10 @@ jobs:
       - name: Deploy targeted HTTP functions
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/.gcp-sa.json
-          TARGETS: ${{ github.event.inputs.targets || 'functions:handleEnHomepage,functions:handleArticleRouting,functions:handleHebrewRouting,functions:serveSitemap,functions:api' }}
+          TARGETS: ${{ github.event.inputs.targets }}
         run: |
           set -e
           printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT_TRENDINGTECH_DAILY }}' > "$GOOGLE_APPLICATION_CREDENTIALS"
-          echo "Deploying targets: $TARGETS"
+          echo "Deploy note: ${{ github.event.inputs.dry_run_note }}"
           firebase deploy --project trendingtech-daily --non-interactive --force --only "$TARGETS"
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

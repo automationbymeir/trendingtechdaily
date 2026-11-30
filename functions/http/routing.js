@@ -729,18 +729,24 @@ async function renderArticleSSR(req, res, isHe = false) {
     const author = esc(articleData.author || (isHe ? "מערכת TrendingTech" : "TrendingTech Staff"));
     const image = articleData.featuredImage || articleData.imageUrl || articleData.image || "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80";
 
+    function parseTimestamp(ts) {
+      if (!ts) return null;
+      if (typeof ts.toDate === "function") return ts.toDate();
+      if (typeof ts._seconds === "number") return new Date(ts._seconds * 1000);
+      if (typeof ts.seconds === "number") return new Date(ts.seconds * 1000);
+      const parsed = new Date(ts);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
     let datePublished = new Date().toISOString();
     let dateFormatted = "November 2026";
-    if (articleData.createdAt) {
-      const d = articleData.createdAt.toDate ? articleData.createdAt.toDate() : new Date(articleData.createdAt);
-      if (!isNaN(d.getTime())) {
-        datePublished = d.toISOString();
-        dateFormatted = d.toLocaleDateString(isHe ? "he-IL" : "en-US", { month: "long", day: "numeric", year: "numeric" });
-      }
+    const pubD = parseTimestamp(articleData.createdAt);
+    if (pubD) {
+      datePublished = pubD.toISOString();
+      dateFormatted = pubD.toLocaleDateString(isHe ? "he-IL" : "en-US", { month: "long", day: "numeric", year: "numeric" });
     }
-    const dateModified = articleData.updatedAt
-      ? (articleData.updatedAt.toDate ? articleData.updatedAt.toDate().toISOString() : new Date(articleData.updatedAt).toISOString())
-      : datePublished;
+    const modD = parseTimestamp(articleData.updatedAt);
+    const dateModified = modD ? modD.toISOString() : datePublished;
 
     const catSlug = normalizeCategorySlug(articleData.category || articleData.section || categorySlug);
     const catDisplayName = esc(resolveCategoryName(catSlug, isHe));

@@ -140,7 +140,6 @@ function sendMarkdown404(req, res) {
     `- [Homepage (Markdown)](${SITE_ORIGIN}/index.md): Latest AI, semiconductor, developer, and market dispatches.`,
     `- [XML Sitemap](${SITE_ORIGIN}/sitemap.xml): Canonical list of all published articles, AI tools, and comparisons.`,
     `- [AI Tools Directory](${SITE_ORIGIN}/ai-tools): Curated index of developer and enterprise AI tools.`,
-    `- [Pricing & Plans](${SITE_ORIGIN}/pricing): Reader membership, newsletter sponsorship, and intelligence plans.`,
     `- [Contact Editorial Desk](${SITE_ORIGIN}/contact): Reach the TrendingTech Daily team.`,
     "",
   ].join("\n");

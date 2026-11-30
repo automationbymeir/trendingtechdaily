@@ -325,32 +325,6 @@
       }
     },
     {
-      name: "get_pricing_plans",
-      description: "Fetch TrendingTech Daily reader membership, pro intelligence briefing, and sponsorship pricing tiers as structured Markdown.",
-      inputSchema: {
-        type: "object",
-        properties: {},
-        additionalProperties: false
-      },
-      annotations: {
-        readOnlyHint: true
-      },
-      execute: async function () {
-        var resp = await fetch("/pricing.md", { headers: { Accept: "text/markdown" } });
-        if (resp.ok) {
-          return textResult(await resp.text());
-        }
-        return textResult({
-          currency: "USD",
-          plans: [
-            { name: "Free Reader Access", price: 0, billingPeriod: "month", url: SITE_ORIGIN + "/pricing" },
-            { name: "Pro Intelligence Briefing", price: 12, billingPeriod: "month", url: SITE_ORIGIN + "/pricing" },
-            { name: "Newsletter & Site Sponsorship", price: 250, billingPeriod: "issue", url: SITE_ORIGIN + "/pricing" }
-          ]
-        });
-      }
-    },
-    {
       name: "get_site_index",
       description: "Fetch the TrendingTech Daily llms.txt navigation index listing all content sections, feeds, and agent resources.",
       inputSchema: {

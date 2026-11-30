@@ -7,11 +7,79 @@
   },
   "entries": [
     {
+      "identifier": "urn:air:trendingtechdaily.com:mcp:trendingtech",
+      "displayName": "TrendingTech Daily Product MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.trendingtechdaily.com/api/mcp/server-card",
+      "description": "Streamable HTTP MCP server for searching articles, reading dispatches, exploring 100+ AI tools, checking semiconductor watchlists, and subscribing to briefings.",
+      "tags": [
+        "mcp",
+        "mcp-apps",
+        "technology-news",
+        "ai-tools",
+        "semiconductors"
+      ],
+      "capabilities": [
+        "search_articles",
+        "get_latest_articles",
+        "get_article_by_slug",
+        "search_ai_tools",
+        "get_ai_tool_details",
+        "get_market_watchlist",
+        "list_podcasts",
+        "subscribe_newsletter"
+      ],
+      "representativeQueries": [
+        "search recent NVIDIA and 2nm semiconductor dispatches on TrendingTech Daily",
+        "find MCP connectors and AI coding tools in the TrendingTech Daily directory"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:trendingtechdaily.com:mcp:trendingtech-docs",
+      "displayName": "TrendingTech Daily Docs MCP Server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.trendingtechdaily.com/api/docs/mcp/server-card",
+      "description": "Read-only Streamable HTTP MCP server for searching and reading TrendingTech Daily Markdown guides, section indexes, and editorial taxonomy.",
+      "tags": [
+        "mcp",
+        "docs",
+        "llms-txt",
+        "markdown"
+      ],
+      "capabilities": [
+        "search_site_docs",
+        "get_docs_page",
+        "list_editorial_sections"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    },
+    {
       "identifier": "urn:air:trendingtechdaily.com:docs:llms-txt",
       "displayName": "TrendingTech Daily Agent Index",
       "type": "text/markdown",
       "url": "https://www.trendingtechdaily.com/llms.txt",
-      "description": "Machine-readable navigation index of TrendingTech Daily editorial verticals, AI tools directory, engineering guides, feeds, and pricing.",
+      "description": "Machine-readable navigation index of TrendingTech Daily editorial verticals, AI tools directory, engineering guides, and feeds.",
       "tags": [
         "llms-txt",
         "technology-news",
@@ -44,9 +112,10 @@
       "displayName": "TrendingTech Daily Intelligence Skill",
       "type": "text/markdown",
       "url": "https://www.trendingtechdaily.com/.well-known/agent-skills/tech-intelligence/SKILL.md",
-      "description": "Agent skill instructions for fetching Markdown twins, querying WebMCP tools, and citing TrendingTech Daily dispatches.",
+      "description": "Agent skill instructions for connecting via MCP, fetching Markdown twins, querying WebMCP tools, and citing TrendingTech Daily dispatches.",
       "tags": [
         "skill",
+        "mcp",
         "webmcp",
         "markdown",
         "tech-intelligence"
@@ -56,7 +125,8 @@
         "get_latest_articles",
         "get_article_content",
         "search_ai_tools",
-        "get_pricing_plans"
+        "get_market_watchlist",
+        "subscribe_newsletter"
       ],
       "auth": {
         "status": "none"
@@ -75,7 +145,7 @@
       "displayName": "TrendingTech Daily A2A Agent Card",
       "type": "application/a2a-agent-card+json",
       "url": "https://www.trendingtechdaily.com/.well-known/agent-card.json",
-      "description": "Agent-to-Agent capability descriptor for TrendingTech Daily editorial intelligence, AI tool evaluations, and pricing.",
+      "description": "Agent-to-Agent capability descriptor for TrendingTech Daily editorial intelligence, AI tool evaluations, and market watchlists.",
       "tags": [
         "a2a",
         "agent-card",

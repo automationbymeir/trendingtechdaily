@@ -7,11 +7,29 @@ const fileUpload = require("express-fileupload");
 const articleRoutes = require("./routes/articles");
 const aiRoutes = require("./routes/ai");
 const adminApiRoutes = require("./routes/admin");
+const { productMcpRouter, docsMcpRouter } = require("./routes/mcp");
 
 const app = express();
 
 app.use(cors({ origin: true }));
-app.use(express.json());
+app.use(express.json({
+  limit: "1mb",
+}));
+
+// Handle invalid JSON parse errors cleanly for JSON-RPC / API callers
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      jsonrpc: "2.0",
+      id: null,
+      error: {
+        code: -32700,
+        message: "Parse error: malformed JSON payload.",
+      },
+    });
+  }
+  return next(err);
+});
 app.use(fileUpload({
   limits: { fileSize: 10 * 1024 * 1024 },
   createParentPath: true,
@@ -27,6 +45,8 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.use("/mcp", productMcpRouter);
+app.use("/docs/mcp", docsMcpRouter);
 app.use("/articles", articleRoutes);
 app.use("/admin", adminApiRoutes);
 app.use("/", aiRoutes);

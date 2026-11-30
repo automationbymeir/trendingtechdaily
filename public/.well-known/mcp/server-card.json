@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.trendingtechdaily/mcp",
+  "title": "TrendingTech Daily",
+  "version": "1.0.0",
+  "description": "Search AI and semiconductor news, read full articles, explore AI tools, and subscribe to briefings.",
+  "websiteUrl": "https://www.trendingtechdaily.com",
+  "icons": [
+    {
+      "src": "https://www.trendingtechdaily.com/img/logo.png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.trendingtechdaily.com/api/mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18"
+      ]
+    }
+  ],
+  "url": "https://www.trendingtechdaily.com/api/mcp",
+  "transport": "streamable-http",
+  "kind": "product",
+  "_meta": {
+    "ai.ora/kind": "product"
+  }
+}

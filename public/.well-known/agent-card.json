@@ -37,13 +37,13 @@
       ]
     },
     {
-      "id": "pricing_and_sponsorship",
-      "name": "Check Membership & Sponsorship Pricing",
-      "description": "Inspect reader access plans ($0 free tier), Pro Intelligence Briefing subscriptions, and newsletter sponsorship pricing at /pricing and /pricing.md.",
-      "tags": ["pricing", "sponsorship", "newsletter"],
+      "id": "market_watchlist_and_newsletter",
+      "name": "Track Tech Equities & Subscribe to Briefings",
+      "description": "Retrieve tracked semiconductor, cloud, and AI public equity watchlists or subscribe to the weekly English/Hebrew intelligence newsletter via MCP or WebMCP.",
+      "tags": ["markets", "semiconductors", "equities", "newsletter"],
       "examples": [
-        "How much does it cost to sponsor the TrendingTech Daily newsletter?",
-        "Is TrendingTech Daily free to read?"
+        "Which semiconductor and AI stocks are tracked on the TrendingTech Daily market watchlist?",
+        "Subscribe my email to the TrendingTech Daily weekly newsletter."
       ]
     }
   ]

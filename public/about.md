@@ -24,4 +24,3 @@ We translate complex engineering shifts—across frontier AI reasoning models, s
 
 - **Editorial & Press**: `info@trendingtechdaily.com`
 - **Contact Page**: [https://www.trendingtechdaily.com/contact](https://www.trendingtechdaily.com/contact)
-- **Pricing & Sponsorships**: [https://www.trendingtechdaily.com/pricing](https://www.trendingtechdaily.com/pricing)

@@ -1,0 +1,111 @@
+{
+  "name": "trendingtech-daily",
+  "kind": "product",
+  "description": "Independent bilingual (English & Hebrew) technology intelligence publication. Search AI and semiconductor dispatches, read full articles, explore 100+ curated AI tools, inspect the tech equity watchlist, and subscribe to weekly briefings. MCP Apps-enabled.",
+  "icon": "https://www.trendingtechdaily.com/img/logo.png",
+  "url": "https://www.trendingtechdaily.com/api/mcp",
+  "transport": "streamable-http",
+  "capabilities": {
+    "tools": true,
+    "resources": true
+  },
+  "tools": [
+    {
+      "name": "search_articles",
+      "description": "Search published TrendingTech Daily articles by keyword and optional category, returning matching headlines, summaries, slugs, and Markdown URLs. MCP Apps: renders interactive article search cards.",
+      "_meta": { "ui": { "resourceUri": "ui://trendingtechdaily/article-search" } },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Keyword or phrase to match against headlines, summaries, and tags." },
+          "category": { "type": "string", "description": "Optional editorial vertical slug." },
+          "language": { "type": "string", "enum": ["en", "he"], "description": "Edition language ('en' or 'he')." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 25, "description": "Maximum number of matching articles to return (1-25)." }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "get_latest_articles",
+      "description": "List the newest published technology, AI, and semiconductor dispatches in reverse-chronological order. MCP Apps: renders live editorial feed.",
+      "_meta": { "ui": { "resourceUri": "ui://trendingtechdaily/latest-dispatches" } },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "description": "Optional editorial vertical slug." },
+          "language": { "type": "string", "enum": ["en", "he"], "description": "Edition language ('en' or 'he')." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 25, "description": "Maximum number of recent dispatches to return (1-25)." }
+        }
+      }
+    },
+    {
+      "name": "get_article_by_slug",
+      "description": "Fetch the complete plain-text body, summary, author, tags, and primary source citations for a single article by slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": { "type": "string", "description": "Exact article URL slug from search_articles or get_latest_articles." }
+        },
+        "required": ["slug"]
+      }
+    },
+    {
+      "name": "search_ai_tools",
+      "description": "Search 100+ curated AI tools, MCP connectors, Claude skills, and open-source AI repositories by keyword or type. MCP Apps: renders AI tools explorer grid.",
+      "_meta": { "ui": { "resourceUri": "ui://trendingtechdaily/ai-tools-grid" } },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Search keyword matched against tool names, capabilities, and tags." },
+          "type": { "type": "string", "enum": ["claude-skill", "mcp-connector", "github-repo", "llm-product", "agent-framework"], "description": "Optional AI tool classification filter." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 30, "description": "Maximum number of AI tools to return (1-30)." }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "get_ai_tool_details",
+      "description": "Retrieve the complete profile for one AI tool by slug, including CLI install command, homepage, repository, and personas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": { "type": "string", "description": "AI tool slug returned by search_ai_tools." }
+        },
+        "required": ["slug"]
+      }
+    },
+    {
+      "name": "get_market_watchlist",
+      "description": "Retrieve the tracked semiconductor, cloud, AI, and digital asset watchlist tickers. MCP Apps: renders interactive market watchlist table.",
+      "_meta": { "ui": { "resourceUri": "ui://trendingtechdaily/market-watchlist" } },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sector": { "type": "string", "enum": ["semiconductors", "cloud", "ai", "computing", "crypto"], "description": "Optional sector filter." }
+        }
+      }
+    },
+    {
+      "name": "list_podcasts",
+      "description": "List curated engineering, AI research, semiconductor, and cybersecurity podcasts featured on TrendingTech Daily.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": { "type": "string", "enum": ["ai", "semiconductors", "systems", "cybersecurity", "markets"], "description": "Optional topic filter." }
+        }
+      }
+    },
+    {
+      "name": "subscribe_newsletter",
+      "description": "Subscribe a reader's email address to the weekly Friday English or Hebrew intelligence briefing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "description": "Valid subscriber email address." },
+          "language": { "type": "string", "enum": ["en", "he"], "description": "Preferred newsletter language." }
+        },
+        "required": ["email"]
+      }
+    }
+  ]
+}

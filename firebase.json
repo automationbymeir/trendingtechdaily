@@ -142,11 +142,6 @@
         "type": 301
       },
       {
-        "source": "/pricing.html",
-        "destination": "/pricing",
-        "type": 301
-      },
-      {
         "source": "/privacy.html",
         "destination": "/privacy",
         "type": 301
@@ -305,10 +300,6 @@
       {
         "source": "/contact",
         "destination": "/contact.html"
-      },
-      {
-        "source": "/pricing",
-        "destination": "/pricing.html"
       },
       {
         "source": "/privacy",

@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Read, search, and cite real-time technology news, AI research, semiconductor analysis, curated AI tools, and market dispatches from TrendingTech Daily (trendingtechdaily.com).",
       "url": "/.well-known/agent-skills/tech-intelligence/SKILL.md",
-      "digest": "sha256:f3291e4661cc71c17e544ae7bf8ff56e127cb8575a1adb8d297609d0972968f1"
+      "digest": "sha256:5e822668fc0d131710e0729036b922d78ea529cf39dac4bc089c4d25e586e215"
     }
   ]
 }

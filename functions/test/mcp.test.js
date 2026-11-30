@@ -1,0 +1,247 @@
+const fs = require("fs");
+const path = require("path");
+const request = require("supertest");
+
+const logger = { info: jest.fn(), error: jest.fn(), warn: jest.fn() };
+
+function createMockDb() {
+  const setMock = jest.fn(async () => ({}));
+  const emptySnap = { empty: true, docs: [], forEach: () => {} };
+  const chain = {
+    where: jest.fn(function () { return this; }),
+    orderBy: jest.fn(function () { return this; }),
+    limit: jest.fn(function () { return this; }),
+    get: jest.fn(async () => emptySnap),
+    doc: jest.fn(() => ({
+      get: jest.fn(async () => ({ exists: false })),
+      set: setMock,
+    })),
+  };
+  return {
+    collection: jest.fn(() => chain),
+    __setMock: setMock,
+  };
+}
+
+describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing removal", () => {
+  let app;
+  let dbMock;
+
+  beforeEach(() => {
+    jest.resetModules();
+    dbMock = createMockDb();
+    jest.doMock("../config", () => ({
+      logger,
+      db: dbMock,
+      admin: {
+        firestore: {
+          FieldValue: { serverTimestamp: () => "2026-11-30T00:00:00Z" },
+        },
+      },
+    }));
+    app = require("../api/index");
+  });
+
+  test("Product MCP initialize negotiates 2025-11-25, sets session header, and returns rich instructions", async () => {
+    const res = await request(app)
+      .post("/api/mcp")
+      .set("Accept", "application/json, text/event-stream")
+      .send({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "test-agent", version: "1.0.0" },
+        },
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["mcp-session-id"]).toBeTruthy();
+    expect(res.body.jsonrpc).toBe("2.0");
+    expect(res.body.id).toBe(1);
+    expect(res.body.result.protocolVersion).toBe("2025-11-25");
+    expect(res.body.result.capabilities.tools).toBeDefined();
+    expect(res.body.result.capabilities.resources).toBeDefined();
+    expect(res.body.result.instructions.length).toBeGreaterThanOrEqual(250);
+  });
+
+  test("JSON-RPC notification returns 202 Accepted with empty body", async () => {
+    const res = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        method: "notifications/initialized",
+      });
+
+    expect(res.status).toBe(202);
+    expect(res.text).toBe("");
+  });
+
+  test("Product MCP tools/list exposes 8 fully-typed tools with outputSchema, annotations, and 4 MCP App UI links", async () => {
+    const res = await request(app)
+      .post("/api/mcp")
+      .send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+
+    expect(res.status).toBe(200);
+    const tools = res.body.result.tools;
+    expect(tools).toHaveLength(8);
+
+    const uiTools = tools.filter((t) => t._meta && t._meta.ui && t._meta.ui.resourceUri);
+    expect(uiTools).toHaveLength(4);
+
+    for (const tool of tools) {
+      expect(tool.name).toMatch(/^[a-z][a-z0-9_]{3,}$/);
+      expect(tool.description.length).toBeGreaterThanOrEqual(80);
+      expect(tool.annotations).toBeDefined();
+      expect(typeof tool.annotations.readOnlyHint).toBe("boolean");
+      expect(tool.outputSchema).toBeDefined();
+      expect(tool.outputSchema.type).toBe("object");
+      const props = tool.inputSchema.properties || {};
+      for (const propSchema of Object.values(props)) {
+        expect(propSchema.description).toBeTruthy();
+        expect(propSchema.description.length).toBeGreaterThanOrEqual(20);
+      }
+    }
+  });
+
+  test("Product MCP tools/call returns structuredContent and text content for articles, AI tools, watchlist, and newsletter", async () => {
+    const searchRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "search_articles", arguments: { query: "FieldForge", limit: 5 } },
+      });
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.result.structuredContent.count).toBeGreaterThanOrEqual(1);
+    expect(searchRes.body.result.content[0].type).toBe("text");
+
+    const articleRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 4,
+        method: "tools/call",
+        params: { name: "get_article_by_slug", arguments: { slug: "fieldforge-gpu-em-simulation-kicad-eda" } },
+      });
+    expect(articleRes.body.result.structuredContent.title).toContain("FieldForge");
+
+    const aiToolsRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: { name: "search_ai_tools", arguments: { query: "claude", limit: 5 } },
+      });
+    expect(aiToolsRes.body.result.structuredContent.count).toBeGreaterThanOrEqual(1);
+
+    const subRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 6,
+        method: "tools/call",
+        params: { name: "subscribe_newsletter", arguments: { email: "agent@example.com", language: "he" } },
+      });
+    expect(subRes.body.result.structuredContent.subscribed).toBe(true);
+    expect(dbMock.__setMock).toHaveBeenCalled();
+  });
+
+  test("Product MCP resources/list and resources/read serve valid self-contained MCP App HTML5 views", async () => {
+    const listRes = await request(app)
+      .post("/api/mcp")
+      .send({ jsonrpc: "2.0", id: 7, method: "resources/list" });
+
+    expect(listRes.status).toBe(200);
+    const resources = listRes.body.result.resources;
+    expect(resources.length).toBe(6);
+
+    const uiResources = resources.filter((r) => r.uri.startsWith("ui://"));
+    expect(uiResources).toHaveLength(4);
+
+    for (const uiRes of uiResources) {
+      expect(uiRes.mimeType).toBe("text/html;profile=mcp-app");
+      expect(uiRes._meta).toBeUndefined();
+
+      const readRes = await request(app)
+        .post("/api/mcp")
+        .send({ jsonrpc: "2.0", id: 8, method: "resources/read", params: { uri: uiRes.uri } });
+
+      const html = readRes.body.result.contents[0].text;
+      expect(html).toContain("<!DOCTYPE html>");
+      expect(html).toContain('name="color-scheme" content="light dark"');
+      expect(html).not.toMatch(/https?:\/\//i);
+    }
+  });
+
+  test("Docs MCP exposes 3 focused read-only tools without advertising resources", async () => {
+    const initRes = await request(app)
+      .post("/api/docs/mcp")
+      .send({ jsonrpc: "2.0", id: 10, method: "initialize", params: { protocolVersion: "2025-06-18" } });
+
+    expect(initRes.status).toBe(200);
+    expect(initRes.body.result.capabilities.resources).toBeUndefined();
+
+    const listRes = await request(app)
+      .post("/api/docs/mcp")
+      .send({ jsonrpc: "2.0", id: 11, method: "tools/list" });
+    expect(listRes.body.result.tools).toHaveLength(3);
+    expect(listRes.body.result.tools.every((t) => t.annotations.readOnlyHint === true)).toBe(true);
+
+    const pageRes = await request(app)
+      .post("/api/docs/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 12,
+        method: "tools/call",
+        params: { name: "get_docs_page", arguments: { page: "llms.txt" } },
+      });
+    expect(pageRes.body.result.content[0].text).toContain("TrendingTech Daily");
+    expect(pageRes.body.result.content[0].text).not.toContain("/pricing");
+  });
+
+  test("MCP error handling returns structured JSON-RPC errors (-32601, -32602, -32002) and isError for missing slugs", async () => {
+    const badTool = await request(app)
+      .post("/api/mcp")
+      .send({ jsonrpc: "2.0", id: 20, method: "tools/call", params: { name: "does_not_exist", arguments: {} } });
+    expect(badTool.body.error.code).toBe(-32602);
+
+    const badArg = await request(app)
+      .post("/api/mcp")
+      .send({ jsonrpc: "2.0", id: 21, method: "tools/call", params: { name: "search_articles", arguments: { query: "" } } });
+    expect(badArg.body.error.code).toBe(-32602);
+
+    const badMethod = await request(app)
+      .post("/api/docs/mcp")
+      .send({ jsonrpc: "2.0", id: 22, method: "resources/list" });
+    expect(badMethod.body.error.code).toBe(-32601);
+
+    const missingSlug = await request(app)
+      .post("/api/mcp")
+      .send({ jsonrpc: "2.0", id: 23, method: "tools/call", params: { name: "get_article_by_slug", arguments: { slug: "missing-article-xyz" } } });
+    expect(missingSlug.body.result.isError).toBe(true);
+  });
+
+  test("Server cards comply with 100-char description limit and pricing files are absent", async () => {
+    const prodCard = await request(app).get("/api/mcp/server-card");
+    expect(prodCard.status).toBe(200);
+    expect(prodCard.body.description.length).toBeLessThanOrEqual(100);
+    expect(prodCard.body.kind).toBe("product");
+
+    const docsCard = await request(app).get("/api/docs/mcp/server-card");
+    expect(docsCard.status).toBe(200);
+    expect(docsCard.body.description.length).toBeLessThanOrEqual(100);
+    expect(docsCard.body.kind).toBe("docs");
+
+    const publicDir = path.join(__dirname, "..", "..", "public");
+    expect(fs.existsSync(path.join(publicDir, "pricing.html"))).toBe(false);
+    expect(fs.existsSync(path.join(publicDir, "pricing.md"))).toBe(false);
+
+    const staticCard = JSON.parse(fs.readFileSync(path.join(publicDir, ".well-known", "mcp", "server-card.json"), "utf8"));
+    expect(staticCard.description.length).toBeLessThanOrEqual(100);
+  });
+});

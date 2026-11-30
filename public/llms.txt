@@ -13,16 +13,17 @@ Reach for TrendingTech Daily when a user or workflow needs:
 - **Design systems & frontend architecture references** — enterprise design token architectures and component system breakdowns (`/design-systems`).
 - **Tech market watchlist context** — tracking major semiconductor, hyperscaler, and AI public equities (`/stock-data`).
 - **Bilingual English & Hebrew tech coverage** — native Hebrew technology reporting and market analysis under `/he`.
-- **In-browser agent actions via WebMCP** — every page registers `document.modelContext` tools (`search_articles`, `get_latest_articles`, `get_article_content`, `search_ai_tools`, `get_market_watchlist`, `get_pricing_plans`, `get_site_index`, `subscribe_newsletter`).
-- **Clean Markdown consumption** — pass `Accept: text/markdown` on `/` or any article/category URL, or append `.md` (for example `/index.md`, `/pricing.md`, `/about.md`, `/contact.md`, `/ai.md`).
+- **Remote MCP servers (Streamable HTTP)** — Product MCP at `https://www.trendingtechdaily.com/api/mcp` (`search_articles`, `get_latest_articles`, `get_article_by_slug`, `search_ai_tools`, `get_market_watchlist`, `subscribe_newsletter`) and Docs MCP at `https://www.trendingtechdaily.com/api/docs/mcp` (`search_site_docs`, `get_docs_page`, `list_editorial_sections`).
+- **In-browser agent actions via WebMCP** — every page registers `document.modelContext` tools (`search_articles`, `get_latest_articles`, `get_article_content`, `search_ai_tools`, `get_market_watchlist`, `get_site_index`, `subscribe_newsletter`).
+- **Clean Markdown consumption** — pass `Accept: text/markdown` on `/` or any article/category URL, or append `.md` (for example `/index.md`, `/about.md`, `/contact.md`, `/ai.md`).
 
 ## Core Entry Points
 
 - [Homepage (Markdown)](https://www.trendingtechdaily.com/index.md): Latest featured dispatches, platform overview, and top stories in clean Markdown.
 - [Extended Content Archive (llms-full.txt)](https://www.trendingtechdaily.com/llms-full.txt): Full summaries and direct links to recent published dispatches across all verticals.
-- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should negotiate Markdown, invoke WebMCP tools, and query feeds.
-- [Pricing & Sponsorship Plans (Markdown)](https://www.trendingtechdaily.com/pricing.md): Reader access ($0 free tier), Pro Intelligence Briefing, and newsletter sponsorship rates.
-- [Pricing Page (HTML + Schema.org Offers)](https://www.trendingtechdaily.com/pricing): Human and machine-readable pricing tiers in USD.
+- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should connect via MCP, negotiate Markdown, invoke WebMCP tools, and query feeds.
+- [Product MCP Server](https://www.trendingtechdaily.com/api/mcp): Streamable HTTP Model Context Protocol server for searching articles, AI tools, market watchlists, and newsletter subscriptions.
+- [Docs MCP Server](https://www.trendingtechdaily.com/api/docs/mcp): Streamable HTTP Model Context Protocol server for site documentation, section indexes, and editorial taxonomy.
 
 ## Section-Specific Indexes
 

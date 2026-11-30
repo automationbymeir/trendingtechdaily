@@ -91,7 +91,6 @@ async function serveSitemap(_req, res) {
     const staticPages = [
       ["/about", "monthly", "0.7"],
       ["/contact", "monthly", "0.7"],
-      ["/pricing", "monthly", "0.8"],
       ["/privacy", "yearly", "0.5"],
       ["/terms", "yearly", "0.5"],
       ["/stock-data", "daily", "0.8"],

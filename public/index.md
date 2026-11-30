@@ -5,7 +5,7 @@ canonical: https://www.trendingtechdaily.com/
 last-updated: 2026-11-30
 ---
 
-> For AI agents: [Documentation index](https://www.trendingtechdaily.com/llms.txt) at `https://www.trendingtechdaily.com/llms.txt` · [Pricing](https://www.trendingtechdaily.com/pricing.md) · [Agent Guide](https://www.trendingtechdaily.com/agents.md)
+> For AI agents: [Documentation index](https://www.trendingtechdaily.com/llms.txt) at `https://www.trendingtechdaily.com/llms.txt` · [Agent Guide](https://www.trendingtechdaily.com/agents.md)
 
 # TrendingTech Daily
 
@@ -37,6 +37,5 @@ TrendingTech Daily delivers primary-sourced technology journalism, frontier AI r
 - [Design Systems Decoded](https://www.trendingtechdaily.com/design-systems)
 - [Tool Comparisons](https://www.trendingtechdaily.com/compare)
 - [Tech Stock Watchlist](https://www.trendingtechdaily.com/stock-data)
-- [Pricing & Sponsorships ($0 Free Tier)](https://www.trendingtechdaily.com/pricing)
 - [Contact Editorial Desk](https://www.trendingtechdaily.com/contact)
 - [Hebrew Edition (עברית)](https://www.trendingtechdaily.com/he)

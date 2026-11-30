@@ -1,16 +1,10 @@
 # TrendingTech Daily — Extended Agent Reference (llms-full.txt)
 
-> Full platform guide, pricing summary, WebMCP tool reference, and recent published dispatches from https://www.trendingtechdaily.com.
+> Full platform guide, MCP & WebMCP tool reference, and recent published dispatches from https://www.trendingtechdaily.com.
 
 ## Platform Summary
 
 TrendingTech Daily is an independent bilingual (English and Hebrew) technology news and engineering intelligence publication headquartered in Tel Aviv, Israel. Coverage spans artificial intelligence, foundation models, autonomous agents, semiconductor manufacturing, computing hardware, developer toolchains, cybersecurity, UI design systems, curated AI tools, and public tech equities.
-
-## Membership & Sponsorship Pricing (USD)
-
-- **Free Reader Tier ($0 / month)**: Unlimited access to daily English and Hebrew news dispatches, AI Tools Directory, Design Systems reviews, stock watchlist, RSS feed, and weekly Friday newsletter.
-- **Pro Intelligence Briefing ($12 / month)**: Ad-free reading experience, deep-dive semiconductor & AI architecture dossiers, custom watchlist alerts, and early access to benchmark datasets.
-- **Newsletter & Site Sponsorship ($250 / placement)**: Dedicated sponsor spotlight in the Friday Tech Intelligence Newsletter, homepage partner card, or featured AI Tools listing. Details at https://www.trendingtechdaily.com/pricing.
 
 ## Recent Published Dispatches
 

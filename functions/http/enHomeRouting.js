@@ -45,7 +45,7 @@ function buildHomepageMarkdown(articles) {
       description: "Independent bilingual technology intelligence publication covering frontier AI, semiconductors, developer tools, cybersecurity, design systems, and tech equities.",
       canonical: `${SITE_ORIGIN}/`,
     }),
-    `> For AI agents: [Documentation index](${SITE_ORIGIN}/llms.txt) at ${SITE_ORIGIN}/llms.txt · [Pricing](${SITE_ORIGIN}/pricing.md) · [Agent Guide](${SITE_ORIGIN}/agents.md)`,
+    `> For AI agents: [Documentation index](${SITE_ORIGIN}/llms.txt) at ${SITE_ORIGIN}/llms.txt · [Agent Guide](${SITE_ORIGIN}/agents.md)`,
     "",
     "# TrendingTech Daily",
     "",
@@ -75,7 +75,6 @@ function buildHomepageMarkdown(articles) {
     `- [Design Systems Decoded](${SITE_ORIGIN}/design-systems)`,
     `- [Tool Comparisons](${SITE_ORIGIN}/compare)`,
     `- [Tech Stock Watchlist](${SITE_ORIGIN}/stock-data)`,
-    `- [Pricing & Sponsorships ($0 Free Tier)](${SITE_ORIGIN}/pricing)`,
     `- [Contact Editorial Desk](${SITE_ORIGIN}/contact)`,
     `- [Hebrew Edition](${SITE_ORIGIN}/he)`,
     ""

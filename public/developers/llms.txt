@@ -1,0 +1,10 @@
+# TrendingTech Daily — Developer & Agent Documentation
+
+> Documentation index for integrating TrendingTech Daily feeds, Markdown twins, Agent Skills, and WebMCP tools.
+
+- [Developer Portal & Sandbox](https://www.trendingtechdaily.com/developers): Quickstart examples, endpoint catalog, and live browser sandbox.
+- [Developer Portal (Markdown)](https://www.trendingtechdaily.com/developers.md): Plain Markdown integration guide.
+- [Agent Integration Spec (agents.md)](https://www.trendingtechdaily.com/agents.md): When-to-use guidance and WebMCP tool reference.
+- [ARD Manifest](https://www.trendingtechdaily.com/.well-known/ard.json): Machine-readable Agentic Resource Discovery catalog.
+- [Agent Skills v0.2.0](https://www.trendingtechdaily.com/.well-known/agent-skills/index.json): Discoverable `SKILL.md` with SHA-256 verification digest.
+- [Root Index (llms.txt)](https://www.trendingtechdaily.com/llms.txt): Main TrendingTech Daily index.

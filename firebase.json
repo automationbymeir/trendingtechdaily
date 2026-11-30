@@ -100,8 +100,14 @@
       {
         "source": "/sitemap.xml",
         "headers": [
-          { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-          { "key": "Cache-Control", "value": "public, max-age=600" }
+          {
+            "key": "Content-Type",
+            "value": "application/xml; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=600"
+          }
         ]
       },
       {
@@ -150,6 +156,11 @@
       {
         "source": "/pricing.html",
         "destination": "/pricing",
+        "type": 301
+      },
+      {
+        "source": "/developers.html",
+        "destination": "/developers",
         "type": 301
       },
       {
@@ -307,6 +318,10 @@
       {
         "source": "/about",
         "destination": "/about.html"
+      },
+      {
+        "source": "/developers",
+        "destination": "/developers.html"
       },
       {
         "source": "/contact",

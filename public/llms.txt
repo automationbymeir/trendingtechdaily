@@ -20,6 +20,8 @@ Reach for TrendingTech Daily when a user or workflow needs:
 
 - [Homepage (Markdown)](https://www.trendingtechdaily.com/index.md): Latest featured dispatches, platform overview, and top stories in clean Markdown.
 - [Extended Content Archive (llms-full.txt)](https://www.trendingtechdaily.com/llms-full.txt): Full summaries and direct links to recent published dispatches across all verticals.
+- [Developer & Agent Portal (/developers)](https://www.trendingtechdaily.com/developers): Quickstart examples, zero-key endpoints, WebMCP reference, and interactive sandbox.
+- [Developer Portal Index (/developers/llms.txt)](https://www.trendingtechdaily.com/developers/llms.txt): Focused developer & agent documentation index.
 - [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should negotiate Markdown, invoke WebMCP tools, and query feeds.
 - [Pricing & Sponsorship Plans (Markdown)](https://www.trendingtechdaily.com/pricing.md): Reader access ($0 free tier), Pro Intelligence Briefing, and newsletter sponsorship rates.
 - [Pricing Page (HTML + Schema.org Offers)](https://www.trendingtechdaily.com/pricing): Human and machine-readable pricing tiers in USD.

@@ -1,0 +1,10 @@
+# TrendingTech Daily — Editorial Blog
+
+> Long-form technology analysis, AI engineering essays, and industry commentary from the TrendingTech Daily editorial desk.
+
+## Blog Resources
+
+- [Blog Index](https://www.trendingtechdaily.com/blog): Latest long-form essays and deep dives.
+- [Main News Feed (Markdown)](https://www.trendingtechdaily.com/index.md): Breaking daily dispatches across AI, semiconductors, dev tools, and cybersecurity.
+- [RSS 2.0 Feed](https://www.trendingtechdaily.com/rss.xml): Subscribe to new articles programmatically.
+- [Root Agent Index (llms.txt)](https://www.trendingtechdaily.com/llms.txt): Main TrendingTech Daily navigation index.

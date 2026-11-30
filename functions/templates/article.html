@@ -98,7 +98,7 @@
         <div class="card mt-4 mb-4" style="border-color:var(--border-color); background:var(--bg-surface-elevated);">
           <div class="card-body text-center py-4">
             <span class="badge badge-ai mb-2">Partner Intelligence</span>
-            <h4 class="card-title mb-2">Automate Your Data &amp; AI Infrastructure</h4>
+            <h3 class="card-title mb-2">Automate Your Data &amp; AI Infrastructure</h3>
             <p class="card-text mb-3" style="max-width:500px; margin-inline:auto;">Deploy autonomous agent pipelines and custom data integrations with Automation by Meir.</p>
             <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm">
               Discover AI Solutions →
@@ -113,7 +113,7 @@
         <!-- Trending Articles Widget -->
         <div class="card mb-4">
           <div class="card-body">
-            <h4 class="card-title mb-3" style="font-size:1rem;">Trending Articles</h4>
+            <h3 class="card-title mb-3" style="font-size:1rem;">Trending Articles</h3>
             <ul class="d-flex flex-column gap-2" id="trending-articles-list">
               <li class="text-muted small">Loading trending articles...</li>
             </ul>
@@ -123,7 +123,7 @@
         <!-- Topic Categories Widget -->
         <div class="card mb-4">
           <div class="card-body">
-            <h4 class="card-title mb-3" style="font-size:1rem;">Topic Categories</h4>
+            <h3 class="card-title mb-3" style="font-size:1rem;">Topic Categories</h3>
             <ul class="d-flex flex-column gap-2" id="categories-list">
               <li class="text-muted small">Loading categories...</li>
             </ul>
@@ -187,8 +187,9 @@
       </div>
     </div>
     <form class="ai-chat-input-row" id="aiChatInputForm">
-      <input type="text" class="form-control" placeholder="Ask about this article..." id="aiChatInputField" autocomplete="off" />
-      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn"><i class="bi bi-send-fill"></i></button>
+      <label for="aiChatInputField" class="visually-hidden">Ask AI Tech Copilot</label>
+      <input type="text" class="form-control" placeholder="Ask about this article..." aria-label="Ask about this article" id="aiChatInputField" autocomplete="off" />
+      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
     </form>
   </aside>
 
@@ -209,5 +210,6 @@
   
   <!-- Article Page Functionality -->
   <script src="/js/article-page.js?v=20260829_v17"></script>
+  <script src="/js/webmcp.js"></script>
 </body>
 </html>

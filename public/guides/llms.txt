@@ -1,0 +1,12 @@
+# TrendingTech Daily — Engineering Guides & Reference
+
+> Technical guides, design system teardowns, head-to-head tool comparisons, and AI terminology reference published by TrendingTech Daily.
+
+## Guides & Reference Pages
+
+- [AI Architecture Guide](https://www.trendingtechdaily.com/ai-tools/guide): Blueprint for building production LLM and autonomous agent workflows.
+- [AI Technical Glossary](https://www.trendingtechdaily.com/ai-tools/glossary): Definitions of model architectures, inference metrics, and agent standards.
+- [Design Systems Decoded](https://www.trendingtechdaily.com/design-systems): Deep-dive reviews of enterprise design token and component libraries.
+- [Software & Model Comparisons](https://www.trendingtechdaily.com/compare): Side-by-side feature, benchmark, and pricing comparisons.
+- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): Instructions for AI agents consuming TrendingTech Daily via Markdown and WebMCP.
+- [Root Agent Index (llms.txt)](https://www.trendingtechdaily.com/llms.txt): Main TrendingTech Daily navigation index.

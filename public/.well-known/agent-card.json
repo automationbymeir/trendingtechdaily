@@ -1,0 +1,50 @@
+{
+  "name": "TrendingTech Daily",
+  "description": "Bilingual English and Hebrew technology intelligence publication providing AI research dispatches, semiconductor and hardware analysis, curated AI tool evaluations, design system reviews, and tech equity watchlists.",
+  "url": "https://www.trendingtechdaily.com",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "TrendingTech Daily",
+    "url": "https://www.trendingtechdaily.com/about",
+    "contactEmail": "info@trendingtechdaily.com"
+  },
+  "documentationUrl": "https://www.trendingtechdaily.com/llms.txt",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/markdown", "application/json"],
+  "skills": [
+    {
+      "id": "search_tech_articles",
+      "name": "Search Tech & AI Dispatches",
+      "description": "Search and read primary-sourced articles on AI, semiconductors, developer tools, cybersecurity, and tech markets via Markdown twins or in-page WebMCP tools.",
+      "tags": ["ai", "semiconductors", "technology-news", "cybersecurity", "developer-tools"],
+      "examples": [
+        "What are the latest semiconductor and GPU architecture stories on TrendingTech Daily?",
+        "Find recent articles about Rust Linux kernel drivers or open-source EDA tools."
+      ]
+    },
+    {
+      "id": "evaluate_ai_tools",
+      "name": "Explore AI Tools & Comparisons",
+      "description": "Browse curated developer and enterprise AI tool profiles, implementation guides, glossary definitions, and head-to-head comparisons.",
+      "tags": ["ai-tools", "comparisons", "glossary", "developer-productivity"],
+      "examples": [
+        "Compare AI coding tools listed on TrendingTech Daily.",
+        "Read the TrendingTech Daily AI architecture guide."
+      ]
+    },
+    {
+      "id": "pricing_and_sponsorship",
+      "name": "Check Membership & Sponsorship Pricing",
+      "description": "Inspect reader access plans ($0 free tier), Pro Intelligence Briefing subscriptions, and newsletter sponsorship pricing at /pricing and /pricing.md.",
+      "tags": ["pricing", "sponsorship", "newsletter"],
+      "examples": [
+        "How much does it cost to sponsor the TrendingTech Daily newsletter?",
+        "Is TrendingTech Daily free to read?"
+      ]
+    }
+  ]
+}

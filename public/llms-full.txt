@@ -1,0 +1,115 @@
+# TrendingTech Daily — Extended Agent Reference (llms-full.txt)
+
+> Full platform guide, pricing summary, WebMCP tool reference, and recent published dispatches from https://www.trendingtechdaily.com.
+
+## Platform Summary
+
+TrendingTech Daily is an independent bilingual (English and Hebrew) technology news and engineering intelligence publication headquartered in Tel Aviv, Israel. Coverage spans artificial intelligence, foundation models, autonomous agents, semiconductor manufacturing, computing hardware, developer toolchains, cybersecurity, UI design systems, curated AI tools, and public tech equities.
+
+## Membership & Sponsorship Pricing (USD)
+
+- **Free Reader Tier ($0 / month)**: Unlimited access to daily English and Hebrew news dispatches, AI Tools Directory, Design Systems reviews, stock watchlist, RSS feed, and weekly Friday newsletter.
+- **Pro Intelligence Briefing ($12 / month)**: Ad-free reading experience, deep-dive semiconductor & AI architecture dossiers, custom watchlist alerts, and early access to benchmark datasets.
+- **Newsletter & Site Sponsorship ($250 / placement)**: Dedicated sponsor spotlight in the Friday Tech Intelligence Newsletter, homepage partner card, or featured AI Tools listing. Details at https://www.trendingtechdaily.com/pricing.
+
+## Recent Published Dispatches
+
+### [FieldForge: GPU-First EM Simulation Brings High-End EDA to KiCad](https://www.trendingtechdaily.com/chips/fieldforge-gpu-em-simulation-kicad-eda)
+- **Category**: `chips` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/chips/fieldforge-gpu-em-simulation-kicad-eda.md
+- **Summary**: FieldForge introduces open-source, GPU-accelerated electromagnetic simulation and automated meshing to KiCad, challenging proprietary multi-thousand-dollar EDA suites.
+- **Primary Sources**: [GitHub - 0xSufi/fieldforge: Open-source, GPU-first EM simulation + automated meshing for KiCad · GitHub](https://github.com/0xSufi/fieldforge), [KiCad EDA Software Suite](https://www.kicad.org)
+
+### [Roc 0.1.0 Released: 8-Year Journey to Fast, Friendly Functional Code](https://www.trendingtechdaily.com/dev/roc-version-0-1-0-functional-programming-release)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/roc-version-0-1-0-functional-programming-release.md
+- **Summary**: After eight years of meticulous design, the Roc programming language has dropped version 0.1.0. Discover how it bridges Elm's friendly ergonomics with high-performance native machine code.
+- **Primary Sources**: [Roc version 0.1.0, eight years in the making](https://rtfeldman.com/roc-0.1.0), [Roc Language Repository](https://github.com/roc-lang/roc), [A Taste of Roc](https://www.roc-lang.org)
+
+### [Nvdriver Brings Clean-Room Rust Kernel Drivers to Nvidia GPUs](https://www.trendingtechdaily.com/computing/nvdriver-clean-room-rust-linux-kernel-driver-nvidia)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/nvdriver-clean-room-rust-linux-kernel-driver-nvidia.md
+- **Summary**: Engineers have unveiled Nvdriver, an ambitious clean-room open-source Rust Linux kernel driver for Nvidia hardware designed to bolster GPU stability and memory safety.
+- **Primary Sources**: [GitHub - QuixiAI/nvdriver · GitHub](https://github.com/QuixiAI/nvdriver), [Rust for Linux Documentation](https://docs.kernel.org/rust/index.html), [NVIDIA Open GPU Kernel Modules](https://github.com/NVIDIA/open-gpu-kernel-modules)
+
+### [PDP-10 at 60: Reliving MIT's Hacker Golden Age and the Original Zork](https://www.trendingtechdaily.com/computing/pdp-10-at-60-reliving-mits-hacker-golden-age-and-original-zork)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/pdp-10-at-60-reliving-mits-hacker-golden-age-and-original-zork.md
+- **Summary**: Six decades after DEC unveiled the PDP-10 architecture, an interactive browser emulation revives the legendary KA10 running ITS and the unedited 1977 release of Zork in all its original 36-bit glory.
+- **Primary Sources**: [Zork — Machine Room](https://hyperties.org/machine/games/zork/)
+
+### [Symbolics XL-1200 Emulator Revives 40-Bit Lisp Machine Heritage](https://www.trendingtechdaily.com/computing/symbolics-xl1200-emulator-ivory-lisp-genera)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/symbolics-xl1200-emulator-ivory-lisp-genera.md
+- **Summary**: A new C11 register-level emulator brings the iconic Symbolics XL-1200 workstation back to life, booting unmodified Genera 8.3 on top of the rare 40-bit tagged Ivory VLSI architecture.
+- **Primary Sources**: [Overview — Ivory XL1200 Emulator](https://unya.github.io/xl1200-emu/)
+
+### [AWS Challenges Microsoft and Google With AI-First Quick Suite](https://www.trendingtechdaily.com/ai/aws-launches-quick-docs-sheets-slides)
+- **Category**: `ai` | **Reading Time**: 4 min | **Markdown**: https://www.trendingtechdaily.com/ai/aws-launches-quick-docs-sheets-slides.md
+- **Summary**: Amazon Web Services takes direct aim at Microsoft 365 and Google Workspace with AWS Quick, introducing agentic Docs, Sheets, and Slides alongside hybrid on-device AI integration.
+- **Primary Sources**: [AWS Quick: One AI workspace for work, starting on your PC](https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work)
+
+### [Banned from Google? The Blueprint to Escaping Digital Lock-In](https://www.trendingtechdaily.com/computing/banned-from-google-digital-lockin-migration-guide)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/banned-from-google-digital-lockin-migration-guide.md
+- **Summary**: Sudden Google account terminations can vaporize decades of digital life overnight. Here is how modern privacy blueprints help users de-Google their stack before an automated ban strikes.
+- **Primary Sources**: [bannedfromgoogle — Replace the Google services you depend on](https://bannedfromgoogle.com/), [Defending Digital Rights in a Concentrated Tech Landscape](https://www.eff.org)
+
+### [Charlie Munger’s Inversion Rule: The Blueprint for Resilient Tech](https://www.trendingtechdaily.com/dev/charlie-mungers-inversion-rule-tech-resilience)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/charlie-mungers-inversion-rule-tech-resilience.md
+- **Summary**: Charlie Munger's legendary Harvard speech championed a counterintuitive mental model: invert everything. For modern tech leaders, asking what guarantees catastrophe is the best way to engineer survival.
+- **Primary Sources**: [Lessons from Charlie Munger&#x27;s Harvard School Commencement Speech.](https://www.umr.io/blog/charlie-munger-harvard-speech)
+
+### [Autonomous Code: Inside the Rise of Self-Hosted AI Software Factories](https://www.trendingtechdaily.com/dev/inside-self-hosted-ai-software-factories)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/inside-self-hosted-ai-software-factories.md
+- **Summary**: Engineers are moving beyond cloud-locked AI tools to build private, agentic development factories. Here is how self-hosted autonomy is reshaping modern software engineering.
+- **Primary Sources**: [Self-hosted software development factory - Dmitry Kudryavtsev](https://kudmitry.com/articles/self-hosted-software-development-factory/), [Communicative Agents for Software Development](https://arxiv.org/abs/2308.00352)
+
+### [Ozempic Babies: How GLP-1 Drugs Are Triggering Surprise Pregnancies](https://www.trendingtechdaily.com/markets/ozempic-babies-glp1-fertility-surprise-pregnancies)
+- **Category**: `markets` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/markets/ozempic-babies-glp1-fertility-surprise-pregnancies.md
+- **Summary**: Widespread adoption of GLP-1 drugs like Ozempic is triggering an unexpected surge in surprise pregnancies. Clinicians detail the metabolic shift and birth control interactions.
+- **Primary Sources**: [Connection Between Pregnancies and GLP-1 Agonists](https://health.clevelandclinic.org/ozempic-babies), [Ozempic (semaglutide) Prescribing Information and Safety Data](https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/209637lbl.pdf)
+
+### [How an Amateur Astronomer and Claude Spotted a Dwarf Planet](https://www.trendingtechdaily.com/ai/amateur-astronomer-claude-ai-dwarf-planet-discovery)
+- **Category**: `ai` | **Reading Time**: 4 min | **Markdown**: https://www.trendingtechdaily.com/ai/amateur-astronomer-claude-ai-dwarf-planet-discovery.md
+- **Summary**: A citizen scientist paired with Anthropic's Claude to scour astronomical datasets, identifying a potential dwarf planet candidate on the solar system's edge and redefining human-AI research.
+- **Primary Sources**: [Claude and I Found a Dwarf Planet Candidate](https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate), [Amateur Astronomers and AI Spot a Potential Dwarf Planet](https://www.scientificamerican.com/article/amateur-astronomers-and-ai-spot-a-potential-dwarf-planet/)
+
+### [Microplastics in Household Dust Spark Rush for Next-Gen Optical Sensors](https://www.trendingtechdaily.com/computing/microplastics-household-dust-indoor-sensor-tech)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/microplastics-household-dust-indoor-sensor-tech.md
+- **Summary**: Pervasive microplastics in household dust are exposing critical blind spots in smart home air monitors, accelerating the deployment of optical edge-computing sensors.
+- **Primary Sources**: [Microplastics in household dust](https://idw-online.de/en/news881452)
+
+### [Beyond Arc: The Best Successors to the Cult Browser](https://www.trendingtechdaily.com/computing/beyond-arc-curated-selection-alternative-browsers)
+- **Category**: `computing` | **Reading Time**: 4 min | **Markdown**: https://www.trendingtechdaily.com/computing/beyond-arc-curated-selection-alternative-browsers.md
+- **Summary**: With The Browser Company winding down active development on Arc, power users face a dilemma. We explore the top Arc-inspired alternatives that capture its sidebar workflow and modern design.
+- **Primary Sources**: [ArcLikes](https://arclikes.com)
+
+### [Salesforce: Turning an Obscure Dev Board Into a Macintosh](https://www.trendingtechdaily.com/chips/salesforce-freescale-dev-board-macintosh-fpga)
+- **Category**: `chips` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/chips/salesforce-freescale-dev-board-macintosh-fpga.md
+- **Summary**: Hardware hacker Brian Benchoff built 'Salesforce,' an Artix-7 FPGA PCI card that interfaces with an obscure Freescale evaluation board to recreate a cycle-accurate classic Macintosh.
+- **Primary Sources**: [Salesforce: Turning a Freescale Dev Board into a Macintosh | Benchoff Design Portfolio](https://bbenchoff.com/pages/Salesforce.html), [Artix-7 FPGA Family Overview](https://www.amd.com/en/products/adaptive-socs-and-fpgas/fpga/artix-7.html), [MiSTer FPGA Documentation & Architecture](https://mister-devel.github.io/MkDocs_MiSTer/)
+
+### [Want Failover to Work in a Crisis? Run It When Nothing Is Broken](https://www.trendingtechdaily.com/dev/failover-resilience-testing-routine-operations)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/failover-resilience-testing-routine-operations.md
+- **Summary**: Untested disaster recovery plans are little more than wishful thinking. By normalizing failovers during routine maintenance, engineering teams can expose silent architectural drift before disaster strikes.
+- **Primary Sources**: [If you want failover to work, use it often • Benjamin Cane](https://bencane.com/posts/2026-11-25-failover-often/), [Google SRE Book: Addressing Cascading Failures](https://sre.google/sre-book/table-of-contents/), [AWS Well-Architected Framework: Reliability Pillar](https://aws.amazon.com/architecture/well-architected/)
+
+### [Inside the Hidden Geometry of Canvas Design Tool Hitboxes](https://www.trendingtechdaily.com/dev/anatomy-of-design-tool-canvas-hover-areas)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/anatomy-of-design-tool-canvas-hover-areas.md
+- **Summary**: A deep investigation into interactive hit-testing reveals how tools like Figma, Miro, and Canva engineer invisible resize and rotate boundaries to balance precision with usability.
+- **Primary Sources**: [An exhaustive review of design tool hover areas – tldraw: Infinite Canvas SDK for React](https://tldraw.dev/blog/a-review-of-design-tool-hover-areas)
+
+### [Why Client-Side Browser PDF Editors Are a Win for Document Privacy](https://www.trendingtechdaily.com/computing/browser-native-pdf-editors-privacy-shift)
+- **Category**: `computing` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/computing/browser-native-pdf-editors-privacy-shift.md
+- **Summary**: Web-based utility PDFbop highlights an overdue shift toward zero-upload document workflows. Here is why browser-native editing is winning over security-conscious teams.
+- **Primary Sources**: [Free Online PDF Editor | PDF Bop](https://pdfbop.com/), [Mozilla PDF.js Community Project](https://github.com/mozilla/pdf.js)
+
+### [Google Account Bans Over Gemini Usage Spark Ecosystem Panic](https://www.trendingtechdaily.com/ai/google-account-bans-gemini-usage-backlash)
+- **Category**: `ai` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/ai/google-account-bans-gemini-usage-backlash.md
+- **Summary**: Reports of automated account terminations tied to Google Gemini interactions are rattling longtime users, exposing the catastrophic risks of monolithic cloud lock-in.
+- **Primary Sources**: [Jon Klaric on X: "I’ve been a Gmail user for close to twenty years, and a Google user almost since its inception. This shit absolutely terrifies me about using Gemini and the Family Sharing aspects of the plan(s). Getting that banned would be a cataclysmic event to my daily life, my ability to earn… / X](https://twitter.com/complex_maths/status/2126864616538165581), [Google Generative AI Additional Terms of Service & Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy)
+
+### [Borland's Legendary DOS Compilers Rebuilt Byte-for-Byte](https://www.trendingtechdaily.com/dev/borland-dos-compilers-rebuilt-from-binaries)
+- **Category**: `dev` | **Reading Time**: 3 min | **Markdown**: https://www.trendingtechdaily.com/dev/borland-dos-compilers-rebuilt-from-binaries.md
+- **Summary**: Software preservationists have achieved a major breakthrough in digital archaeology, reconstructing Borland C++ 2.0 from its original binaries with exact byte-for-byte fidelity.
+- **Primary Sources**: [GitHub - abedegno/borland-reborn: Borland's DOS compilers, recovered as source that rebuilds the original binaries byte for byte. First up: Borland C++ 2.0's BCC.EXE. · GitHub](https://github.com/abedegno/borland-reborn), [Software Preservation: Restoring Historical Systems](https://computerhistory.org/)
+
+### [Defying Physics: Inside the Micro-Optics of Modern Smartphone Cameras](https://www.trendingtechdaily.com/computing/micro-optics-smartphone-camera-engineering)
+- **Category**: `computing` | **Reading Time**: 4 min | **Markdown**: https://www.trendingtechdaily.com/computing/micro-optics-smartphone-camera-engineering.md
+- **Summary**: From basic three-element stacks to folded tetraprism telephotos, smartphone lenses represent the pinnacle of micro-optics engineering. Here is how engineers bend optical physics inside razor-thin frames.
+- **Primary Sources**: [The Hidden Engineering of Smartphone Cameras - A Pencil of Rays](https://www.pencilofrays.com/smartphone-lens/)

@@ -1,170 +1,186 @@
 // functions/admin/articles.js
 
-// Import the initialized Firestore instance from your central config file
-const { db, admin } = require("../config"); // Ensure admin is also imported if you use admin.firestore.FieldValue
+const { db, admin } = require("../config");
 
-/**
- * Helper function to safely access properties or return default
- * @param {function} fn - Function to execute for property access
- * @param {*} [defaultValue=''] - Default value to return on error or undefined
- * @returns {*} The property value or the default value
- */
 function getSafe(fn, defaultValue = "") {
   try {
     const value = fn();
     return (value !== null && value !== undefined) ? value : defaultValue;
-  } catch (e) {
+  } catch (_e) {
     return defaultValue;
   }
 }
 
+function sanitizePublicArticle(id, data) {
+  const createdAt = data.createdAt && data.createdAt.toDate
+    ? data.createdAt.toDate().toISOString()
+    : (data.createdAt || null);
+  const updatedAt = data.updatedAt && data.updatedAt.toDate
+    ? data.updatedAt.toDate().toISOString()
+    : (data.updatedAt || createdAt);
+  return {
+    id,
+    title: data.title || "",
+    slug: data.slug || id,
+    excerpt: data.excerpt || "",
+    content: data.content || "",
+    category: data.category || "ai",
+    tags: Array.isArray(data.tags) ? data.tags : [],
+    author: data.author || "TrendingTech Editorial Desk",
+    featuredImage: data.featuredImage || "",
+    imageAltText: data.imageAltText || "",
+    sources: Array.isArray(data.sources) ? data.sources : [],
+    readingTimeMinutes: data.readingTimeMinutes || 3,
+    language: data.language || "en",
+    createdAt,
+    updatedAt,
+  };
+}
+
 /**
- * Retrieves all articles, ordered by creation date descending.
- * @returns {Promise<Array<Object>>} A promise that resolves to an array of article objects.
+ * Retrieves published articles with safe pagination for public API callers.
+ */
+exports.getPublishedArticles = async ({ limit = 25, category = "", query = "" } = {}) => {
+  const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 25, 1), 100);
+  const fetchCap = query ? Math.max(safeLimit * 3, 60) : safeLimit;
+
+  let ref = db.collection("articles").where("published", "==", true);
+  if (category) {
+    ref = ref.where("category", "==", String(category).trim().toLowerCase());
+  }
+  const snap = await ref.orderBy("createdAt", "desc").limit(fetchCap).get();
+  let items = snap.docs.map((doc) => sanitizePublicArticle(doc.id, doc.data()));
+
+  if (query) {
+    const q = String(query).trim().toLowerCase();
+    items = items.filter((a) =>
+      a.title.toLowerCase().includes(q) ||
+      a.excerpt.toLowerCase().includes(q) ||
+      a.tags.some((t) => String(t).toLowerCase().includes(q))
+    ).slice(0, safeLimit);
+  }
+  return items;
+};
+
+/**
+ * Retrieves all articles (admin internal helper).
  */
 exports.getAllArticles = async () => {
-  try {
-    const articlesSnapshot = await db.collection("articles").orderBy("createdAt", "desc").get();
-    return articlesSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
-  } catch (error) {
-    console.error("Error getting articles:", error);
-    throw error;
-  }
+  const articlesSnapshot = await db.collection("articles").orderBy("createdAt", "desc").limit(200).get();
+  return articlesSnapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  }));
 };
 
 /**
- * Retrieves a single article by its document ID.
- * @param {string} articleId - The ID of the article document.
- * @returns {Promise<Object>} A promise that resolves to the article object.
+ * Retrieves a single article by its document ID or slug.
  */
-exports.getArticleById = async (articleId) => {
-  try {
-    const articleDoc = await db.collection("articles").doc(articleId).get();
-    if (!articleDoc.exists) {
-      const notFoundError = new Error("Article not found");
-      notFoundError.status = 404; 
-      throw notFoundError;
+exports.getArticleById = async (articleId, { includeUnpublished = false } = {}) => {
+  let articleDoc = await db.collection("articles").doc(articleId).get();
+  if (!articleDoc.exists) {
+    const bySlug = await db.collection("articles").where("slug", "==", articleId).limit(1).get();
+    if (!bySlug.empty) {
+      articleDoc = bySlug.docs[0];
     }
-    return {
-      id: articleDoc.id,
-      ...articleDoc.data(),
-    };
-  } catch (error) {
-    console.error(`Error getting article ${articleId}:`, error);
-    throw error;
   }
+  if (!articleDoc.exists) {
+    const notFoundError = new Error("Article not found");
+    notFoundError.status = 404;
+    throw notFoundError;
+  }
+  const data = articleDoc.data();
+  if (!includeUnpublished && !data.published) {
+    const notFoundError = new Error("Article not found");
+    notFoundError.status = 404;
+    throw notFoundError;
+  }
+  return includeUnpublished
+    ? { id: articleDoc.id, ...data }
+    : sanitizePublicArticle(articleDoc.id, data);
 };
 
-/**
- * Creates a new article document in Firestore.
- * @param {Object} articleData - The data for the new article.
- * @returns {Promise<Object>} A promise that resolves to the newly created article object with its ID.
- */
 exports.createArticle = async (articleData) => {
-  try {
-    const article = {
-      title: getSafe(() => articleData.title, "Untitled Article"),
-      slug: getSafe(() => articleData.slug, ""), 
-      excerpt: getSafe(() => articleData.excerpt, ""),
-      category: getSafe(() => articleData.category, ""),
-      tags: getSafe(() => articleData.tags, []),
-      featuredImage: getSafe(() => articleData.featuredImage, ""),
-      imageAltText: getSafe(() => articleData.imageAltText, ""),
-      content: getSafe(() => articleData.content, ""),
-      published: getSafe(() => articleData.published, false),
-      readingTimeMinutes: (typeof articleData.readingTimeMinutes === "number" && articleData.readingTimeMinutes >= 0)
-        ? articleData.readingTimeMinutes
-        : 0,
-      sourceUrl: getSafe(() => articleData.sourceUrl, ""),
-      tweetUrls: Array.isArray(articleData.tweetUrls) ? articleData.tweetUrls : [],
-      youtubeVideos: Array.isArray(articleData.youtubeVideos) ? articleData.youtubeVideos : [],
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
-
-    const docRef = await db.collection("articles").add(article);
-    console.log(`Article created with ID: ${docRef.id}`);
-    return {
-      id: docRef.id,
-      ...article, // Note: timestamps will be null here from local object
-    };
-  } catch (error) {
-    console.error("Error creating article:", error);
-    throw error;
+  if (!articleData.title || !articleData.slug) {
+    throw new Error("Title and slug are required fields.");
   }
+
+  const article = {
+    title: articleData.title,
+    slug: articleData.slug,
+    author: getSafe(() => articleData.author, "TrendingTech Staff"),
+    excerpt: getSafe(() => articleData.excerpt, ""),
+    category: getSafe(() => articleData.category, ""),
+    tags: getSafe(() => articleData.tags, []),
+    sources: getSafe(() => articleData.sources, []),
+    socialMentions: getSafe(() => articleData.socialMentions, []),
+    featuredImage: getSafe(() => articleData.featuredImage, ""),
+    imageAltText: getSafe(() => articleData.imageAltText, ""),
+    content: getSafe(() => articleData.content, ""),
+    published: getSafe(() => articleData.published, true),
+    readingTimeMinutes: (typeof articleData.readingTimeMinutes === "number" && articleData.readingTimeMinutes >= 0)
+      ? articleData.readingTimeMinutes
+      : 0,
+    sourceUrl: getSafe(() => articleData.sourceUrl, ""),
+    tweetUrls: Array.isArray(articleData.tweetUrls) ? articleData.tweetUrls : [],
+    youtubeVideos: Array.isArray(articleData.youtubeVideos) ? articleData.youtubeVideos : [],
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  const docRef = await db.collection("articles").add(article);
+  const newDoc = await docRef.get();
+  return {
+    id: newDoc.id,
+    ...newDoc.data(),
+  };
 };
 
-/**
- * Updates an existing article document in Firestore.
- * @param {string} articleId - The ID of the article to update.
- * @param {Object} articleData - The data to update.
- * @returns {Promise<Object>} A promise that resolves to the updated article data object.
- */
 exports.updateArticle = async (articleId, articleData) => {
-  try {
-    const articleUpdate = {
-      title: getSafe(() => articleData.title, undefined),
-      slug: getSafe(() => articleData.slug, undefined),
-      excerpt: getSafe(() => articleData.excerpt, undefined),
-      category: getSafe(() => articleData.category, undefined),
-      tags: getSafe(() => articleData.tags, undefined),
-      featuredImage: getSafe(() => articleData.featuredImage, undefined),
-      imageAltText: getSafe(() => articleData.imageAltText, undefined),
-      content: getSafe(() => articleData.content, undefined),
-      published: getSafe(() => articleData.published, undefined),
-      readingTimeMinutes: (typeof articleData.readingTimeMinutes === "number" && articleData.readingTimeMinutes >= 0)
-        ? articleData.readingTimeMinutes
-        : (articleData.readingTimeMinutes === undefined ? undefined : 0), // Keep undefined if not passed, else default to 0
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
-
-    Object.keys(articleUpdate).forEach(key => articleUpdate[key] === undefined && delete articleUpdate[key]);
-    delete articleUpdate.createdAt;
-
-    const docRef = db.collection("articles").doc(articleId);
-    await docRef.update(articleUpdate);
-    console.log(`Article updated with ID: ${articleId}`);
-
-    const updatedDoc = await docRef.get();
-    if (!updatedDoc.exists) {
-      throw new Error("Article disappeared after update"); 
-    }
-    return {
-      id: articleId,
-      ...updatedDoc.data(),
-    };
-  } catch (error) {
-    console.error(`Error updating article ${articleId}:`, error);
-    if (error.code === 5 || error.message.includes("NOT_FOUND") || error.message.includes("No document to update")) { 
-      const notFoundError = new Error("Article not found for update");
-      notFoundError.status = 404;
-      throw notFoundError;
-    }
-    throw error;
+  const articleRef = db.collection("articles").doc(articleId);
+  const doc = await articleRef.get();
+  if (!doc.exists) {
+    const notFoundError = new Error("Article to update was not found.");
+    notFoundError.status = 404;
+    throw notFoundError;
   }
+
+  const updatePayload = {
+    title: getSafe(() => articleData.title, undefined),
+    slug: getSafe(() => articleData.slug, undefined),
+    author: getSafe(() => articleData.author, undefined),
+    excerpt: getSafe(() => articleData.excerpt, undefined),
+    category: getSafe(() => articleData.category, undefined),
+    tags: getSafe(() => articleData.tags, undefined),
+    sources: getSafe(() => articleData.sources, undefined),
+    socialMentions: getSafe(() => articleData.socialMentions, undefined),
+    featuredImage: getSafe(() => articleData.featuredImage, undefined),
+    imageAltText: getSafe(() => articleData.imageAltText, undefined),
+    content: getSafe(() => articleData.content, undefined),
+    published: typeof articleData.published === "boolean" ? articleData.published : undefined,
+    readingTimeMinutes: typeof articleData.readingTimeMinutes === "number" ? articleData.readingTimeMinutes : undefined,
+    sourceUrl: getSafe(() => articleData.sourceUrl, undefined),
+    tweetUrls: Array.isArray(articleData.tweetUrls) ? articleData.tweetUrls : undefined,
+    youtubeVideos: Array.isArray(articleData.youtubeVideos) ? articleData.youtubeVideos : undefined,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  Object.keys(updatePayload).forEach((key) => updatePayload[key] === undefined && delete updatePayload[key]);
+  await articleRef.update(updatePayload);
+  const updatedDoc = await articleRef.get();
+  return {
+    id: updatedDoc.id,
+    ...updatedDoc.data(),
+  };
 };
 
-/**
- * Deletes an article document from Firestore.
- * @param {string} articleId - The ID of the article to delete.
- * @returns {Promise<Object>} A promise that resolves to { success: true } on successful deletion.
- */
 exports.deleteArticle = async (articleId) => {
-  try {
-    const docRef = db.collection("articles").doc(articleId);
-    await docRef.delete();
-    console.log(`Article deleted with ID: ${articleId}`);
-    return { success: true };
-  } catch (error) {
-    console.error(`Error deleting article ${articleId}:`, error);
-    if (error.code === 5 || error.message.includes("NOT_FOUND")) {
-      const notFoundError = new Error("Article not found for deletion");
-      notFoundError.status = 404;
-      throw notFoundError;
-    }
-    throw error;
+  const articleRef = db.collection("articles").doc(articleId);
+  const doc = await articleRef.get();
+  if (!doc.exists) {
+    const notFoundError = new Error("Article to delete was not found.");
+    notFoundError.status = 404;
+    throw notFoundError;
   }
+  await articleRef.delete();
 };

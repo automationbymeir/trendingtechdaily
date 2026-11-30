@@ -8,8 +8,11 @@ const logger = require("firebase-functions/logger");
 
 // Initialize Firebase Admin SDK only once.
 if (admin.apps.length === 0) {
-  admin.initializeApp();
-  logger.info("Firebase Admin SDK initialized.");
+  admin.initializeApp({
+    projectId: process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'trendingtech-daily',
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'trendingtech-daily.firebasestorage.app'
+  });
+  logger.info("Firebase Admin SDK initialized with project ID:", admin.app().options.projectId, "bucket:", admin.app().options.storageBucket);
 }
 
 // Centralized Firestore DB instance.

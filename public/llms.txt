@@ -1,0 +1,73 @@
+# TrendingTech Daily
+
+> Independent bilingual (English & Hebrew) technology intelligence publication covering frontier AI research, semiconductors & 2nm foundries, developer toolchains, cybersecurity, design systems, curated AI tools, and public tech equities.
+
+TrendingTech Daily (`https://www.trendingtechdaily.com`) publishes daily technical analysis, primary-source engineering dispatches, side-by-side AI tool comparisons, and market intelligence for engineers, founders, researchers, and AI agents.
+
+## When to Use TrendingTech Daily
+
+Reach for TrendingTech Daily when a user or workflow needs:
+
+- **Up-to-date technical intelligence** on frontier LLMs, autonomous AI agents, semiconductor nodes (TSMC, NVIDIA, ASML, RISC-V, EDA), systems programming (Rust, Zig, LLVM, Linux kernel), or zero-day cybersecurity developments.
+- **Curated AI tool discovery & comparisons** — evaluating developer AI tools, pricing models, capabilities, quick-start guides, and head-to-head comparisons (`/ai-tools`, `/compare`).
+- **Design systems & frontend architecture references** — enterprise design token architectures and component system breakdowns (`/design-systems`).
+- **Tech market watchlist context** — tracking major semiconductor, hyperscaler, and AI public equities (`/stock-data`).
+- **Bilingual English & Hebrew tech coverage** — native Hebrew technology reporting and market analysis under `/he`.
+- **In-browser agent actions via WebMCP** — every page registers `document.modelContext` tools (`search_articles`, `get_latest_articles`, `get_article_content`, `search_ai_tools`, `get_market_watchlist`, `get_pricing_plans`, `get_site_index`, `subscribe_newsletter`).
+- **Clean Markdown consumption** — pass `Accept: text/markdown` on `/` or any article/category URL, or append `.md` (for example `/index.md`, `/pricing.md`, `/about.md`, `/contact.md`, `/ai.md`).
+
+## Core Entry Points
+
+- [Homepage (Markdown)](https://www.trendingtechdaily.com/index.md): Latest featured dispatches, platform overview, and top stories in clean Markdown.
+- [Extended Content Archive (llms-full.txt)](https://www.trendingtechdaily.com/llms-full.txt): Full summaries and direct links to recent published dispatches across all verticals.
+- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should negotiate Markdown, invoke WebMCP tools, and query feeds.
+- [Pricing & Sponsorship Plans (Markdown)](https://www.trendingtechdaily.com/pricing.md): Reader access ($0 free tier), Pro Intelligence Briefing, and newsletter sponsorship rates.
+- [Pricing Page (HTML + Schema.org Offers)](https://www.trendingtechdaily.com/pricing): Human and machine-readable pricing tiers in USD.
+
+## Section-Specific Indexes
+
+- [AI Tools Directory Index](https://www.trendingtechdaily.com/ai-tools/llms.txt): Curated AI software directory, architecture guide, and AI glossary links.
+- [Engineering Guides Index](https://www.trendingtechdaily.com/guides/llms.txt): AI architecture guides, glossary, comparisons, and design systems resources.
+- [Editorial Blog Index](https://www.trendingtechdaily.com/blog/llms.txt): Long-form editorial essays and technical deep dives.
+
+## Editorial Verticals
+
+- [Artificial Intelligence](https://www.trendingtechdaily.com/ai): Foundation models, multimodal reasoning, inference optimization, and AI research.
+- [Reasoning Models & LLMs](https://www.trendingtechdaily.com/ai-models): Test-time compute scaling, benchmarks, and open-weight model releases.
+- [Autonomous AI Agents](https://www.trendingtechdaily.com/autonomous-agents): Tool-calling protocols, MCP, WebMCP, and multi-agent orchestration.
+- [Developer Tools & Architecture](https://www.trendingtechdaily.com/dev): Compilers, IDEs, Rust/C/Go/TypeScript runtimes, and open-source infrastructure.
+- [Computing & Hardware](https://www.trendingtechdaily.com/computing): Superclusters, GPUs, operating systems, retrocomputing, and quantum hardware.
+- [Silicon & Foundries](https://www.trendingtechdaily.com/chips): Sub-2nm wafer nodes, EUV lithography, EDA simulation, and chip supply chains.
+- [Cybersecurity & Defense](https://www.trendingtechdaily.com/cybersecurity): Zero-day vulnerabilities, memory-safe kernel engineering, and cloud security.
+- [Cyber Warfare](https://www.trendingtechdaily.com/cyber-warfare): Critical infrastructure defense and sovereign threat intelligence.
+- [Tech Equities & Markets](https://www.trendingtechdaily.com/markets): Semiconductor earnings, cloud CapEx analysis, and valuation multiples.
+- [VC & Tech Startups](https://www.trendingtechdaily.com/startups): Seed-to-growth AI venture rounds and founder post-mortems.
+- [Consumer Tech & Gadgets](https://www.trendingtechdaily.com/gadgets): Spatial computing, edge AI hardware, and wearables.
+
+## Directories, Data & Bilingual Edition
+
+- [AI Tools Directory](https://www.trendingtechdaily.com/ai-tools): Searchable catalog of developer and enterprise AI tools.
+- [AI Architecture Guide](https://www.trendingtechdaily.com/ai-tools/guide): Practical implementation blueprint for modern AI stacks.
+- [AI Glossary](https://www.trendingtechdaily.com/ai-tools/glossary): Definitions of core LLM, inference, and agentic engineering concepts.
+- [AI Tool Comparisons](https://www.trendingtechdaily.com/compare): Structured head-to-head evaluations of leading AI tools and models.
+- [Design Systems Decoded](https://www.trendingtechdaily.com/design-systems): Analysis of production UI token systems and component libraries.
+- [Tech Stock Watchlist](https://www.trendingtechdaily.com/stock-data): Live market board tracking semiconductor and AI leaders.
+- [Tech Podcasts Directory](https://www.trendingtechdaily.com/podcasts): Curated engineering, AI, and venture podcasts.
+- [Weekly Intelligence Newsletter](https://www.trendingtechdaily.com/newsletter): Free Friday synthesis of top AI and hardware breakthroughs.
+- [Hebrew Edition (מהדורה עברית)](https://www.trendingtechdaily.com/he): Full Hebrew-language technology news and market coverage.
+
+## Machine-Readable Feeds & Discovery Manifests
+
+- [RSS 2.0 Feed](https://www.trendingtechdaily.com/rss.xml): Latest published dispatches in standard RSS XML.
+- [XML Sitemap](https://www.trendingtechdaily.com/sitemap.xml): Canonical URL index with `lastmod` timestamps and `hreflang` alternates.
+- [ARD Catalog](https://www.trendingtechdaily.com/.well-known/ard.json): Agentic Resource Discovery v1.0 manifest.
+- [AI Catalog](https://www.trendingtechdaily.com/.well-known/ai-catalog.json): AI Catalog v1.0 discovery manifest.
+- [Agent Skills Index](https://www.trendingtechdaily.com/.well-known/agent-skills/index.json): Agent Skills v0.2.0 discovery manifest with SHA-256 digests.
+- [A2A Agent Card](https://www.trendingtechdaily.com/.well-known/agent-card.json): Agent-to-Agent capability descriptor.
+
+## Trust & Organization
+
+- [About TrendingTech Daily](https://www.trendingtechdaily.com/about): Editorial mission, coverage standards, and newsroom background.
+- [Contact & Editorial Desk](https://www.trendingtechdaily.com/contact): Direct editorial, press, and partnership contact channels (`info@trendingtechdaily.com`).
+- [Privacy Policy](https://www.trendingtechdaily.com/privacy): Data handling, cookies, and reader privacy commitments.
+- [Terms of Service](https://www.trendingtechdaily.com/terms): Site usage terms and syndication guidelines.

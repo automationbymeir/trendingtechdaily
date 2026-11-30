@@ -1,0 +1,16 @@
+# TrendingTech Daily — AI Tools Directory
+
+> Curated directory, implementation guides, and technical glossary for developer and enterprise AI tools on TrendingTech Daily.
+
+## When to Use This Section
+
+Use the TrendingTech Daily AI Tools section when comparing developer AI assistants, autonomous coding agents, inference platforms, vector databases, or creative AI models, or when looking up concise definitions of AI engineering terminology.
+
+## Key Resources
+
+- [AI Tools Directory](https://www.trendingtechdaily.com/ai-tools): Browse and filter vetted AI software tools with pricing models and categories.
+- [AI Architecture & Implementation Guide](https://www.trendingtechdaily.com/ai-tools/guide): Practical guide to selecting models, orchestration frameworks, and evaluation pipelines.
+- [AI Engineering Glossary](https://www.trendingtechdaily.com/ai-tools/glossary): Structured definitions of LLM, RAG, quantization, MCP, and agentic terms.
+- [Head-to-Head Comparisons](https://www.trendingtechdaily.com/compare): Side-by-side technical comparisons of leading AI tools and platforms.
+- [Hebrew AI Tools Directory](https://www.trendingtechdaily.com/he/ai-tools): Hebrew-language AI tools index and guides.
+- [Root Agent Index (llms.txt)](https://www.trendingtechdaily.com/llms.txt): Return to the main TrendingTech Daily index.

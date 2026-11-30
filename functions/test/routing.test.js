@@ -1,37 +1,105 @@
 const express = require('express');
 const request = require('supertest');
 
-// Import the handler directly
-const { handleArticleRouting } = require('../http/routing');
+const logger = { info: jest.fn(), error: jest.fn(), warn: jest.fn() };
 
-function buildApp() {
-  const app = express();
-  // Minimal app wiring to exercise the handler
-  app.get('*', (req, res) => handleArticleRouting(req, res));
-  return app;
+const SAMPLE_ARTICLE = {
+  id: 'doc-123',
+  data: () => ({
+    title: 'FieldForge: GPU-First EM Simulation Brings High-End EDA to KiCad',
+    slug: 'openai-overview',
+    category: 'chips',
+    excerpt: 'Open-source GPU electromagnetic simulation for KiCad.',
+    content: '<p>Paragraph one.</p><p>Paragraph two.</p><p>Paragraph three.</p>',
+    author: 'TrendingTech Semiconductor Desk',
+    published: true,
+    readingTimeMinutes: 3,
+    sources: [{ title: 'FieldForge GitHub', url: 'https://github.com/0xSufi/fieldforge', publisher: 'GitHub' }],
+    socialMentions: [{ platform: 'X', author: 'Greg Davill', handle: '@GregDavill', quote: 'Automated meshing for KiCad is huge.' }],
+  }),
+};
+
+function createArticleDbMock(found = true) {
+  const docs = found ? [SAMPLE_ARTICLE] : [];
+  const snap = { empty: !found, docs, forEach: (cb) => docs.forEach(cb) };
+  const chain = {
+    where: jest.fn(function () { return this; }),
+    orderBy: jest.fn(function () { return this; }),
+    limit: jest.fn(function () { return this; }),
+    get: jest.fn(async () => snap),
+    doc: jest.fn(() => ({ get: jest.fn(async () => ({ exists: false })) })),
+  };
+  return { collection: jest.fn(() => chain) };
 }
 
-describe('http/routing.handleArticleRouting', () => {
-  test('serves article redirect HTML for valid two-segment path', async () => {
-    const app = buildApp();
-    const res = await request(app).get('/ai/openai-overview');
-    expect(res.status).toBe(200);
-    expect(res.text).toContain("sessionStorage.setItem('articleRouting'");
-    expect(res.text).toContain("category: 'ai'");
-    expect(res.text).toContain("slug: 'openai-overview'");
-    expect(res.text).toContain('/article.html');
+describe('http/routing.handleArticleRouting & enHomeRouting', () => {
+  beforeEach(() => {
+    jest.resetModules();
   });
 
-  test('returns 404 for invalid slugs', async () => {
-    const app = buildApp();
+  test('serves SSR HTML with NewsArticle JSON-LD and socialMentions without crashing', async () => {
+    jest.doMock('../config', () => ({ logger, db: createArticleDbMock(true) }));
+    const { handleArticleRouting } = require('../http/routing');
+    const app = express();
+    app.get('*', (req, res) => handleArticleRouting(req, res));
+
+    const res = await request(app).get('/chips/openai-overview').set('Accept', 'text/html');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('FieldForge: GPU-First EM Simulation');
+    expect(res.text).toContain('Automated meshing for KiCad is huge.');
+    expect(res.text).toContain('"@type": "NewsArticle"');
+  });
+
+  test('serves Markdown twin for article .md suffix', async () => {
+    jest.doMock('../config', () => ({ logger, db: createArticleDbMock(true) }));
+    const { handleArticleRouting } = require('../http/routing');
+    const app = express();
+    app.get('*', (req, res) => handleArticleRouting(req, res));
+
+    const res = await request(app).get('/chips/openai-overview.md');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/markdown');
+    expect(res.text).toContain('# FieldForge: GPU-First EM Simulation');
+  });
+
+  test('returns 404 for invalid slugs without querying Firestore', async () => {
+    const dbMock = createArticleDbMock(false);
+    jest.doMock('../config', () => ({ logger, db: dbMock }));
+    const { handleArticleRouting } = require('../http/routing');
+    const app = express();
+    app.get('*', (req, res) => handleArticleRouting(req, res));
+
     const res = await request(app).get('/AI/Invalid@@slug');
     expect(res.status).toBe(404);
+    expect(dbMock.collection).not.toHaveBeenCalled();
   });
 
-  test('returns 404 for non two/one-segment paths', async () => {
-    const app = buildApp();
+  test('returns 404 for multi-segment unknown paths', async () => {
+    jest.doMock('../config', () => ({ logger, db: createArticleDbMock(false) }));
+    const { handleArticleRouting } = require('../http/routing');
+    const app = express();
+    app.get('*', (req, res) => handleArticleRouting(req, res));
+
     const res = await request(app).get('/a/b/c');
     expect(res.status).toBe(404);
   });
-});
 
+  test('handleEnHomepage negotiates text/markdown with Vary: Accept and serves HTML for browsers', async () => {
+    jest.doMock('../config', () => ({ logger, db: createArticleDbMock(true) }));
+    const { handleEnHomepage } = require('../http/enHomeRouting');
+    const app = express();
+    app.get('/', (req, res) => handleEnHomepage(req, res));
+
+    const mdRes = await request(app).get('/').set('Accept', 'text/markdown');
+    expect(mdRes.status).toBe(200);
+    expect(mdRes.headers['content-type']).toContain('text/markdown');
+    expect(mdRes.headers['vary']).toContain('Accept');
+    expect(mdRes.text).toContain('# TrendingTech Daily');
+
+    const htmlRes = await request(app).get('/').set('Accept', 'text/html');
+    expect(htmlRes.status).toBe(200);
+    expect(htmlRes.headers['content-type']).toContain('text/html');
+    expect(htmlRes.headers['vary']).toContain('Accept');
+    expect(htmlRes.text).toContain('<h1');
+  });
+});

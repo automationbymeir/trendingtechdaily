@@ -296,7 +296,7 @@
         
         <div class="card mb-4">
           <div class="card-body">
-            <h4 class="card-title mb-3" style="font-size:1rem;">נושאים פופולריים</h4>
+            <h3 class="card-title mb-3" style="font-size:1rem;">נושאים פופולריים</h3>
             <ul class="d-flex flex-column gap-2" id="categories-list">
               <li><a href="/he/category.html?slug=ai" class="d-flex justify-content-between align-items-center text-muted"><span class="text-main fw-bold">בינה מלאכותית</span><span class="badge badge-ai">HOT</span></a></li>
               <li><a href="/he/category.html?slug=dev" class="d-flex justify-content-between align-items-center text-muted"><span class="text-main fw-bold">פיתוח תוכנה</span><span class="badge badge-dev">DEV</span></a></li>
@@ -310,7 +310,7 @@
         <div class="card" style="border-color:var(--accent-red); background:var(--bg-surface-elevated);">
           <div class="card-body">
             <span class="badge badge-ai mb-2">בחסות</span>
-            <h4 class="card-title" style="font-size:1.05rem;">Automation by Meir</h4>
+            <h3 class="card-title" style="font-size:1.05rem;">Automation by Meir</h3>
             <p class="card-text mb-3">ייעול ופיתוח תהליכי אוטומציה וסוכני AI מתקדמים לארגונים ועסקים.</p>
             <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm w-100">
               למידע נוסף על פתרונות אוטומציה ←
@@ -374,7 +374,7 @@
 
     <form class="ai-chat-input-row" id="aiChatInputForm">
       <input type="text" class="form-control" placeholder="שאלו על חדשות טק, מודלים, שבבים..." id="aiChatInputField" autocomplete="off" />
-      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn"><i class="bi bi-send-fill"></i></button>
+      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
     </form>
   </aside>
 
@@ -388,5 +388,6 @@
   <script src="/js/app-base.js?v=20260829_v15"></script>
   <script src="/js/index-main.js?v=20260829_v15"></script>
   <script src="/js/ai-agent.js?v=20260829_v15"></script>
+  <script src="/js/webmcp.js"></script>
 </body>
 </html>

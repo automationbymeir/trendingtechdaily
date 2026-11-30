@@ -17,6 +17,7 @@
       <li><a class="nav-link" href="/podcasts">Podcasts</a></li>
       <li><a class="nav-link" href="/design-systems">Design Systems</a></li>
       <li><a class="nav-link" href="/ai-tools">AI Tools</a></li>
+      <li><a class="nav-link" href="/pricing">Pricing</a></li>
     </ul>
 
     <!-- Right Navigation Utility Actions -->
@@ -25,8 +26,9 @@
       <!-- Desktop Search Bar -->
       <div class="nav-search-box">
         <form id="nav-search-form" role="search">
+          <label for="nav-search-input" class="visually-hidden">Search tech news</label>
           <i class="bi bi-search"></i>
-          <input type="search" placeholder="Search tech news..." aria-label="Search" id="nav-search-input" autocomplete="off" />
+          <input type="search" placeholder="Search tech news..." aria-label="Search tech news" id="nav-search-input" autocomplete="off" />
         </form>
       </div>
 
@@ -111,8 +113,9 @@
 
   <div class="drawer-body">
     <!-- Mobile Search Form -->
-    <form class="mobile-drawer-search" id="mobile-drawer-search-form">
-      <input type="search" class="form-control" placeholder="Search articles, tools, stocks..." id="mobile-drawer-search-input" />
+    <form class="mobile-drawer-search" id="mobile-drawer-search-form" role="search">
+      <label for="mobile-drawer-search-input" class="visually-hidden">Search articles, tools, and stocks</label>
+      <input type="search" class="form-control" placeholder="Search articles, tools, stocks..." aria-label="Search articles, tools, and stocks" id="mobile-drawer-search-input" />
     </form>
 
     <!-- Main Categories (Clean Typographic Text - No Icons) -->
@@ -127,6 +130,7 @@
         <a class="drawer-nav-link" href="/podcasts">Podcasts</a>
         <a class="drawer-nav-link" href="/design-systems">Design Systems Decoded</a>
         <a class="drawer-nav-link" href="/ai-tools">AI Tools Directory</a>
+        <a class="drawer-nav-link" href="/pricing">Pricing &amp; Plans</a>
       </div>
     </div>
 
@@ -141,7 +145,6 @@
         <a class="drawer-nav-link" href="/cybersecurity">Cybersecurity</a>
       </div>
     </div>
-  </div>
   </div>
 
   <div class="drawer-footer">

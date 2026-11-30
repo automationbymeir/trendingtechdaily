@@ -53,13 +53,20 @@ function initializeNavigation() {
     });
   }
 
-  // Load footer based on language with cache-busting
-  const footerFile = isHebrew ? '/he/footer.html?v=20260820_he5' : '/footer.html?v=20260820_he5';
-  loadHTML(footerFile, 'footer-placeholder', () => {
+  // Load footer based on language with cache-busting (skip fetch if already SSR-inlined)
+  const footerAlreadyLoaded = document.getElementById('ttd-footer');
+  if (footerAlreadyLoaded) {
     if (typeof firebase !== 'undefined' && firebase.apps.length) {
       loadFooterCategories();
     }
-  });
+  } else {
+    const footerFile = isHebrew ? '/he/footer.html?v=20261130_1' : '/footer.html?v=20261130_1';
+    loadHTML(footerFile, 'footer-placeholder', () => {
+      if (typeof firebase !== 'undefined' && firebase.apps.length) {
+        loadFooterCategories();
+      }
+    });
+  }
 
   // Ensure Cookie Consent banner is initialized for new users
   initializeCookieConsent(isHebrew);

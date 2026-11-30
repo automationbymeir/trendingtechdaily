@@ -1,6 +1,17 @@
-name: Deploy Firebase Functions (manual, targeted)
+name: Deploy Firebase Functions (targeted HTTP routers)
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'functions/http/**'
+      - 'functions/api/**'
+      - 'functions/admin/articles.js'
+      - 'functions/templates/**'
+      - 'functions/config.js'
+      - 'functions/index.js'
+      - '.github/workflows/deploy-functions.yml'
   workflow_dispatch:
     inputs:
       targets:
@@ -28,12 +39,13 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools@latest
 
-      - name: Deploy targeted functions
+      - name: Deploy targeted HTTP functions
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/.gcp-sa.json
+          TARGETS: ${{ github.event.inputs.targets || 'functions:handleEnHomepage,functions:handleArticleRouting,functions:handleHebrewRouting,functions:serveSitemap,functions:api' }}
         run: |
           set -e
           printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT_TRENDINGTECH_DAILY }}' > "$GOOGLE_APPLICATION_CREDENTIALS"
-          echo "Deploy note: ${{ github.event.inputs.dry_run_note }}"
-          firebase deploy --project trendingtech-daily --non-interactive --only "${{ github.event.inputs.targets }}"
+          echo "Deploying targets: $TARGETS"
+          firebase deploy --project trendingtech-daily --non-interactive --force --only "$TARGETS"
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemamap xmlns="https://nlweb.ai/schemas/schemamap/0.1">
+  <feed>
+    <loc>https://www.trendingtechdaily.com/rss.xml</loc>
+    <type>application/rss+xml</type>
+    <schemaType>NewsArticle</schemaType>
+    <description>Latest published technology, AI, semiconductor, and developer dispatches from TrendingTech Daily.</description>
+  </feed>
+  <feed>
+    <loc>https://www.trendingtechdaily.com/sitemap.xml</loc>
+    <type>application/xml</type>
+    <schemaType>WebPage</schemaType>
+    <description>Canonical XML sitemap of articles, AI tools, comparisons, and bilingual pages.</description>
+  </feed>
+</schemamap>

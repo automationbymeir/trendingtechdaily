@@ -1,0 +1,120 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "TrendingTech Daily",
+    "identifier": "did:web:trendingtechdaily.com",
+    "documentationUrl": "https://www.trendingtechdaily.com/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:trendingtechdaily.com:docs:llms-txt",
+      "displayName": "TrendingTech Daily Agent Index",
+      "type": "text/markdown",
+      "url": "https://www.trendingtechdaily.com/llms.txt",
+      "description": "Machine-readable navigation index of TrendingTech Daily editorial verticals, AI tools directory, engineering guides, feeds, and pricing.",
+      "tags": [
+        "llms-txt",
+        "technology-news",
+        "ai",
+        "semiconductors"
+      ],
+      "capabilities": [
+        "browse",
+        "read",
+        "cite"
+      ],
+      "representativeQueries": [
+        "what are the latest AI and semiconductor news stories",
+        "find developer AI tools and comparisons on TrendingTech Daily"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:trendingtechdaily.com:skill:trendingtech-intelligence",
+      "displayName": "TrendingTech Daily Intelligence Skill",
+      "type": "text/markdown",
+      "url": "https://www.trendingtechdaily.com/.well-known/agent-skills/tech-intelligence/SKILL.md",
+      "description": "Agent skill instructions for fetching Markdown twins, querying WebMCP tools, and citing TrendingTech Daily dispatches.",
+      "tags": [
+        "skill",
+        "webmcp",
+        "markdown",
+        "tech-intelligence"
+      ],
+      "capabilities": [
+        "search_articles",
+        "get_latest_articles",
+        "get_article_content",
+        "search_ai_tools",
+        "get_pricing_plans"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:trendingtechdaily.com:agent:editorial-desk",
+      "displayName": "TrendingTech Daily A2A Agent Card",
+      "type": "application/a2a-agent-card+json",
+      "url": "https://www.trendingtechdaily.com/.well-known/agent-card.json",
+      "description": "Agent-to-Agent capability descriptor for TrendingTech Daily editorial intelligence, AI tool evaluations, and pricing.",
+      "tags": [
+        "a2a",
+        "agent-card",
+        "tech-news"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:trendingtechdaily.com:feed:rss",
+      "displayName": "TrendingTech Daily RSS 2.0 Feed",
+      "type": "application/rss+xml",
+      "url": "https://www.trendingtechdaily.com/rss.xml",
+      "description": "Syndicated XML feed of the latest published AI, semiconductor, computing, and developer dispatches.",
+      "tags": [
+        "rss",
+        "feed",
+        "news"
+      ],
+      "auth": {
+        "status": "none"
+      },
+      "trustManifest": {
+        "identity": "https://www.trendingtechdaily.com",
+        "identityType": "https",
+        "provenance": {
+          "publisher": "https://www.trendingtechdaily.com",
+          "publishedAt": "2026-11-30T00:00:00Z"
+        }
+      }
+    }
+  ]
+}

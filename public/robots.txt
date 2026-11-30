@@ -12,5 +12,23 @@ Disallow: /he/login
 Disallow: /he/signup
 Disallow: /he/profile
 
-Sitemap: https://trendingtechdaily.com/sitemap.xml
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
 Sitemap: https://www.trendingtechdaily.com/sitemap.xml
+schemamap: https://www.trendingtechdaily.com/schemamap.xml

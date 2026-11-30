@@ -1,687 +1,1000 @@
 // functions/http/routing.js
-// Full Server-Side Rendering for English article and category pages.
-// Serves complete HTML with meta tags, canonical URLs and JSON-LD schema
-// at the canonical URL — no JS redirects — so Googlebot can index them.
+// Unified SSR & Agent-Ready Router for English and Hebrew categories, articles, and 404s.
 
-const { logger } = require('../config');
+const fs = require("fs");
+const path = require("path");
+const { db, logger } = require("../config");
+const {
+  SITE_ORIGIN,
+  wantsMarkdown,
+  setAgentDiscoveryHeaders,
+  htmlToMarkdown,
+  buildFrontmatter,
+  sendMarkdown404,
+} = require("./agentNegotiation");
 
 function esc(str) {
-  if (!str) return '';
+  if (!str) return "";
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function stripHtml(html) {
-  return (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function isValidSlug(slug) {
-  if (!slug) return false;
-  return /^[a-z0-9-]+$/i.test(slug) &&
-    slug.length <= 100 &&
-    slug.length >= 2 &&
-    !slug.startsWith('-') &&
-    !slug.endsWith('-');
-}
-
-// ── Shared assets injected in every <head> ────────────────────────────────────
-const HEAD_ASSETS = `
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
-
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-
-  <!-- Styles -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/css/ai-agent.css">
-  <link rel="stylesheet" href="/css/article-code.css">
-  <link rel="stylesheet" href="/css/cookie-consent.css">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-
-  <!-- AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>`;
-
-const FOOTER_SCRIPTS = `
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/js/app-base.js?v=2"></script>
-  <script src="/js/category-helper.js"></script>
-  <script src="/js/ai-agent.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-  <script src="/js/article-page.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js"></script>
-  <script src="/js/cookie-consent.js" defer></script>`;
-
-const GTM_NOSCRIPT = `
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M68CNVMQ"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`;
-
-// ── Article SSR page builder ───────────────────────────────────────────────────
-function renderRelatedCardEn(rel, categorySlug) {
-  const href = '/' + (rel.categorySlug || categorySlug || 'tech') + '/' + (rel.slug || '');
-  const img = esc(rel.featuredImage || '');
-  const title = esc(rel.title || '');
-  const excerpt = esc(rel.excerpt || stripHtml(rel.content || '').slice(0, 120));
-  return `<div class="col-md-6 col-lg-4">
-    <a href="${href}" class="related-article-card text-decoration-none text-reset d-block h-100">
-      ${img ? `<img src="${img}" alt="${title}" class="img-fluid rounded mb-2" loading="lazy" style="aspect-ratio:16/9;object-fit:cover;width:100%;">` : ''}
-      <h5 class="h6 mt-2">${title}</h5>
-      <p class="small text-muted mb-0">${excerpt}</p>
-    </a>
-  </div>`;
-}
-
-function buildFaqBlock(faqs) {
-  if (!Array.isArray(faqs) || faqs.length === 0) return { html: '', jsonLd: null };
-  const validFaqs = faqs
-    .filter(f => f && f.question && f.answer)
-    .slice(0, 20);
-  if (validFaqs.length === 0) return { html: '', jsonLd: null };
-  const html = `<section class="article-faq mt-5" aria-label="Frequently Asked Questions">
-    <h2 class="section-title">Frequently Asked Questions</h2>
-    <div class="accordion" id="articleFaq">
-      ${validFaqs.map((f, i) => `
-        <div class="accordion-item">
-          <h3 class="accordion-header">
-            <button class="accordion-button ${i === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-${i}" aria-expanded="${i === 0 ? 'true' : 'false'}">
-              ${esc(f.question)}
-            </button>
-          </h3>
-          <div id="faq-${i}" class="accordion-collapse collapse ${i === 0 ? 'show' : ''}" data-bs-parent="#articleFaq">
-            <div class="accordion-body">${esc(f.answer)}</div>
-          </div>
-        </div>`).join('')}
-    </div>
-  </section>`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    'mainEntity': validFaqs.map(f => ({
-      '@type': 'Question',
-      'name': f.question,
-      'acceptedAnswer': { '@type': 'Answer', 'text': f.answer }
-    }))
-  };
-  return { html, jsonLd };
-}
-
-function buildArticlePage(article, articleId, categorySlug, catName, canonicalUrl, heAlternateUrl, relatedArticles = [], sectionSlugMap = {}) {
-  const title     = esc(article.title || '');
-  const excerpt   = esc(article.excerpt || stripHtml(article.content || '').slice(0, 160));
-  const image     = esc(article.featuredImage || '');
-  const author    = esc(article.author || 'TrendingTech Daily');
-  const ogImage   = image ? `<meta property="og:image" content="${image}"/>` : '';
-  const twitterImage = image ? `<meta name="twitter:image" content="${image}"/>` : '';
-
-  // ISO date for schema
-  const publishedAt = article.publishedAt
-    ? (article.publishedAt.toDate ? article.publishedAt.toDate().toISOString() : new Date(article.publishedAt).toISOString())
-    : new Date().toISOString();
-
-  // JSON-LD NewsArticle schema — required for Google News
-  const schema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    'headline': article.title || '',
-    'description': article.excerpt || stripHtml(article.content || '').slice(0, 160),
-    'image': article.featuredImage ? [article.featuredImage] : [],
-    'author': { '@type': 'Organization', 'name': author },
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'TrendingTech Daily',
-      'logo': { '@type': 'ImageObject', 'url': 'https://www.trendingtechdaily.com/favicon.png' }
-    },
-    'datePublished': publishedAt,
-    'dateModified': publishedAt,
-    'mainEntityOfPage': { '@type': 'WebPage', '@id': canonicalUrl },
-    'url': canonicalUrl,
-    'articleSection': catName || categorySlug,
-    'inLanguage': 'en-US'
-  });
-
-  // Pass routing info to client JS via a global variable so article-page.js
-  // can load the article without an extra Firestore lookup.
-  const serverInjected = JSON.stringify({
-    sectionSlug: categorySlug,
-    articleSlug: article.slug || ''
-  });
-
-  // Server-side related articles — real internal links Googlebot sees immediately
-  const relatedHtml = relatedArticles.length > 0
-    ? `<section class="related-articles mt-5" id="related-articles-container">
-        <h2 class="section-title">Related Articles</h2>
-        <div class="row g-3" id="related-articles-list">
-          ${relatedArticles.map(r => renderRelatedCardEn(r, sectionSlugMap[r.category] || categorySlug)).join('')}
-        </div>
-      </section>`
-    : '';
-
-  // Optional FAQ block + FAQPage schema
-  const { html: faqHtml, jsonLd: faqLd } = buildFaqBlock(article.faqs);
-  const faqSchema = faqLd ? `<script type="application/ld+json">${JSON.stringify(faqLd)}</script>` : '';
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} | TrendingTech Daily</title>
-  <meta name="description" content="${excerpt}">
-  <link rel="canonical" href="${esc(canonicalUrl)}">
-
-  <!-- hreflang alternates -->
-  <link rel="alternate" hreflang="en" href="${esc(canonicalUrl)}">
-  ${heAlternateUrl ? `<link rel="alternate" hreflang="he" href="${esc(heAlternateUrl)}">` : ''}
-  <link rel="alternate" hreflang="x-default" href="${esc(canonicalUrl)}">
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${excerpt}">
-  <meta property="og:url" content="${esc(canonicalUrl)}">
-  <meta property="og:site_name" content="TrendingTech Daily">
-  ${ogImage}
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${title}">
-  <meta name="twitter:description" content="${excerpt}">
-  ${twitterImage}
-
-  <!-- JSON-LD structured data for Google News -->
-  <script type="application/ld+json">${schema}</script>
-  ${faqSchema}
-
-  ${HEAD_ASSETS}
-
-  <!-- Pass article routing to client JS -->
-  <script>window.__SERVER_INJECTED_ARTICLE_INFO__ = ${serverInjected};</script>
-</head>
-<body>
-  ${GTM_NOSCRIPT}
-
-  <!-- Navbar Placeholder -->
-  <div id="navbar-placeholder"></div>
-
-  <!-- Main Content -->
-  <div class="container mt-4 mb-5">
-    <div class="row">
-      <!-- Article Column -->
-      <div class="col-lg-8">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-3">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">Home</a></li>
-            ${catName ? `<li class="breadcrumb-item"><a href="/${esc(categorySlug)}">${esc(catName)}</a></li>` : ''}
-            <li class="breadcrumb-item active">${title}</li>
-          </ol>
-        </nav>
-
-        <!-- Article Container — populated by article-page.js -->
-        <div id="article-container">
-          <div class="spinner-container text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="text-muted mt-2">Loading article...</p>
-          </div>
-        </div>
-
-        ${faqHtml}
-
-        <!-- Related Articles (server-rendered for SEO) -->
-        ${relatedHtml}
-
-        <!-- Compare tech section link -->
-        <section class="compare-cta my-5 p-4 rounded" style="background:linear-gradient(135deg,#6366f1 0%,#4338ca 100%);color:#fff;">
-          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-              <h3 class="h4 mb-1"><i class="bi bi-columns-gap me-2"></i>Compare the latest tech head-to-head</h3>
-              <p class="mb-0 opacity-75">Side-by-side comparisons of phones, AI models, laptops and more.</p>
-            </div>
-            <a href="/compare" class="btn btn-light btn-lg">Browse comparisons →</a>
-          </div>
-        </section>
-
-        <!-- Advertisement -->
-        <div class="ad-container my-4 text-center">
-          <hr>
-          <p class="text-muted small mb-2">Advertisement</p>
-          <iframe src="https://www.fiverr.com/gig_widgets?id=U2FsdGVkX19Swkh+R4Km+WCOEHylAuvdb5hVh/hagr09NnGaLFnuFZFgo+VxZxgp+V7tsbus+6Qy9BTItznEyUzdaC211ywZboShwUMuZPoxmTBHjqj0+tmw79+OnPph+yE0rhMZgmDLJQFI4omAS4yBfTPa/htI8ZUD0lfviR1tIlZ5NnSu8TuEp00dg0cjveQgIbCgp+xijyNL1Ae8PHaMAeqBtB7yB8DG8NySd1zg63gPrw34oOaJf2fyY7vDZZm3nKtg8boiY/5eW0lzON5IuJ/YFhXOjpiPP9I+Mc+nlFLXETULNOgqvjAtL32jp8oKdfBrE/pLCj5J+iiKyf+kNf9ekO+IMm0T6LgFra1nr9Wzs3JSRGbunzuLD59cLjHFV1VcpGwrrJTigauNVhCilZKCZb9YYc8G/seAXMxatBUg2VVNWZ2vljS2nHmBwUD6uRZ91AgQ9aOLMPoNwg==&affiliate_id=1123441&strip_google_tagmanager=true" loading="lazy" data-with-title="true" class="fiverr_nga_frame" frameborder="0" height="500" width="100%" referrerpolicy="no-referrer-when-downgrade" data-mode="random_gigs" onload=" var frame = this; var script = document.createElement('script'); script.addEventListener('load', function()  { window.FW_SDK.register(frame); }); script.setAttribute('src', 'https://www.fiverr.com/gig_widgets/sdk'); document.body.appendChild(script); "></iframe>
-          <hr class="mt-4">
-        </div>
-      </div>
-
-      <!-- Sidebar -->
-      <aside class="col-lg-4">
-        <div class="sidebar-section mb-4">
-          <h4>Trending Articles</h4>
-          <ul class="trending-topics-list" id="trending-articles-list">
-            <li class="text-muted small">Loading...</li>
-          </ul>
-        </div>
-        <div class="sidebar-section mb-4">
-          <h4>Categories</h4>
-          <ul class="trending-topics-list" id="categories-list">
-            <li class="text-muted small">Loading...</li>
-          </ul>
-        </div>
-        <div class="sidebar-section automation-banner mb-4">
-          <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="automation-banner-link">
-            <h4 class="mb-2">Automation by Meir</h4>
-            <p class="small mb-0">Transform your business with custom automation</p>
-          </a>
-        </div>
-        <div class="ad-container text-center">
-          <p class="text-muted mb-1 small">Advertisement</p>
-          <div class="bg-light d-flex align-items-center justify-content-center" style="height:250px;width:100%;"><div></div></div>
-        </div>
-      </aside>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <div id="footer-placeholder"></div>
-
-  ${FOOTER_SCRIPTS}
-
-  <!-- AI Agent -->
-  <div class="ai-agent-container" id="aiAgentContainer">
-    <button class="ai-agent-button" id="aiAgentButton" aria-label="AI Tech News Assistant">
-      <div class="ai-agent-pulse"></div>
-      <svg class="ai-agent-icon" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-      </svg>
-    </button>
-    <div class="ai-agent-chat" id="aiAgentChat">
-      <div class="ai-chat-header">
-        <h3><span class="ai-status-indicator"></span>AI Tech News Agent</h3>
-        <button class="ai-chat-close" id="aiChatClose" aria-label="Close chat">
-          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </div>
-      <div class="ai-chat-content">
-        <div class="ai-chat-messages" id="aiChatMessages">
-          <div class="ai-message bot">
-            <div class="ai-message-bubble">Hello! I'm your AI assistant for TrendingTech Daily. I can help you find articles, explain tech concepts, or discuss the latest tech news. How can I assist you today?</div>
-          </div>
-        </div>
-      </div>
-      <div class="ai-chat-input">
-        <div class="ai-quick-actions">
-          <button class="ai-quick-action" data-action="What's trending today?">What's trending?</button>
-          <button class="ai-quick-action" data-action="Explain this article">Explain article</button>
-          <button class="ai-quick-action" data-action="Find AI news">AI news</button>
-        </div>
-        <form class="ai-input-form" id="aiInputForm">
-          <input type="text" class="ai-input-field" id="aiInputField" placeholder="Ask me anything..." autocomplete="off">
-          <button type="submit" class="ai-send-button" id="aiSendButton" disabled>
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </button>
-        </form>
-      </div>
-    </div>
-    <div class="ai-agent-banner-pointer" id="aiAgentBannerPointer">
-      <div class="ai-agent-banner">
-        <button class="dismiss-btn" id="aiAgentBannerDismiss" aria-label="Dismiss banner"><i class="bi bi-x"></i></button>
-        <div class="banner-content">
-          <div class="banner-title"><h2>Summarize the article</h2></div>
-          <p class="subtitle">With our advanced AI assistant</p>
-        </div>
-        <div class="banner-arrow-container"><div class="banner-arrow"></div></div>
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
-}
-
-// ── Category SSR page builder ─────────────────────────────────────────────────
-function buildCategoryPage(categorySlug, catName, catDescription, canonicalUrl) {
-  const title = esc(catName || categorySlug);
-  const desc  = esc(catDescription || `Latest ${catName || categorySlug} news and articles - TrendingTech Daily`);
-
-  const schema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    'name': catName || categorySlug,
-    'description': catDescription || `Latest ${catName || categorySlug} news`,
-    'url': canonicalUrl,
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'TrendingTech Daily',
-      'url': 'https://www.trendingtechdaily.com'
-    }
-  });
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} | TrendingTech Daily</title>
-  <meta name="description" content="${desc}">
-  <link rel="canonical" href="${esc(canonicalUrl)}">
-  <link rel="alternate" hreflang="en" href="${esc(canonicalUrl)}">
-  <link rel="alternate" hreflang="x-default" href="${esc(canonicalUrl)}">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="${title} | TrendingTech Daily">
-  <meta property="og:description" content="${desc}">
-  <meta property="og:url" content="${esc(canonicalUrl)}">
-  <meta property="og:site_name" content="TrendingTech Daily">
-  <script type="application/ld+json">${schema}</script>
-  ${HEAD_ASSETS}
-  <script>sessionStorage.setItem('categoryRouting', '${categorySlug}');</script>
-</head>
-<body>
-  ${GTM_NOSCRIPT}
-  <div id="navbar-placeholder"></div>
-  <div class="container mt-4 mb-5">
-    <div class="row">
-      <div class="col-lg-8">
-        <nav aria-label="breadcrumb" class="mb-3">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">Home</a></li>
-            <li class="breadcrumb-item active">${title}</li>
-          </ol>
-        </nav>
-        <h1 id="category-title" class="section-title mb-1">${title}</h1>
-        <p id="category-description" class="text-muted mb-4"></p>
-        <div id="articles-container">
-          <div class="spinner-container text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="text-muted mt-2">Loading articles...</p>
-          </div>
-        </div>
-      </div>
-      <aside class="col-lg-4">
-        <div class="sidebar-section mb-4">
-          <h4>Categories</h4>
-          <ul class="trending-topics-list" id="categories-list">
-            <li class="text-muted small">Loading...</li>
-          </ul>
-        </div>
-        <div class="sidebar-section automation-banner mb-4">
-          <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="automation-banner-link">
-            <h4 class="mb-2">Automation by Meir</h4>
-            <p class="small mb-0">Transform your business with custom automation</p>
-          </a>
-        </div>
-      </aside>
-    </div>
-  </div>
-  <div id="footer-placeholder"></div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/js/app-base.js?v=2"></script>
-  <script src="/js/category-helper.js"></script>
-  <script src="/js/category.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js"></script>
-  <script src="/js/cookie-consent.js" defer></script>
-</body>
-</html>`;
-}
-
-// ── Main handler ──────────────────────────────────────────────────────────────
-exports.handleArticleRouting = async (req, res) => {
-  try {
-    const pathSegments = req.path.split('/').filter(Boolean);
-    logger.info('handleArticleRouting: path =', req.path, 'segments =', pathSegments);
-
-    const { db } = require('../config');
-
-    // ── /category/article-slug ────────────────────────────────────────────────
-    if (pathSegments.length === 2) {
-      const [categorySlug, articleSlug] = pathSegments;
-
-      if (!isValidSlug(categorySlug) || !isValidSlug(articleSlug)) {
-        return res.status(404).send('Page not found');
-      }
-
-      const canonicalUrl = `https://www.trendingtechdaily.com/${categorySlug}/${articleSlug}`;
-
-      // Fetch article and category in parallel
-      const [articleSnap, catSnap] = await Promise.all([
-        db.collection('articles')
-          .where('slug', '==', articleSlug)
-          .where('published', '==', true)
-          .limit(1)
-          .get(),
-        db.collection('sections')
-          .where('slug', '==', categorySlug)
-          .where('active', '==', true)
-          .limit(1)
-          .get(),
-      ]);
-
-      if (articleSnap.empty) {
-        logger.warn('handleArticleRouting: article not found', articleSlug);
-        return res.status(404).send('Page not found');
-      }
-
-      const articleDoc = articleSnap.docs[0];
-      const article    = articleDoc.data();
-      const catName    = catSnap.empty ? '' : (catSnap.docs[0].data().name || '');
-
-      // Look up a matching Hebrew translation for hreflang alternate
-      let heAlternateUrl = '';
-      try {
-        const heSnap = await db.collection('he_articles')
-          .where('sourceArticleId', '==', articleDoc.id)
-          .where('published', '==', true)
-          .limit(1).get();
-        let heDoc = heSnap.empty ? null : heSnap.docs[0];
-        if (!heDoc) {
-          const heSnap2 = await db.collection('he_articles')
-            .where('sourceSlug', '==', articleSlug)
-            .where('published', '==', true)
-            .limit(1).get();
-          heDoc = heSnap2.empty ? null : heSnap2.docs[0];
-        }
-        if (heDoc) {
-          const he = heDoc.data();
-          if (he.slug && he.category) {
-            const heCatSnap = await db.collection('he_sections').doc(he.category).get();
-            const heCatSlug = heCatSnap.exists ? (heCatSnap.data().slug || he.category.toLowerCase()) : he.category.toLowerCase();
-            heAlternateUrl = `https://www.trendingtechdaily.com/he/${heCatSlug}/${he.slug}`;
-          }
-        }
-      } catch (e) { logger.warn('hreflang lookup failed', e.message); }
-
-      // Fetch related articles (same category, exclude current) — server-rendered for SEO
-      let relatedArticles = [];
-      let sectionSlugMap = {};
-      try {
-        if (article.category) {
-          const relSnap = await db.collection('articles')
-            .where('category', '==', article.category)
-            .where('published', '==', true)
-            .orderBy('createdAt', 'desc')
-            .limit(8).get();
-          relatedArticles = relSnap.docs
-            .filter(d => d.id !== articleDoc.id)
-            .slice(0, 6)
-            .map(d => ({ id: d.id, ...d.data() }));
-          sectionSlugMap[article.category] = categorySlug;
-        }
-      } catch (e) { logger.warn('related articles lookup failed', e.message); }
-
-      logger.info('handleArticleRouting: serving SSR article', { categorySlug, articleSlug });
-      res.set('Content-Type', 'text/html; charset=utf-8');
-      res.set('Cache-Control', 'public, max-age=300, s-maxage=300');
-      return res.status(200).send(
-        buildArticlePage(article, articleDoc.id, categorySlug, catName, canonicalUrl, heAlternateUrl, relatedArticles, sectionSlugMap)
-      );
-    }
-
-    // ── /category ─────────────────────────────────────────────────────────────
-    if (pathSegments.length === 1) {
-      const categorySlug = pathSegments[0];
-
-      if (!isValidSlug(categorySlug)) {
-        return res.status(404).send('Page not found');
-      }
-
-      // Try active sections first; fall back to any section with that slug
-      // (avoids 404 when 'active' field is missing or uses a different value)
-      let catSnap = await db.collection('sections')
-        .where('slug', '==', categorySlug)
-        .where('active', '==', true)
-        .limit(1)
-        .get();
-
-      if (catSnap.empty) {
-        catSnap = await db.collection('sections')
-          .where('slug', '==', categorySlug)
-          .limit(1)
-          .get();
-      }
-
-      if (catSnap.empty) {
-        // Serve a generic category shell so client-side JS can still try to load articles
-        logger.info('handleArticleRouting: no section found for slug, serving shell', categorySlug);
-        const canonicalUrl = `https://www.trendingtechdaily.com/${categorySlug}`;
-        res.set('Content-Type', 'text/html; charset=utf-8');
-        res.set('Cache-Control', 'no-cache');
-        return res.status(200).send(
-          buildCategoryPage(categorySlug, categorySlug, '', canonicalUrl)
-        );
-      }
-
-      const section = catSnap.docs[0].data();
-      const canonicalUrl = `https://www.trendingtechdaily.com/${categorySlug}`;
-
-      logger.info('handleArticleRouting: serving SSR category', { categorySlug });
-      res.set('Content-Type', 'text/html; charset=utf-8');
-      res.set('Cache-Control', 'public, max-age=300, s-maxage=300');
-      return res.status(200).send(
-        buildCategoryPage(categorySlug, section.name || '', section.description || '', canonicalUrl)
-      );
-    }
-
-    logger.info('handleArticleRouting: unmatched path', req.path);
-    return res.status(404).send('Page not found');
-
-  } catch (error) {
-    logger.error('handleArticleRouting error:', error);
-    return res.status(500).send('Server error');
-  }
+const LEGACY_SECTION_ID_TO_SLUG = {
+  "o2EUdZWBkGHIt4wPqHQj": "ai",
+  "xVFGnQ5Dl69ax7zpumKb": "computing",
+  "87XGkoj2MILKxDUIevHj": "markets",
+  "eO8mkIWvuVKYlovLnWh7": "startups",
+  "SxITT4djiI0ok6WHE2io": "chips",
+  "yC9gB7sJVxTMUIMoovwB": "cybersecurity",
+  "xQkWIa01VBVxjw6aG3aE": "gadgets",
 };
 
-/**
- * Handles legacy redirects from old URL structure to new
- */
-exports.handleLegacyRedirects = async (req, res, next) => {
-  try {
-    const urlPath = req.path;
-    const { db } = require('../config');
-
-    logger.info(`Processing potential legacy redirect for path: ${urlPath}`);
-
-    if (urlPath === '/article.html' && req.query.slug) {
-      const slug = req.query.slug;
-      const articleSnapshot = await db.collection('articles')
-        .where('slug', '==', slug)
-        .where('published', '==', true)
-        .limit(1)
-        .get();
-
-      if (!articleSnapshot.empty) {
-        const article = articleSnapshot.docs[0].data();
-        const categoryDoc = await db.collection('sections').doc(article.category).get();
-        if (categoryDoc.exists) {
-          const categorySlug = categoryDoc.data().slug || article.category.toLowerCase();
-          return res.redirect(301, `/${categorySlug}/${slug}`);
-        }
-        return res.redirect(301, `/${article.category.toLowerCase()}/${slug}`);
-      }
-      return next();
-    }
-
-    if (urlPath === '/article.html' && req.query.id) {
-      const articleId = req.query.id;
-      const articleDoc = await db.collection('articles').doc(articleId).get();
-      if (articleDoc.exists && articleDoc.data().published) {
-        const article = articleDoc.data();
-        const categoryDoc = await db.collection('sections').doc(article.category).get();
-        if (categoryDoc.exists) {
-          const categorySlug = categoryDoc.data().slug || article.category.toLowerCase();
-          const articleSlug  = article.slug || articleId;
-          return res.redirect(301, `/${categorySlug}/${articleSlug}`);
-        }
-      }
-      return next();
-    }
-
-    const legacyUrls = {
-      '/about.html':   '/about',
-      '/contact.html': '/contact',
-      '/privacy.html': '/privacy',
-      '/terms.html':   '/terms',
-    };
-    const newUrl = legacyUrls[urlPath];
-    if (newUrl) return res.redirect(301, newUrl);
-
-    next();
-  } catch (error) {
-    logger.error('handleLegacyRedirects error:', error);
-    next();
-  }
+// Master Category Taxonomy
+const KNOWN_TAXONOMY = {
+  "ai": {
+    name: "Artificial Intelligence",
+    nameHe: "בינה מלאכותית",
+    description: "Latest breakthroughs in large language models, multimodal reasoning systems, deep learning architectures, and agentic workflows.",
+    descriptionHe: "ההתפתחויות והחידושים האחרונים במודלי שפה גדולים, מערכות היסק רב-מודאליות, ארכיטקטורות למידה עמוקה וסוכנים אוטונומיים.",
+    tagClass: "badge-ai",
+  },
+  "ai-models": {
+    name: "Reasoning Models & LLMs",
+    nameHe: "מודלי שפה והיסק",
+    description: "Deep architectural dives into test-time compute scaling, verifiable chain-of-thought tokens, and foundation model benchmarks.",
+    descriptionHe: "ניתוחים מעמיקים של ארכיטקטורות חישוב בזמן מבחן, מודלי היסק מתקדמים ומבחני ביצועים של מודלי תשתית.",
+    tagClass: "badge-ai",
+  },
+  "autonomous-agents": {
+    name: "Autonomous AI Agents",
+    nameHe: "סוכנים אוטונומיים",
+    description: "Autonomous execution pipelines, tool-calling swarms, multi-agent coordination frameworks, and enterprise runtime environments.",
+    descriptionHe: "צינורות הרצה אוטונומיים, סביבות ריבוי סוכנים, חיבורי כלים (Tool-calling) ותשתיות סוכנים בארגונים.",
+    tagClass: "badge-ai",
+  },
+  "dev": {
+    name: "Developer Tools & Architecture",
+    nameHe: "פיתוח תוכנה",
+    description: "Next-gen toolchains, compiler innovations, agentic IDEs, web runtimes, and high-performance software engineering patterns.",
+    descriptionHe: "סביבות פיתוח מבוססות AI, קומפיילרים חדישים, ארכיטקטורת תוכנה וביצועים של מערכות קוד פתוח.",
+    tagClass: "badge-dev",
+  },
+  "computing": {
+    name: "Computing & Hardware",
+    nameHe: "מחשוב וחומרה",
+    description: "Semiconductor scaling, datacenter superclusters, optical interconnects, serverless hardware, and quantum processors.",
+    descriptionHe: "טכנולוגיות שבבים, אשכולות שרתים עתירי עיבוד, חיבורים אופטיים מהירים ומחשוב קוונטי.",
+    tagClass: "badge-chips",
+  },
+  "chips": {
+    name: "Silicon & Foundries",
+    nameHe: "שבבים ומפעלי ייצור",
+    description: "Advanced packaging, TSMC/Intel/NVIDIA wafer yields, sub-2nm nodes, EUV lithography, and sovereign chip supply chains.",
+    descriptionHe: "ייצור שבבים בתהליכי 2nm ומטה, נתוני תפוקה במפעלי ייצור, ליתוגרפיה מתקדמת ושרשראות אספקה גלובליות.",
+    tagClass: "badge-chips",
+  },
+  "markets": {
+    name: "Tech Equities & Markets",
+    nameHe: "שוק ההון ומניות",
+    description: "Financial analysis, public tech company earnings, semiconductor valuation multiples, and market momentum indicators.",
+    descriptionHe: "ניתוח מניות טכנולוגיה מובילות, דוחות רווח והפסד, מדדי תעשיית השבבים ומגמות בוול סטריט.",
+    tagClass: "badge-purple",
+  },
+  "market": {
+    name: "Tech Equities & Markets",
+    nameHe: "שוק ההון ומניות",
+    description: "Financial analysis, public tech company earnings, semiconductor valuation multiples, and market momentum indicators.",
+    descriptionHe: "ניתוח מניות טכנולוגיה מובילות, דוחות רווח והפסד, מדדי תעשיית השבבים ומגמות בוול סטריט.",
+    tagClass: "badge-purple",
+  },
+  "startups": {
+    name: "VC & Tech Startups",
+    nameHe: "סטארטאפים והון סיכון",
+    description: "Venture funding trends, AI unicorn valuations, seed rounds, growth acceleration, and founder post-mortems.",
+    descriptionHe: "גיוסי הון סיכון, סטארטאפים בתחום ה-AI, חברות יוניקורן ומגמות בהשקעות טכנולוגיות.",
+    tagClass: "badge-ai",
+  },
+  "cybersecurity": {
+    name: "Cybersecurity & Defense",
+    nameHe: "סייבר ואבטחה",
+    description: "Zero-day vulnerability tracking, post-quantum cryptographic standards, cloud defense posture, and autonomous threat mitigation.",
+    descriptionHe: "חקר חולשות אבטחה, הצפנה פוסט-קוונטית, אבטחת ענן והגנה מבוססת מערכות למידה.",
+    tagClass: "badge-security",
+  },
+  "security": {
+    name: "Cybersecurity & Defense",
+    nameHe: "סייבר ואבטחה",
+    description: "Zero-day vulnerability tracking, post-quantum cryptographic standards, cloud defense posture, and autonomous threat mitigation.",
+    descriptionHe: "חקר חולשות אבטחה, הצפנה פוסט-קוונטית, אבטחת ענן והגנה מבוססת מערכות למידה.",
+    tagClass: "badge-security",
+  },
+  "cyber-warfare": {
+    name: "Cyber Warfare & Sovereign Defense",
+    nameHe: "לוחמת סייבר ואבטחה לאומית",
+    description: "Critical infrastructure defense, nation-state threat intelligence, zero-day exploit analysis, and defensive AI systems.",
+    descriptionHe: "הגנה על תשתיות קריטיות, מודיעין איומי סייבר, ניתוח חולשות Zero-Day ומערכות הגנה אוטונומיות.",
+    tagClass: "badge-security",
+  },
+  "top-stories": {
+    name: "Top Tech Stories",
+    nameHe: "כתבות מובילות",
+    description: "The most impactful technology stories, major corporate shifts, breakthrough research papers, and breaking dispatches.",
+    descriptionHe: "הידיעות המשפיעות ביותר בעולם הטכנולוגיה, מחקרים פורצי דרך ועדכונים שוטפים בזמן אמת.",
+    tagClass: "badge-ai",
+  },
+  "gadgets": {
+    name: "Consumer Tech & Hardware",
+    nameHe: "גאדגטים וחומרה",
+    description: "Spatial computing, smart wearables, next-gen display tech, and consumer electronics teardowns.",
+    descriptionHe: "מכשירי מחשוב מרחבי, מחשוב לביש, מסכי הדור הבא וגאדגטים טכנולוגיים מתקדמים.",
+    tagClass: "badge-dev",
+  },
+  "technology": {
+    name: "Technology & Systems",
+    nameHe: "טכנולוגיה ומערכות",
+    description: "Enterprise engineering, cloud architecture, open-source infrastructure, and foundational technology shifts.",
+    descriptionHe: "הנדסת מערכות, ארכיטקטורת ענן, תשתיות קוד פתוח ומגמות טכנולוגיות מובילות.",
+    tagClass: "badge-dev",
+  },
+  "tech": {
+    name: "Technology & Systems",
+    nameHe: "טכנולוגיה ומערכות",
+    description: "Enterprise engineering, cloud architecture, open-source infrastructure, and foundational technology shifts.",
+    descriptionHe: "הנדסת מערכות, ארכיטקטורת ענן, תשתיות קוד פתוח ומגמות טכנולוגיות מובילות.",
+    tagClass: "badge-dev",
+  },
+  "blockchain": {
+    name: "Blockchain & Web3 Infrastructure",
+    nameHe: "בלוקצ׳יין ו-Web3",
+    description: "Cryptographic protocols, zero-knowledge proofs, decentralized compute networks, and digital asset infrastructure.",
+    descriptionHe: "פרוטוקולים קריפטוגרפיים, הוכחות באפס ידיעה, רשתות חישוב מבוזרות ותשתיות נכסים דיגיטליים.",
+    tagClass: "badge-purple",
+  },
+  "crypto": {
+    name: "Crypto & Digital Assets",
+    nameHe: "קריפטו ונכסים דיגיטליים",
+    description: "Institutional crypto markets, stablecoin payment rails, Layer-2 scaling, and decentralized finance engineering.",
+    descriptionHe: "שווקי קריפטו מוסדיים, תשתיות תשלומים מבוזרות, פתרונות Layer-2 והנדסת DeFi.",
+    tagClass: "badge-purple",
+  },
 };
 
-/**
- * Handle dynamic routing for single-segment paths (categories)
- */
-exports.handleDynamicRouting = async (req, res) => {
+function normalizeCategorySlug(catValue) {
+  if (!catValue) return "ai";
+  const str = String(catValue).trim();
+  if (LEGACY_SECTION_ID_TO_SLUG[str]) return LEGACY_SECTION_ID_TO_SLUG[str];
+  const lower = str.toLowerCase();
+  if (KNOWN_TAXONOMY[lower]) return lower;
+  if (/^[A-Za-z0-9_-]{16,}$/.test(str)) return "ai";
+  return lower.replace(/[^a-z0-9-]/g, "-") || "ai";
+}
+
+function resolveCategoryName(catValue, isHe) {
+  const slug = normalizeCategorySlug(catValue);
+  if (KNOWN_TAXONOMY[slug]) {
+    return isHe ? (KNOWN_TAXONOMY[slug].nameHe || KNOWN_TAXONOMY[slug].name) : KNOWN_TAXONOMY[slug].name;
+  }
+  return catValue || (isHe ? "בינה מלאכותית" : "Artificial Intelligence");
+}
+
+function renderSingleSocialEmbedHtml(item, isHe) {
+  if (!item) return "";
+  const platform = String(item.platform || "X").toLowerCase();
+  const author = esc(item.author || (isHe ? "מומחה טכנולוגיה" : "Tech Analyst"));
+  const handle = esc(item.handle || "@techdispatch");
+  const quote = esc(item.quote || item.text || item.content || "");
+  if (!quote) return "";
+
+  let link = item.link || item.url || "";
+  if (platform === "x" || platform === "twitter") {
+    const cleanHandle = (item.handle || "").replace("@", "").trim();
+    if (!link || (!link.startsWith("https://x.com/") && !link.startsWith("https://twitter.com/")) || link.includes("/status/")) {
+      link = cleanHandle ? `https://x.com/${encodeURIComponent(cleanHandle)}` : "https://x.com";
+    }
+  } else if (platform === "github") {
+    if (!link || !link.startsWith("https://github.com/")) {
+      link = "https://github.com";
+    }
+  } else if (platform === "linkedin") {
+    if (!link || (!link.startsWith("https://www.linkedin.com/") && !link.startsWith("https://linkedin.com/"))) {
+      link = "https://www.linkedin.com";
+    }
+  }
+  const safeLink = esc(link);
+  const context = esc(item.context || "");
+  const avatar = esc(item.avatar || item.avatarUrl || "");
+  const mediaUrl = esc(item.mediaUrl || item.image || "");
+
+  if (platform === "github") {
+    const repoMatch = link.match(/github\.com\/([^/]+\/[^/]+)/);
+    const repoName = esc(repoMatch ? repoMatch[1] : (handle.startsWith("@") ? handle.replace("@", "") : "open-source/repo"));
+    const badgeLabel = context.toLowerCase().includes("release")
+      ? "Release"
+      : (context.toLowerCase().includes("safety") ? "Safety Benchmark" : "Repository");
+
+    return `
+      <div class="article-social-quote quote-github my-4">
+        <div class="social-quote-header">
+          <div class="social-quote-repo">
+            <i class="bi bi-github" style="font-size:1.3rem; color:#e6edf3;"></i>
+            <span>${repoName}</span>
+          </div>
+          <span class="social-quote-badge">${badgeLabel}</span>
+        </div>
+        <div class="social-quote-body">${quote}</div>
+        ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${repoName}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
+        <div class="social-quote-footer">
+          <div class="d-flex align-items-center gap-3">
+            <span><i class="bi bi-git me-1"></i>main</span>
+            <span><i class="bi bi-star-fill text-warning me-1"></i>Verified</span>
+          </div>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? "צפה ב-GitHub" : "View on GitHub"}</span>
+          </a>
+        </div>
+      </div>`;
+  }
+
+  if (platform === "linkedin") {
+    return `
+      <div class="article-social-quote quote-linkedin my-4">
+        <div class="social-quote-header">
+          <div class="social-quote-avatar-wrapper">
+            ${avatar ? `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.style.display='none'">` : `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold" style="background:#0a66c2; color:#fff;">${author.charAt(0)}</div>`}
+            <div class="social-quote-author-info">
+              <span class="social-quote-name">${author}</span>
+              <span class="social-quote-handle">${context || (isHe ? "מומחה בכיר בתעשייה" : "Industry Leader")}</span>
+            </div>
+          </div>
+          <i class="bi bi-linkedin social-quote-platform-icon"></i>
+        </div>
+        <div class="social-quote-body">"${quote}"</div>
+        ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
+        <div class="social-quote-footer pt-2 d-flex align-items-center justify-content-between">
+          <span class="text-muted small">${isHe ? "פורסם בלינקדאין" : "Shared on LinkedIn"}</span>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? "צפה בדיון המלא" : "View on LinkedIn"}</span>
+          </a>
+        </div>
+      </div>`;
+  }
+
+  const avatarHtml = avatar
+    ? `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'">`
+    : `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#1d9bf0;">${author.charAt(0)}</div>`;
+
+  return `
+    <div class="article-social-quote quote-x my-4">
+      <div class="social-quote-header">
+        <div class="social-quote-avatar-wrapper">
+          ${avatarHtml}
+          <div class="social-quote-author-info">
+            <div class="social-quote-name">
+              <span>${author}</span>
+              <i class="bi bi-patch-check-fill social-quote-badge-verified" title="Verified"></i>
+            </div>
+            <span class="social-quote-handle">${handle}</span>
+          </div>
+        </div>
+        <i class="bi bi-twitter-x social-quote-platform-icon"></i>
+      </div>
+      <div class="social-quote-body">${quote}</div>
+      ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
+      <div class="social-quote-footer">
+        <div class="social-quote-context">
+          <span>${context || (isHe ? "ציוץ רשמי" : "Official Post")}</span>
+        </div>
+        <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+          <i class="bi bi-twitter-x"></i> <span>${isHe ? "צפה ב-𝕏" : "Read on 𝕏"}</span>
+        </a>
+      </div>
+    </div>`;
+}
+
+function formatArticleBody(content, isHe, socialMentions = []) {
+  if (!content) {
+    return `<p>${isHe ? "תוכן הכתבה בטעינה..." : "Article content unavailable."}</p>`;
+  }
+
+  if (content.includes("<p>") || content.includes("<div>")) {
+    const pTags = content.split(/<\/p>/i);
+    if (pTags.length >= 3 && Array.isArray(socialMentions) && socialMentions.length > 0) {
+      let resultHtml = "";
+      let embedIndex = 0;
+      pTags.forEach((pPart, idx) => {
+        if (!pPart.trim()) return;
+        resultHtml += pPart + "</p>";
+        if (idx === 1 && socialMentions[embedIndex]) {
+          resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+          embedIndex++;
+        }
+        if (idx === 2 && pTags.length >= 5) {
+          resultHtml += `
+            <div class="ad-unit ad-in-article my-4">
+              <span class="ad-label">${isHe ? "תוכן ממומן" : "ADVERTISEMENT"}</span>
+              <ins class="adsbygoogle"
+                   style="display:block; text-align:center;"
+                   data-ad-layout="in-article"
+                   data-ad-format="fluid"
+                   data-ad-client="ca-pub-8142734137865758"
+                   data-ad-slot="6948572103"></ins>
+            </div>`;
+        }
+        if (idx === 3 && socialMentions[embedIndex]) {
+          resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+          embedIndex++;
+        }
+      });
+      while (embedIndex < socialMentions.length) {
+        resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+        embedIndex++;
+      }
+      return resultHtml;
+    }
+    return content;
+  }
+
+  const blocks = content.split(/\n\n+/);
+  let pCount = 0;
+  let adInserted = false;
+  let embedIndex = 0;
+  let output = "";
+
+  blocks.forEach((block, idx) => {
+    const trimmed = block.trim();
+    if (!trimmed) return;
+    if (trimmed.startsWith("## ")) {
+      output += `<h2 class="mt-4 mb-3 fw-bold" style="font-family:var(--font-display); font-size:1.65rem; color:var(--text-main);">${esc(trimmed.replace("## ", ""))}</h2>`;
+      return;
+    }
+    if (trimmed.startsWith("### ")) {
+      output += `<h3 class="mt-3 mb-2 fw-bold" style="font-size:1.35rem; color:var(--text-main);">${esc(trimmed.replace("### ", ""))}</h3>`;
+      return;
+    }
+    if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+      const items = trimmed.split("\n").map((li) => `<li>${esc(li.replace(/^[-*]\s+/, ""))}</li>`).join("");
+      output += `<ul class="my-3 ps-4">${items}</ul>`;
+      return;
+    }
+
+    pCount++;
+    output += `<p class="mb-4" style="line-height:1.8;">${esc(trimmed)}</p>`;
+
+    if (pCount === 2 && Array.isArray(socialMentions) && socialMentions[embedIndex]) {
+      output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+      embedIndex++;
+    }
+
+    const nextBlock = blocks[idx + 1] ? blocks[idx + 1].trim() : "";
+    const isNextHeading = nextBlock.startsWith("##") || nextBlock.startsWith("###");
+    if (pCount === 3 && !adInserted && blocks.length >= 5 && !isNextHeading) {
+      adInserted = true;
+      output += `
+        <div class="ad-unit ad-in-article my-4">
+          <span class="ad-label">${isHe ? "תוכן ממומן" : "ADVERTISEMENT"}</span>
+          <ins class="adsbygoogle"
+               style="display:block; text-align:center;"
+               data-ad-layout="in-article"
+               data-ad-format="fluid"
+               data-ad-client="ca-pub-8142734137865758"
+               data-ad-slot="6948572103"></ins>
+        </div>`;
+    }
+
+    if (pCount === 4 && Array.isArray(socialMentions) && socialMentions[embedIndex]) {
+      output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+      embedIndex++;
+    }
+  });
+
+  while (Array.isArray(socialMentions) && embedIndex < socialMentions.length) {
+    output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+    embedIndex++;
+  }
+  return output;
+}
+
+function renderTagsHtml(tags, isHe) {
+  if (!Array.isArray(tags) || tags.length === 0) return "";
+  return tags.map((tag) => {
+    const tagUrl = isHe ? `/he/search?q=${encodeURIComponent(tag)}` : `/search.html?q=${encodeURIComponent(tag)}`;
+    return `<a href="${tagUrl}" class="badge bg-dark text-light border border-secondary text-decoration-none me-1 mb-1 p-2" style="font-family:var(--font-mono); font-size:0.75rem;">#${esc(tag)}</a>`;
+  }).join(" ");
+}
+
+function renderSourcesBoxHtml(sources, isHe, article) {
+  const list = Array.isArray(sources) && sources.length > 0 ? [...sources] : [];
+
+  if (list.length === 0 && article) {
+    const titleLower = String(article.title || "").toLowerCase();
+    if (titleLower.includes("anthropic") || titleLower.includes("claude")) {
+      list.push({ title: "Constitutional AI: Harmlessness from AI Feedback (arXiv:2212.08073)", url: "https://arxiv.org/abs/2212.08073", publisher: "Cornell arXiv" });
+    } else if (titleLower.includes("nvidia") || titleLower.includes("dlss")) {
+      list.push({ title: isHe ? "NVIDIA Developer: ארכיטקטורת Ray Reconstruction ו-DLSS 3.5" : "NVIDIA Developer: Ray Reconstruction Architecture", url: "https://developer.nvidia.com/blog/introducing-dlss-3-5/", publisher: "NVIDIA Developer" });
+    } else {
+      list.push({ title: isHe ? "מחקר וניתוח טכנולוגי ראשוני מבית TrendingTech" : "Primary Technology Research & Architecture Dispatch", url: SITE_ORIGIN, publisher: "TrendingTech Intelligence" });
+    }
+  }
+
+  if (list.length === 0) return "";
+
+  const listHtml = list.map((src) => {
+    const title = esc(src.title || (isHe ? "מקור ראשוני ומסמך תיעוד" : "Primary Research & Documentation"));
+    const url = esc(src.url || "#");
+    const publisher = esc(src.publisher || src.domain || (isHe ? "מקור רשמי" : "Official Source"));
+    return `
+      <li class="article-source-item">
+        <a href="${url}" target="_blank" rel="noopener noreferrer" class="article-source-link">
+          <i class="bi bi-link-45deg"></i>
+          <span>${title}</span>
+          <i class="bi bi-box-arrow-up-right small"></i>
+        </a>
+        <span class="article-source-publisher">${publisher}</span>
+      </li>`;
+  }).join("");
+
+  return `
+    <div class="article-sources-card mt-4 mb-4">
+      <div class="article-sources-header">
+        <i class="bi bi-journal-text text-danger"></i>
+        <span>${isHe ? "מקורות וסימוכין נוספים" : "Sources & Primary References"}</span>
+      </div>
+      <ul class="article-sources-list">${listHtml}</ul>
+    </div>`;
+}
+
+async function fetchCategoryArticles(cleanSlug, isHe, limit = 12) {
+  const col = isHe ? "he_articles" : "articles";
+  const reverseLegacyIds = Object.entries(LEGACY_SECTION_ID_TO_SLUG)
+    .filter(([, s]) => s === cleanSlug)
+    .map(([id]) => id);
+  const candidates = Array.from(new Set([cleanSlug, ...reverseLegacyIds]));
+  if (cleanSlug === "cybersecurity") candidates.push("security", "cyber-warfare");
+  if (cleanSlug === "markets") candidates.push("market");
+  if (cleanSlug === "technology" || cleanSlug === "tech") candidates.push("computing", "dev");
+
   try {
-    const urlPath = req.path.substring(1);
-    logger.info('handleDynamicRouting: path =', urlPath);
-
-    if (urlPath.includes('/')) return res.status(404).send('Page not found');
-    if (!isValidSlug(urlPath))  return res.status(404).send('Page not found');
-
-    const { db } = require('../config');
-    const catSnap = await db.collection('sections')
-      .where('slug', '==', urlPath)
-      .where('active', '==', true)
-      .limit(1)
+    const snap = await db.collection(col)
+      .where("published", "==", true)
+      .orderBy("createdAt", "desc")
+      .limit(60)
       .get();
 
-    if (catSnap.empty) return res.status(404).send('Page not found');
+    const matched = [];
+    snap.forEach((doc) => {
+      const d = doc.data();
+      const rawCat = String(d.category || d.section || "");
+      const normCat = normalizeCategorySlug(rawCat);
+      if (cleanSlug === "top-stories" || candidates.includes(rawCat) || candidates.includes(normCat)) {
+        matched.push({ id: doc.id, ...d, normCat });
+      }
+    });
+    return matched.slice(0, limit);
+  } catch (err) {
+    logger.warn("[SSR] Category articles query fallback:", err.message);
+    return [];
+  }
+}
 
-    const section = catSnap.docs[0].data();
-    const canonicalUrl = `https://www.trendingtechdaily.com/${urlPath}`;
+function renderCategoryArticlesHtml(articles, cleanSlug, isHe) {
+  if (!articles || articles.length === 0) return "";
+  return articles.map((a) => {
+    const slug = esc(a.slug || a.id);
+    const cat = esc(a.normCat || cleanSlug || "ai");
+    const href = isHe ? `/he/${cat}/${slug}` : `/${cat}/${slug}`;
+    const title = esc(a.title || "");
+    const excerpt = esc(a.excerpt || "");
+    const img = esc(a.featuredImage || "");
+    const readMin = a.readingTimeMinutes || 3;
+    return `
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          ${img ? `<a href="${href}" style="flex-shrink:0;"><img src="${img}" alt="${title}" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>` : ""}
+          <div>
+            <h3 class="h5 mb-2"><a href="${href}" style="color:var(--text-main); text-decoration:none;">${title}</a></h3>
+            <p class="text-muted small mb-2">${excerpt}</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">${readMin} ${isHe ? "דק׳ קריאה" : "min read"}</span>
+          </div>
+        </div>
+      </article>`;
+  }).join("\n");
+}
 
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    res.set('Cache-Control', 'public, max-age=300, s-maxage=300');
-    return res.status(200).send(
-      buildCategoryPage(urlPath, section.name || '', section.description || '', canonicalUrl)
-    );
+async function renderCategorySSR(req, res, categorySlug, isHe = false) {
+  try {
+    const cleanSlug = String(categorySlug || req.query.slug || "ai").replace(/\.md$/i, "").toLowerCase().trim();
+    const taxonomyItem = KNOWN_TAXONOMY[cleanSlug];
+    if (!taxonomyItem) {
+      return serve404(req, res, isHe);
+    }
 
+    const displayName = isHe ? (taxonomyItem.nameHe || taxonomyItem.name) : taxonomyItem.name;
+    const displayDesc = isHe ? (taxonomyItem.descriptionHe || taxonomyItem.description) : taxonomyItem.description;
+    const canonicalPath = isHe ? `/he/${cleanSlug}` : `/${cleanSlug}`;
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+    const markdownPath = `${canonicalPath}.md`;
+
+    const articles = await fetchCategoryArticles(cleanSlug, isHe, 12);
+
+    if (wantsMarkdown(req)) {
+      setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
+      res.set("Content-Type", "text/markdown; charset=utf-8");
+      res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+      const mdLines = [
+        buildFrontmatter({
+          title: `${displayName} — TrendingTech Daily`,
+          description: displayDesc,
+          canonical: canonicalUrl,
+        }),
+        `# ${displayName}`,
+        "",
+        displayDesc,
+        "",
+        `## Latest Dispatches in ${displayName}`,
+        "",
+      ];
+      if (articles.length === 0) {
+        mdLines.push(`Browse more categories via [llms.txt](${SITE_ORIGIN}/llms.txt).`);
+      } else {
+        for (const a of articles) {
+          const href = `${SITE_ORIGIN}${isHe ? "/he" : ""}/${a.normCat || cleanSlug}/${a.slug || a.id}`;
+          mdLines.push(`- [${a.title}](${href}): ${a.excerpt || ""}`);
+        }
+      }
+      mdLines.push("", `---`, `[Agent Index (llms.txt)](${SITE_ORIGIN}/llms.txt) · [Homepage](${SITE_ORIGIN}/)`);
+      return res.status(200).send(mdLines.join("\n"));
+    }
+
+    const bundledPath = path.resolve(__dirname, isHe ? "../templates/he-category.html" : "../templates/category.html");
+    const publicPath = path.resolve(__dirname, isHe ? "../../public/he/category.html" : "../../public/category.html");
+    const templatePath = fs.existsSync(bundledPath) ? bundledPath : publicPath;
+    let html = fs.existsSync(templatePath) ? fs.readFileSync(templatePath, "utf-8") : "";
+
+    if (!html) {
+      return serve404(req, res, isHe);
+    }
+
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(displayName)} — TrendingTech Daily</title>`);
+    html = html.replace(/<link id="canonicalLink"[\s\S]*?>/i, `<link id="canonicalLink" rel="canonical" href="${canonicalUrl}" />\n  <link rel="alternate" type="text/markdown" href="${markdownPath}" />`);
+    html = html.replace(/<meta name="description"[\s\S]*?>/i, `<meta name="description" content="${esc(displayDesc)}" />`);
+    html = html.replace(/<meta property="og:title" id="ogTitle"[\s\S]*?>/i, `<meta property="og:title" id="ogTitle" content="${esc(displayName)} — TrendingTech Daily" />`);
+    html = html.replace(/<meta property="og:description" id="ogDescription"[\s\S]*?>/i, `<meta property="og:description" id="ogDescription" content="${esc(displayDesc)}" />`);
+    html = html.replace(/<meta property="og:url" id="ogUrl"[\s\S]*?>/i, `<meta property="og:url" id="ogUrl" content="${canonicalUrl}" />`);
+    html = html.replace(/<h1 class="hero-main-title" id="category-title"[\s\S]*?>[\s\S]*?<\/h1>/i, `<h1 class="hero-main-title" id="category-title" style="font-size:clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom:0.5rem;">${esc(displayName)}</h1>`);
+    html = html.replace(/<p id="category-description"[\s\S]*?>[\s\S]*?<\/p>/i, `<p id="category-description" style="color:var(--text-muted); font-size:1.05rem; margin-bottom:0; max-width:750px;">${esc(displayDesc)}</p>`);
+
+    if (articles.length > 0) {
+      const renderedCards = renderCategoryArticlesHtml(articles, cleanSlug, isHe);
+      html = html.replace(
+        /<div id="articles-container">[\s\S]*?<\/div>\s*<\/div>/i,
+        `<div id="articles-container">${renderedCards}</div>\n      </div>`
+      );
+    }
+
+    setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=600, s-maxage=3600");
+    return res.status(200).send(html);
+  } catch (err) {
+    logger.error("Error in renderCategorySSR:", err);
+    return serve404(req, res, isHe);
+  }
+}
+
+async function renderArticleSSR(req, res, isHe = false) {
+  try {
+    const rawPath = String(req.path || "");
+    const pathWithoutMd = rawPath.endsWith(".md") ? rawPath.slice(0, -3) : rawPath;
+    const pathSegments = pathWithoutMd.split("/").filter(Boolean);
+
+    if (pathSegments[0] === "he") {
+      pathSegments.shift();
+      isHe = true;
+    }
+
+    // Reject dot-paths (e.g. /.well-known/unknown) and static asset misses immediately with 404
+    if (
+      rawPath.includes("/.well-known/") ||
+      pathSegments.some((seg) => seg.startsWith(".")) ||
+      /\.(?:json|xml|txt|js|css|png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(rawPath)
+    ) {
+      return serve404(req, res, isHe);
+    }
+
+    // 0. Check if this is a Category Page request
+    const isExplicitCategory =
+      (pathSegments.length > 0 && (pathSegments[0] === "category" || pathSegments[0] === "category.html")) ||
+      pathWithoutMd.includes("category.html");
+    const singleSeg = pathSegments.length === 1 ? pathSegments[0].toLowerCase() : "";
+    const resolvedSingleCat = LEGACY_SECTION_ID_TO_SLUG[pathSegments[0]] || (KNOWN_TAXONOMY[singleSeg] ? singleSeg : "");
+    const isKnownTaxonomySlug =
+      (pathSegments.length === 1 && Boolean(resolvedSingleCat)) ||
+      (req.query.slug && KNOWN_TAXONOMY[String(req.query.slug).toLowerCase()] && !req.query.id);
+
+    if (isExplicitCategory || (isKnownTaxonomySlug && !req.query.id)) {
+      let targetCat = req.query.slug || req.query.category || resolvedSingleCat;
+      if (!targetCat || !KNOWN_TAXONOMY[String(targetCat).toLowerCase()]) {
+        if (pathSegments.length >= 2 && pathSegments[0] === "category") {
+          targetCat = pathSegments[1];
+        }
+      }
+      if (!targetCat || !KNOWN_TAXONOMY[String(targetCat).toLowerCase()]) {
+        return serve404(req, res, isHe);
+      }
+      return renderCategorySSR(req, res, targetCat, isHe);
+    }
+
+    // More than 2 segments (after /he removal) cannot be /:category/:article -> 404
+    if (pathSegments.length > 2) {
+      return serve404(req, res, isHe);
+    }
+
+    let categorySlug = "ai";
+    let articleSlug = "";
+    let docId = "";
+
+    if (req.query.slug) articleSlug = String(req.query.slug).replace(/\.md$/i, "").trim();
+    if (req.query.id) docId = String(req.query.id).trim();
+    if (req.query.article) articleSlug = String(req.query.article).replace(/\.md$/i, "").trim();
+
+    if (!articleSlug && !docId) {
+      if (pathSegments.length === 2) {
+        if (pathSegments[0] === "article") {
+          articleSlug = pathSegments[1];
+        } else {
+          categorySlug = pathSegments[0];
+          articleSlug = pathSegments[1];
+        }
+      } else if (pathSegments.length === 1 && pathSegments[0] !== "article") {
+        articleSlug = pathSegments[0];
+      }
+    }
+
+    if (!articleSlug && !docId) {
+      return serve404(req, res, isHe);
+    }
+
+    if (articleSlug && !/^[a-z0-9][a-z0-9_-]{0,160}$/i.test(articleSlug)) {
+      return serve404(req, res, isHe);
+    }
+    if (docId && !/^[a-z0-9_-]{2,120}$/i.test(docId)) {
+      return serve404(req, res, isHe);
+    }
+
+    logger.info(`[SSR] Fetching article: slug="${articleSlug}", docId="${docId}" (isHe: ${isHe})`);
+
+    let articleData = null;
+    let articleId = null;
+    const collectionsToScan = isHe ? ["he_articles", "articles"] : ["articles", "he_articles"];
+
+    if (docId) {
+      for (const col of collectionsToScan) {
+        if (articleData) break;
+        try {
+          const docSnap = await db.collection(col).doc(docId).get();
+          if (docSnap.exists) {
+            articleData = docSnap.data();
+            articleId = docSnap.id;
+          }
+        } catch (err) {
+          logger.warn(`[SSR] Error finding by docId "${docId}" in ${col}:`, err.message);
+        }
+      }
+    }
+
+    if (!articleData && articleSlug) {
+      for (const col of collectionsToScan) {
+        if (articleData) break;
+        try {
+          const slugSnap = await db.collection(col).where("slug", "==", articleSlug).limit(1).get();
+          if (!slugSnap.empty) {
+            const doc = slugSnap.docs[0];
+            articleData = doc.data();
+            articleId = doc.id;
+          }
+        } catch (err) {
+          logger.warn(`[SSR] Error finding by slug "${articleSlug}" in ${col}:`, err.message);
+        }
+      }
+    }
+
+    if (!articleData && articleSlug) {
+      for (const col of collectionsToScan) {
+        if (articleData) break;
+        try {
+          const docSnap = await db.collection(col).doc(articleSlug).get();
+          if (docSnap.exists) {
+            articleData = docSnap.data();
+            articleId = docSnap.id;
+          }
+        } catch (err) {
+          logger.warn(`[SSR] Error finding by slug-as-docId in ${col}:`, err.message);
+        }
+      }
+    }
+
+    // Real HTTP 404 when article does not exist (fixes soft-404s!)
+    if (!articleData || articleData.published === false) {
+      return serve404(req, res, isHe);
+    }
+
+    const rawTitle = articleData.title || (isHe ? "ללא כותרת" : "Untitled Article");
+    const title = esc(rawTitle);
+    const rawExcerpt = articleData.excerpt || articleData.summary || (articleData.content ? articleData.content.slice(0, 200).replace(/<[^>]*>/g, "") + "..." : "");
+    const cleanExcerpt = rawExcerpt.replace(/["\n\r]/g, " ").trim();
+    const author = esc(articleData.author || (isHe ? "מערכת TrendingTech" : "TrendingTech Staff"));
+    const image = articleData.featuredImage || articleData.imageUrl || articleData.image || "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80";
+
+    let datePublished = new Date().toISOString();
+    let dateFormatted = "November 2026";
+    if (articleData.createdAt) {
+      const d = articleData.createdAt.toDate ? articleData.createdAt.toDate() : new Date(articleData.createdAt);
+      if (!isNaN(d.getTime())) {
+        datePublished = d.toISOString();
+        dateFormatted = d.toLocaleDateString(isHe ? "he-IL" : "en-US", { month: "long", day: "numeric", year: "numeric" });
+      }
+    }
+    const dateModified = articleData.updatedAt
+      ? (articleData.updatedAt.toDate ? articleData.updatedAt.toDate().toISOString() : new Date(articleData.updatedAt).toISOString())
+      : datePublished;
+
+    const catSlug = normalizeCategorySlug(articleData.category || articleData.section || categorySlug);
+    const catDisplayName = esc(resolveCategoryName(catSlug, isHe));
+    const finalSlug = articleData.slug || articleSlug;
+    const canonicalPath = isHe ? `/he/${catSlug}/${finalSlug}` : `/${catSlug}/${finalSlug}`;
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+    const markdownPath = `${canonicalPath}.md`;
+    const readingTime = articleData.readingTimeMinutes || Math.max(3, Math.ceil((articleData.content || "").length / 1000)) || 5;
+
+    // Serve clean Markdown twin when requested by AI agents
+    if (wantsMarkdown(req)) {
+      setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
+      res.set("Content-Type", "text/markdown; charset=utf-8");
+      res.set("Cache-Control", "public, max-age=1800, s-maxage=3600");
+
+      const bodyMd = htmlToMarkdown(articleData.content || "");
+      const sourcesList = Array.isArray(articleData.sources) && articleData.sources.length > 0
+        ? ["", "## Primary Sources", "", ...articleData.sources.map((s) => `- [${s.title || s.url}](${s.url}) (${s.publisher || "Source"})`)]
+        : [];
+      const mdDoc = [
+        buildFrontmatter({
+          title: rawTitle,
+          description: cleanExcerpt,
+          canonical: canonicalUrl,
+          lastUpdated: dateModified.slice(0, 10),
+        }),
+        `# ${rawTitle}`,
+        "",
+        `*By ${articleData.author || "TrendingTech Staff"} · ${dateFormatted} · ${readingTime} min read · Category: [${resolveCategoryName(catSlug, isHe)}](${SITE_ORIGIN}${isHe ? "/he" : ""}/${catSlug})*`,
+        "",
+        rawExcerpt ? `> ${rawExcerpt}\n` : "",
+        bodyMd,
+        ...sourcesList,
+        "",
+        "---",
+        `[Agent Index (llms.txt)](${SITE_ORIGIN}/llms.txt) · [More in ${resolveCategoryName(catSlug, isHe)}](${SITE_ORIGIN}${isHe ? "/he" : ""}/${catSlug})`,
+      ].join("\n");
+      return res.status(200).send(mdDoc);
+    }
+
+    const candidates = [
+      isHe ? path.resolve(__dirname, "../templates/he/article.html") : path.resolve(__dirname, "../templates/article.html"),
+      isHe ? path.resolve(__dirname, "../../public/he/article.html") : path.resolve(__dirname, "../../public/article.html"),
+      path.resolve(__dirname, "../templates/article.html"),
+      path.resolve(__dirname, "../../public/article.html"),
+    ];
+    let html = "";
+    for (const p of candidates) {
+      if (fs.existsSync(p)) {
+        html = fs.readFileSync(p, "utf-8");
+        break;
+      }
+    }
+    if (!html) {
+      return serve404(req, res, isHe);
+    }
+
+    const articleInnerHtml = `
+      <article class="article-content-wrapper">
+        <header class="article-header mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <a href="${isHe ? `/he/${encodeURIComponent(catSlug)}` : `/${encodeURIComponent(catSlug)}`}" class="badge badge-ai" style="text-decoration:none;">${catDisplayName}</a>
+            <span style="font-family:var(--font-mono); font-size:0.8125rem; color:var(--text-muted);">${esc(dateFormatted)}</span>
+          </div>
+          <h1 class="article-main-heading mb-3" style="font-family:var(--font-display); font-size:clamp(2rem, 4.5vw, 3.25rem); font-weight:900; line-height:1.1; color:var(--text-main);">
+            ${title}
+          </h1>
+          <div class="article-meta-row d-flex align-items-center justify-content-between flex-wrap gap-2 py-3 border-top border-bottom" style="border-color:var(--border-color) !important; font-family:var(--font-mono); font-size:0.8125rem; color:var(--text-secondary);">
+            <div class="d-flex align-items-center gap-2">
+              <span>${isHe ? "מאת" : "By"} <strong class="text-main">${author}</strong></span>
+              <span>·</span>
+              <span><i class="bi bi-clock me-1"></i>${readingTime} ${isHe ? "דקות קריאה" : "min read"}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="read-aloud-btn" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" style="font-family:var(--font-mono); font-size:0.8125rem;">
+                <i class="bi bi-volume-up"></i> <span>${isHe ? "האזן לכתבה" : "Listen to Article"}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="d-flex align-items-center gap-2 mb-4 p-2 rounded" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
+          <span class="small fw-bold px-2" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${isHe ? "שיתוף:" : "SHARE:"}</span>
+          <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(rawTitle)}&url=${encodeURIComponent(canonicalUrl)}" id="share-twitter" target="_blank" rel="noopener noreferrer" aria-label="Share on X" class="btn-icon btn-sm" title="X (Twitter)" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-twitter-x"></i></a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}" id="share-linkedin" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" class="btn-icon btn-sm" title="LinkedIn" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-linkedin"></i></a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}" id="share-facebook" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" class="btn-icon btn-sm" title="Facebook" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-facebook"></i></a>
+          <button type="button" id="share-copy-link" class="btn btn-outline btn-sm d-inline-flex align-items-center gap-1 ms-auto" style="font-size:0.75rem;">
+            <i class="bi bi-link-45deg"></i> <span>${isHe ? "העתק קישור" : "Copy Link"}</span>
+          </button>
+          <span id="copy-link-feedback" class="small text-success ms-2" style="display:none; font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "הקישור הועתק!" : "Copied!"}</span>
+        </div>
+
+        <div class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
+          <img src="${esc(image)}" alt="${title}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
+        </div>
+
+        ${articleData.excerpt ? `<p class="article-standfirst fs-5 fw-bold mb-4 pb-3 border-bottom" style="color:var(--text-main); line-height:1.6; border-color:var(--border-color) !important;">${esc(articleData.excerpt)}</p>` : ""}
+
+        <div class="article-body-content mb-4" style="font-size:1.125rem; line-height:1.8; color:var(--text-main);">
+          ${formatArticleBody(articleData.content || "", isHe, articleData.socialMentions)}
+        </div>
+
+        ${renderSourcesBoxHtml(articleData.sources, isHe, articleData)}
+
+        <div class="article-tags-section d-flex align-items-center flex-wrap gap-2 pt-4 border-top" style="border-color:var(--border-color) !important;">
+          <span class="small fw-bold text-muted me-2" style="font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "תגיות:" : "TAGS:"}</span>
+          ${renderTagsHtml(articleData.tags, isHe)}
+        </div>
+
+        <div class="telegram-cta-card mt-4 p-4 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:linear-gradient(135deg, rgba(34, 158, 217, 0.14) 0%, rgba(14, 16, 22, 0.96) 100%); border:1px solid rgba(34, 158, 217, 0.4); box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:50px; height:50px; border-radius:12px; background:#229ED9; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.75rem; flex-shrink:0; box-shadow:0 4px 14px rgba(34, 158, 217, 0.45);">
+              <i class="bi bi-telegram"></i>
+            </div>
+            <div>
+              <h2 class="mb-1 fw-bold" style="font-size:1.15rem; color:#fff; font-family:var(--font-display); line-height:1.2;">
+                ${isHe ? "רוצים לקבל עדכוני AI וטכנולוגיה בזמן אמת?" : "Want real-time AI & tech intelligence dispatches?"}
+              </h2>
+              <p class="mb-0 text-muted" style="font-size:0.875rem; line-height:1.45;">
+                ${isHe ? "הצטרפו לערוץ הטלגרם הרשמי של TrendingTech Daily למבזקים חיים, מחקרים מעמיקים וכלים חדשים ישירות לנייד." : "Join the official TrendingTech Daily Telegram channel for breaking research, model launches, and market analysis."}
+              </p>
+            </div>
+          </div>
+          <a href="${isHe ? "https://t.me/+tXn569Iw7QpkNjlk" : "https://t.me/+S6EM_ZmX9sAzNzU0"}" target="_blank" rel="noopener noreferrer" class="btn d-inline-flex align-items-center gap-2 px-3 py-2 fw-bold text-white" style="background:#229ED9; border-color:#229ED9; font-size:0.92rem; border-radius:8px; white-space:nowrap; box-shadow:0 4px 12px rgba(34, 158, 217, 0.35); text-decoration:none;">
+            <i class="bi bi-telegram"></i> <span>${isHe ? "הצטרפו לערוץ בטלגרם" : "Join Telegram Channel"}</span>
+          </a>
+        </div>
+      </article>`;
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+      "headline": rawTitle,
+      "description": cleanExcerpt,
+      "image": [image],
+      "datePublished": datePublished,
+      "dateModified": dateModified,
+      "author": {
+        "@type": "Person",
+        "name": articleData.author || "TrendingTech Staff",
+      },
+      "publisher": {
+        "@type": "NewsMediaOrganization",
+        "name": "TrendingTech Daily",
+        "url": SITE_ORIGIN,
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${SITE_ORIGIN}/img/logo.png`,
+        },
+      },
+    };
+
+    const structuredDataScript = `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2)}</script>`;
+    const clientState = {
+      id: articleId,
+      ...articleData,
+      createdAt: datePublished,
+      updatedAt: dateModified,
+    };
+    const hydrationScript = `<script id="server-article-data" type="application/json">${JSON.stringify(clientState).replace(/<\//g, "<\\/")}</script>`;
+
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title} - TrendingTech Daily</title>`);
+    html = html.replace(/<link id="canonicalLink"[\s\S]*?>/i, `<link id="canonicalLink" rel="canonical" href="${canonicalUrl}" />\n  <link rel="alternate" type="text/markdown" href="${markdownPath}" />`);
+    html = html.replace(/<meta name="description"[\s\S]*?>/i, `<meta name="description" content="${esc(cleanExcerpt)}" />`);
+
+    const ogTags = `
+  <meta property="og:title" id="ogTitle" content="${title}" />
+  <meta property="og:description" id="ogDescription" content="${esc(cleanExcerpt)}" />
+  <meta property="og:url" id="ogUrl" content="${canonicalUrl}" />
+  <meta property="og:image" content="${esc(image)}" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" id="twitterTitle" content="${title}" />
+  <meta name="twitter:description" id="twitterDescription" content="${esc(cleanExcerpt)}" />
+  <meta name="twitter:image" content="${esc(image)}" />
+  ${structuredDataScript}`;
+
+    if (html.includes("</head>")) {
+      html = html.replace("</head>", `${ogTags}\n</head>`);
+    }
+
+    html = html.replace(/<article id="article-container">[\s\S]*?<\/article>/i, `<article id="article-container">${articleInnerHtml}</article>`);
+
+    if (html.includes("</body>")) {
+      html = html.replace("</body>", `${hydrationScript}\n</body>`);
+    }
+
+    setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+    return res.status(200).send(html);
   } catch (error) {
-    logger.error('handleDynamicRouting error:', error);
-    return res.status(500).send('Server error');
+    logger.error("Error in renderArticleSSR:", error);
+    return serve404(req, res, isHe);
+  }
+}
+
+function serve404(req, res, _isHe) {
+  if (wantsMarkdown(req)) {
+    return sendMarkdown404(req, res);
+  }
+  const bundledPath = path.resolve(__dirname, "../templates/404.html");
+  const publicPath = path.resolve(__dirname, "../../public/404.html");
+  const notFoundPath = fs.existsSync(bundledPath) ? bundledPath : publicPath;
+  setAgentDiscoveryHeaders(res, { canonicalPath: "/", markdownPath: "/index.md" });
+  res.set("Content-Type", "text/html; charset=utf-8");
+  res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+  if (fs.existsSync(notFoundPath)) {
+    return res.status(404).send(fs.readFileSync(notFoundPath, "utf-8"));
+  }
+  return res.status(404).send("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>404 Not Found | TrendingTech Daily</title></head><body><main><h1>404 — Page Not Found</h1><p>The requested page does not exist. Visit <a href=\"/llms.txt\">/llms.txt</a> or <a href=\"/sitemap.xml\">/sitemap.xml</a> for valid URLs.</p></main></body></html>");
+}
+
+exports.handleArticleRouting = async (req, res) => {
+  return renderArticleSSR(req, res, false);
+};
+
+exports.handleHebrewRouting = async (req, res) => {
+  return renderArticleSSR(req, res, true);
+};
+
+exports.handleLegacyRedirects = async (req, res) => {
+  try {
+    const isHe = req.path.startsWith("/he");
+    const slug = req.query.slug || req.query.article || req.query.id;
+
+    if (slug) {
+      const snap = await db.collection("articles").where("slug", "==", slug).limit(1).get();
+      let category = "ai";
+      if (!snap.empty) {
+        const d = snap.docs[0].data();
+        category = normalizeCategorySlug(d.category || d.section || "ai");
+      }
+      const targetUrl = isHe ? `/he/${category}/${slug}` : `/${category}/${slug}`;
+      return res.redirect(301, targetUrl);
+    }
+
+    if (req.path.includes("category.html")) {
+      const catSlug = normalizeCategorySlug(req.query.slug || "ai");
+      const targetUrl = isHe ? `/he/${catSlug}` : `/${catSlug}`;
+      return res.redirect(301, targetUrl);
+    }
+
+    return res.redirect(301, isHe ? "/he" : "/");
+  } catch (error) {
+    logger.error("Error in handleLegacyRedirects:", error);
+    return res.redirect(301, "/");
   }
 };
+
+exports.handleDynamicRouting = exports.handleArticleRouting;
+exports.KNOWN_TAXONOMY = KNOWN_TAXONOMY;
+exports.normalizeCategorySlug = normalizeCategorySlug;

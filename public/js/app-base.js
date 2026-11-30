@@ -1,12 +1,19 @@
-// Opinly Analytics Pixel
+// Opinly Analytics Pixel & WebMCP Bootstrap
 try {
   var opinly = document.createElement('script');
   opinly.async = true;
   opinly.src = 'https://static.opinly.ai/p.js';
   opinly.setAttribute('data-key', 'pk-vxhMuIv6Ste6FIbae3BxdQt8K2YagUwUelNIJw-');
   document.head.appendChild(opinly);
+
+  if (!window.__ttdWebMcpInitialized && !document.querySelector('script[src*="/js/webmcp.js"]')) {
+    var webmcpScript = document.createElement('script');
+    webmcpScript.src = '/js/webmcp.js';
+    webmcpScript.defer = true;
+    document.head.appendChild(webmcpScript);
+  }
 } catch (e) {
-  console.warn('Opinly pixel error', e);
+  console.warn('Bootstrap script error', e);
 }
 
 // public/js/app-base.js - Base Application Infrastructure for TrendingTech Daily

@@ -159,11 +159,6 @@
         "type": 301
       },
       {
-        "source": "/developers.html",
-        "destination": "/developers",
-        "type": 301
-      },
-      {
         "source": "/privacy.html",
         "destination": "/privacy",
         "type": 301
@@ -318,10 +313,6 @@
       {
         "source": "/about",
         "destination": "/about.html"
-      },
-      {
-        "source": "/developers",
-        "destination": "/developers.html"
       },
       {
         "source": "/contact",

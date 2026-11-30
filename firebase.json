@@ -612,6 +612,29 @@
         }
       },
       {
+        "source": "/docs",
+        "destination": "/docs.html"
+      },
+      {
+        "source": "/developers",
+        "destination": "/docs.html"
+      },
+      {
+        "source": "/he/docs",
+        "destination": "/he/docs.html"
+      },
+      {
+        "source": "/he/developers",
+        "destination": "/he/docs.html"
+      },
+      {
+        "source": "/ask",
+        "run": {
+          "serviceId": "api",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/he/:category/:article",
         "run": {
           "serviceId": "handlehebrewrouting",
@@ -622,21 +645,6 @@
         "source": "/he/:category",
         "run": {
           "serviceId": "handlehebrewrouting",
-          "region": "us-central1"
-        }
-      },
-      {
-        "source": "/docs",
-        "destination": "/docs.html"
-      },
-      {
-        "source": "/developers",
-        "destination": "/docs.html"
-      },
-      {
-        "source": "/ask",
-        "run": {
-          "serviceId": "api",
           "region": "us-central1"
         }
       },

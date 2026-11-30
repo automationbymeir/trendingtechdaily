@@ -1,90 +1,272 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-mode="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TrendingTech Daily API &amp; MCP Documentation | Developer Portal</title>
-  <meta name="description" content="Official API, Model Context Protocol (MCP), NLWeb, and WebMCP documentation for TrendingTech Daily. Zero-signup keyless access, sandbox environment, and OpenAPI 3.1 specification.">
-  <link rel="canonical" href="https://www.trendingtechdaily.com/docs">
-  <link rel="alternate" type="text/markdown" href="https://www.trendingtechdaily.com/docs.md" title="Markdown version">
-  <link rel="service-desc" type="application/json" href="https://www.trendingtechdaily.com/openapi.json">
-  <meta property="og:title" content="TrendingTech Daily API &amp; MCP Developer Portal">
-  <meta property="og:description" content="Connect AI agents and developer workflows to TrendingTech Daily via Streamable HTTP MCP, REST API v1, Sandbox, and Markdown twins.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.trendingtechdaily.com/docs">
-  <meta property="og:image" content="https://www.trendingtechdaily.com/img/logo.png">
-  <link rel="stylesheet" href="/css/styles.css?v=20261130_1">
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API &amp; MCP Developer Portal — TrendingTech Daily</title>
+  <meta name="description" content="Official API, Model Context Protocol (MCP), NLWeb, and WebMCP documentation for TrendingTech Daily. Zero-signup keyless access, dry-run sandbox, and OpenAPI 3.1 specification." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/docs" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/docs" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/docs" />
+  <link rel="alternate" type="text/markdown" href="/docs.md" title="Markdown documentation" />
+  <link rel="service-desc" type="application/json" href="/openapi.json" />
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+
+  <meta property="og:title" content="API &amp; MCP Developer Portal — TrendingTech Daily" />
+  <meta property="og:description" content="Connect AI agents and developer workflows to TrendingTech Daily via Streamable HTTP MCP, REST API v1, Sandbox, NLWeb, and Markdown twins." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.trendingtechdaily.com/docs" />
+  <meta property="og:image" content="https://www.trendingtechdaily.com/img/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/css/ai-tools.css" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "TrendingTech Daily API & MCP Developer Portal",
+    "description": "Developer and AI agent documentation for TrendingTech Daily's Streamable HTTP MCP servers, REST API v1, Sandbox, OpenAPI 3.1 schema, and NLWeb search.",
+    "url": "https://www.trendingtechdaily.com/docs",
+    "publisher": {
+      "@type": "NewsMediaOrganization",
+      "name": "TrendingTech Daily",
+      "url": "https://www.trendingtechdaily.com"
+    }
+  }
+  </script>
+
   <style>
-    .docs-wrap { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-    .docs-card { background: var(--bg-surface, #12151e); border: 1px solid var(--border-color, #232838); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
-    .docs-pre { background: #0b0e14; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
-    .docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .docs-pill { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38bdf8; margin-bottom: 0.5rem; }
+    .docs-surface-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+    .docs-code-wrap {
+      position: relative;
+      background: var(--bg-ticker);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+    .docs-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1rem;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-color);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .docs-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .docs-copy-btn:hover {
+      border-color: var(--accent-red);
+      color: var(--text-main);
+    }
+    .docs-pre {
+      margin: 0;
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--text-ticker);
+    }
+    .docs-endpoint-url {
+      display: block;
+      padding: 0.55rem 0.75rem;
+      margin-block: 0.75rem;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+    .docs-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .docs-table th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .docs-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    .docs-table tr:last-child td {
+      border-bottom: none;
+    }
+    .method-pill {
+      display: inline-block;
+      min-width: 52px;
+      text-align: center;
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .method-get {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--tag-dev);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .method-post {
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--tag-hardware);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
   </style>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 </head>
-<body>
-  <header class="border-bottom py-3" style="border-color: var(--border-color, #232838) !important;">
-    <nav class="container d-flex flex-wrap justify-content-between align-items-center gap-3" aria-label="Primary Navigation">
-      <a href="/" class="fw-bold text-decoration-none" style="font-size: 1.2rem; color: var(--text-main, #f8fafc);">TrendingTech<span style="color:#ef4444;">Daily</span></a>
-      <div class="d-flex flex-wrap gap-3 align-items-center">
-        <a href="/ai">AI</a>
-        <a href="/chips">Chips</a>
-        <a href="/ai-tools">AI Tools</a>
-        <a href="/openapi.json">OpenAPI 3.1</a>
-        <a href="/docs.md">Markdown Docs</a>
-        <a href="/llms.txt">llms.txt</a>
+<body class="aip-page" data-lang="en">
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M68CNVMQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <div id="navbar-placeholder"></div>
+
+  <header class="aip-hero text-center">
+    <div class="container">
+      <div class="aip-poweredby">
+        <i class="bi bi-terminal-fill" style="color:var(--accent-red);"></i>
+        <span>API Version 2026-11-30 · <strong>Keyless Public Tier + Sandbox</strong></span>
       </div>
-    </nav>
+      <h1>API &amp; MCP Developer Portal</h1>
+      <p class="aip-sub">
+        Connect autonomous AI agents, IDEs, and engineering pipelines directly to TrendingTech Daily via Streamable HTTP MCP, REST API v1, Dry-Run Sandbox, NLWeb, and clean Markdown twins.
+      </p>
+      <div class="aip-cta-row">
+        <a href="/openapi.json" class="aip-chip-big"><i class="bi bi-filetype-json" style="color:var(--accent-red);"></i> OpenAPI 3.1 Spec</a>
+        <a href="/api/mcp/server-card" class="aip-chip-big"><i class="bi bi-cpu"></i> Product MCP Card</a>
+        <a href="/api/docs/mcp/server-card" class="aip-chip-big"><i class="bi bi-journal-code"></i> Docs MCP Card</a>
+        <a href="/docs.md" class="aip-chip-big"><i class="bi bi-markdown"></i> Read as Markdown</a>
+        <a href="/auth.md" class="aip-chip-big"><i class="bi bi-shield-lock"></i> Auth &amp; OAuth Scopes</a>
+      </div>
+    </div>
   </header>
 
-  <main class="docs-wrap">
-    <span class="docs-pill">API Version 2026-11-30 · Keyless Public Tier + Sandbox</span>
-    <h1 class="mb-3">TrendingTech Daily API &amp; MCP Developer Portal</h1>
-    <p class="lead mb-4">
-      Programmatic access to bilingual (English &amp; Hebrew) AI and semiconductor journalism, 100+ curated developer AI tools, public equity watchlists, NLWeb search, and Model Context Protocol (MCP) servers. Zero signup or API key is required for public read endpoints or the dry-run sandbox.
-    </p>
+  <main class="container my-5" style="max-width: 1080px;">
 
-    <section class="docs-grid" aria-label="Core Machine Interfaces">
-      <div class="docs-card mb-0">
-        <h2 class="h5">Product MCP Server</h2>
-        <p class="small text-muted">Streamable HTTP JSON-RPC 2.0 (`2025-11-25`) with 8 tools and 4 interactive `ui://` MCP App views.</p>
-        <code>https://www.trendingtechdaily.com/api/mcp</code>
-        <div class="mt-2"><a href="/api/mcp/server-card">View Product Server Card →</a></div>
+    <!-- 3 Core Machine Surfaces -->
+    <section class="mb-5" aria-labelledby="surfaces-heading">
+      <div class="section-header-row mb-3">
+        <h2 id="surfaces-heading" class="section-title"><span class="indicator-dot"></span> Machine-Readable Interfaces</h2>
+        <a href="/llms.txt" class="section-view-all">View Root Agent Index (llms.txt) →</a>
       </div>
-      <div class="docs-card mb-0">
-        <h2 class="h5">Docs MCP Server</h2>
-        <p class="small text-muted">Dedicated read-only Streamable HTTP server for searching site guides, `llms.txt`, and editorial sections.</p>
-        <code>https://www.trendingtechdaily.com/api/docs/mcp</code>
-        <div class="mt-2"><a href="/api/docs/mcp/server-card">View Docs Server Card →</a></div>
-      </div>
-      <div class="docs-card mb-0">
-        <h2 class="h5">REST API v1 &amp; OpenAPI</h2>
-        <p class="small text-muted">Cursor-paginated JSON endpoints with `RateLimit-*` headers, `Idempotency-Key`, and Sandbox dry-runs.</p>
-        <code>https://www.trendingtechdaily.com/api/v1</code>
-        <div class="mt-2"><a href="/openapi.json">Download OpenAPI 3.1 Spec →</a></div>
+
+      <div class="docs-surface-grid">
+        <article class="card p-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge badge-ai">PRODUCT MCP · 8 TOOLS</span>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--tag-dev);">MCP Apps UI</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">Product MCP Server</h3>
+          <p class="small text-muted mb-2">
+            Streamable HTTP JSON-RPC 2.0 (<code>2025-11-25</code>) for searching dispatches, reading full articles, querying 100+ AI tools, checking tech watchlists, and subscribing to briefings.
+          </p>
+          <code class="docs-endpoint-url">https://www.trendingtechdaily.com/api/mcp</code>
+          <a href="/api/mcp/server-card" class="small fw-bold" style="color:var(--accent-red);">Inspect Server Card JSON →</a>
+        </article>
+
+        <article class="card p-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge badge-dev">DOCS MCP · READ-ONLY</span>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">3 Tools</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">Documentation MCP Server</h3>
+          <p class="small text-muted mb-2">
+            Focused read-only Streamable HTTP server for searching site guides, reading <code>llms.txt</code> and <code>agents.md</code>, and listing editorial verticals &amp; feeds.
+          </p>
+          <code class="docs-endpoint-url">https://www.trendingtechdaily.com/api/docs/mcp</code>
+          <a href="/api/docs/mcp/server-card" class="small fw-bold" style="color:var(--accent-red);">Inspect Docs Server Card →</a>
+        </article>
+
+        <article class="card p-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge badge-chips">REST v1 + SANDBOX</span>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">OpenAPI 3.1</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">REST API v1 &amp; NLWeb</h3>
+          <p class="small text-muted mb-2">
+            Cursor-paginated JSON endpoints with <code>RateLimit-*</code> headers, <code>Idempotency-Key</code> replay safety, dry-run <code>/api/sandbox/v1</code>, and SSE <code>/ask</code>.
+          </p>
+          <code class="docs-endpoint-url">https://www.trendingtechdaily.com/api/v1</code>
+          <a href="/openapi.json" class="small fw-bold" style="color:var(--accent-red);">Download OpenAPI 3.1 Schema →</a>
+        </article>
       </div>
     </section>
 
-    <section class="docs-card" aria-labelledby="quickstart-heading">
-      <h2 id="quickstart-heading" class="h4 mb-3">1. Zero-Signup Quickstart (Production &amp; Sandbox)</h2>
-      <p>Query published dispatches immediately or test write operations safely against the sandbox base URL (<code>/api/sandbox/v1</code>):</p>
-      <pre class="docs-pre"><code># List newest AI &amp; semiconductor dispatches (keyless)
-curl -sS "https://www.trendingtechdaily.com/api/v1/articles?category=ai&amp;limit=5"
+    <!-- MCP Host Configuration -->
+    <section class="card p-4 p-md-5 mb-4" style="border-inline-start: 4px solid var(--accent-red);" aria-labelledby="mcp-setup-heading">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge badge-ai">CLAUDE · CHATGPT · CURSOR · AGY</span>
+      </div>
+      <h2 id="mcp-setup-heading" style="font-family:var(--font-display); font-size:1.75rem; font-weight:800; margin-bottom:0.5rem;">
+        1. Connect via Model Context Protocol (MCP)
+      </h2>
+      <p class="text-muted mb-3">
+        Add TrendingTech Daily's remote Streamable HTTP servers directly to your MCP client configuration. No API key or registration step is required:
+      </p>
 
-# Read full plain-text article &amp; primary sources by slug
-curl -sS "https://www.trendingtechdaily.com/api/v1/articles/fieldforge-gpu-em-simulation-kicad-eda"
-
-# Safe dry-run newsletter subscription in Sandbox (no live database mutation)
-curl -sS -X POST "https://www.trendingtechdaily.com/api/sandbox/v1/newsletter/subscribe" \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: demo-001" \
-  -d '{"email":"dev@example.com","language":"en"}'</code></pre>
-    </section>
-
-    <section class="docs-card" aria-labelledby="mcp-config-heading">
-      <h2 id="mcp-config-heading" class="h4 mb-3">2. Connect Claude, ChatGPT, Cursor, or Custom MCP Hosts</h2>
-      <p>Add both Streamable HTTP servers directly to your `mcpServers` configuration — no API token required:</p>
-      <pre class="docs-pre"><code>{
+      <div class="docs-code-wrap">
+        <div class="docs-code-bar">
+          <span>mcp_config.json</span>
+          <button type="button" class="docs-copy-btn" data-copy-target="code-mcp-config" aria-label="Copy MCP JSON configuration">
+            <i class="bi bi-clipboard"></i> <span>Copy</span>
+          </button>
+        </div>
+        <pre class="docs-pre"><code id="code-mcp-config">{
   "mcpServers": {
     "trendingtech-daily": {
       "type": "streamable-http",
@@ -96,32 +278,172 @@ curl -sS -X POST "https://www.trendingtechdaily.com/api/sandbox/v1/newsletter/su
     }
   }
 }</code></pre>
+      </div>
     </section>
 
-    <section class="docs-card" aria-labelledby="auth-scopes-heading">
-      <h2 id="auth-scopes-heading" class="h4 mb-3">3. Authentication, OAuth 2.0 Scopes &amp; Versioning</h2>
-      <ul>
-        <li><strong>Keyless Public Access:</strong> All read endpoints, `/ask` (NLWeb JSON + SSE), and MCP servers work without credentials.</li>
-        <li><strong>Optional OAuth 2.0 + PKCE (`S256`):</strong> Metadata published at <a href="/.well-known/openid-configuration">/.well-known/openid-configuration</a> and <a href="/.well-known/oauth-protected-resource">/.well-known/oauth-protected-resource</a>.</li>
-        <li><strong>Granular Scopes:</strong> <code>articles:read</code>, <code>ai_tools:read</code>, <code>watchlist:read</code>, and <code>newsletter:write</code> (full guide at <a href="/auth.md">/auth.md</a>).</li>
-        <li><strong>Versioning &amp; Rate Limits:</strong> URL major version <code>/api/v1</code>, date header <code>API-Version: 2026-11-30</code>, and standard <code>RateLimit-Limit</code> / <code>RateLimit-Remaining</code> / <code>RateLimit-Reset</code> headers (120 req/min).</li>
-      </ul>
+    <!-- Zero-Signup REST & Sandbox Quickstart -->
+    <section class="card p-4 p-md-5 mb-4" aria-labelledby="rest-quickstart-heading">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge badge-dev">ZERO-FRICTION QUICKSTART</span>
+      </div>
+      <h2 id="rest-quickstart-heading" style="font-family:var(--font-display); font-size:1.75rem; font-weight:800; margin-bottom:0.5rem;">
+        2. Query Live Dispatches &amp; Test Safely in Sandbox
+      </h2>
+      <p class="text-muted mb-3">
+        All read endpoints work immediately without credentials. To test write calls without mutating live subscriber records, target the dedicated sandbox base URL (<code>/api/sandbox/v1</code>):
+      </p>
+
+      <div class="docs-code-wrap mb-4">
+        <div class="docs-code-bar">
+          <span>bash · curl quickstart</span>
+          <button type="button" class="docs-copy-btn" data-copy-target="code-curl-quickstart" aria-label="Copy curl quickstart commands">
+            <i class="bi bi-clipboard"></i> <span>Copy</span>
+          </button>
+        </div>
+        <pre class="docs-pre"><code id="code-curl-quickstart"># 1. Fetch newest AI &amp; semiconductor dispatches (keyless)
+curl -sS "https://www.trendingtechdaily.com/api/v1/articles?category=ai&amp;limit=5"
+
+# 2. Read full plain-text article &amp; primary sources by slug
+curl -sS "https://www.trendingtechdaily.com/api/v1/articles/fieldforge-gpu-em-simulation-kicad-eda"
+
+# 3. Safe dry-run newsletter subscription in Sandbox (no live DB write)
+curl -sS -X POST "https://www.trendingtechdaily.com/api/sandbox/v1/newsletter/subscribe" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: demo-001" \
+  -d '{"email":"dev@example.com","language":"en"}'
+
+# 4. Stream NLWeb search results over Server-Sent Events (SSE)
+curl -sS -N -H "Accept: text/event-stream" \
+  "https://www.trendingtechdaily.com/ask?query=semiconductors&amp;streaming=true"</code></pre>
+      </div>
+
+      <h3 class="h5 fw-bold mb-3">REST API v1 Endpoint Reference</h3>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Scope (Optional)</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/status</code></td>
+              <td><code>public</code></td>
+              <td>Operational health check, active <code>apiVersion</code>, and environment mode.</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/articles</code></td>
+              <td><code>articles:read</code></td>
+              <td>Cursor-paginated published dispatches (<code>q</code>, <code>category</code>, <code>language</code>, <code>limit</code>, <code>cursor</code>).</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/articles/{slug}</code></td>
+              <td><code>articles:read</code></td>
+              <td>Full plain-text article body, summary, tags, primary source URLs, and <code>.md</code> twin link.</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/ai-tools</code></td>
+              <td><code>ai_tools:read</code></td>
+              <td>Search and paginate 100+ curated AI tools, Claude skills, and MCP connectors.</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/watchlist</code></td>
+              <td><code>watchlist:read</code></td>
+              <td>Tracked semiconductor, hyperscaler, AI, and digital asset watchlist tickers.</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-post">POST</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/newsletter/subscribe</code></td>
+              <td><code>newsletter:write</code></td>
+              <td>Idempotent weekly English/Hebrew briefing signup (supports <code>Idempotency-Key</code>).</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-post">POST</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/api/v1/briefings</code></td>
+              <td><code>articles:read</code></td>
+              <td>Start an asynchronous topic briefing job (returns <code>202 Accepted</code> + <code>Location</code>).</td>
+            </tr>
+            <tr>
+              <td><span class="method-pill method-get">GET</span></td>
+              <td><code style="font-family:var(--font-mono); color:var(--text-main);">/ask</code></td>
+              <td><code>public</code></td>
+              <td>NLWeb natural-language search returning Schema.org JSON or SSE event streams.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
+
+    <!-- Auth, Markdown & WebMCP -->
+    <section class="row g-4 mb-4" aria-label="Authentication and Browser Capabilities">
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <div class="mb-2"><span class="badge badge-security">AUTH &amp; GOVERNANCE</span></div>
+          <h2 class="h5 fw-bold mb-2">3. OAuth 2.0 Scopes &amp; Rate Limits</h2>
+          <p class="small text-muted mb-3">
+            Public read access is keyless by default. Delegated agent platforms can discover OAuth 2.0 + PKCE (<code>S256</code>) metadata and request least-privilege scopes:
+          </p>
+          <ul class="small text-muted mb-3" style="padding-inline-start: 1.2rem; line-height: 1.8;">
+            <li><strong>OIDC Discovery:</strong> <a href="/.well-known/openid-configuration">/.well-known/openid-configuration</a></li>
+            <li><strong>Protected Resource (RFC 9728):</strong> <a href="/.well-known/oauth-protected-resource">/.well-known/oauth-protected-resource</a></li>
+            <li><strong>API Catalog (RFC 9727):</strong> <a href="/.well-known/api-catalog">/.well-known/api-catalog</a></li>
+            <li><strong>Headers:</strong> <code>API-Version: 2026-11-30</code> &amp; <code>RateLimit-*</code> (120 req/min)</li>
+          </ul>
+          <a href="/auth.md" class="btn btn-secondary btn-sm mt-auto">Read Full Auth Guide (auth.md) →</a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <div class="mb-2"><span class="badge badge-chips">MARKDOWN &amp; WEBMCP</span></div>
+          <h2 class="h5 fw-bold mb-2">4. Markdown Negotiation &amp; In-Page WebMCP</h2>
+          <p class="small text-muted mb-3">
+            Token-conscious agents can skip HTML parsing altogether or operate pages directly inside WebMCP-capable browsers:
+          </p>
+          <ul class="small text-muted mb-3" style="padding-inline-start: 1.2rem; line-height: 1.8;">
+            <li><strong>Content Negotiation:</strong> Send <code>Accept: text/markdown</code> to <code>/</code> or any article URL.</li>
+            <li><strong>Direct <code>.md</code> Twins:</strong> Append <code>.md</code> to categories &amp; articles (e.g. <a href="/index.md">/index.md</a>, <a href="/ai.md">/ai.md</a>).</li>
+            <li><strong>Browser WebMCP:</strong> Every page registers 7 tools on <code>document.modelContext</code>.</li>
+            <li><strong>Discovery Manifests:</strong> <a href="/.well-known/ard.json">ARD v1.0</a> · <a href="/.well-known/ai-catalog.json">AI Catalog</a></li>
+          </ul>
+          <a href="/agents.md" class="btn btn-secondary btn-sm mt-auto">Read Agent Integration Guide →</a>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="border-top py-4 text-center small text-muted" style="border-color: var(--border-color, #232838) !important;">
-    <div class="container d-flex flex-wrap justify-content-center gap-3">
-      <a href="/">Home</a>
-      <a href="/about">About</a>
-      <a href="/contact">Contact</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
-      <a href="/openapi.json">OpenAPI</a>
-      <a href="/auth.md">Auth Guide</a>
-      <a href="/llms.txt">llms.txt</a>
-    </div>
-  </footer>
+  <div id="footer-placeholder"></div>
 
-  <script src="/js/webmcp.js?v=20261130_2"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/nav-loader.js"></script>
+  <script src="/js/app-base.js"></script>
+  <script src="/js/webmcp.js"></script>
+  <script>
+    document.querySelectorAll('.docs-copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-copy-target');
+        var el = id && document.getElementById(id);
+        if (!el || !navigator.clipboard) return;
+        navigator.clipboard.writeText(el.textContent).then(function () {
+          var span = btn.querySelector('span');
+          if (span) {
+            var prev = span.textContent;
+            span.textContent = 'Copied!';
+            setTimeout(function () { span.textContent = prev; }, 1600);
+          }
+        });
+      });
+    });
+  </script>
 </body>
 </html>

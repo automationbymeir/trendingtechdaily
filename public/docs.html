@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrendingTech Daily API &amp; MCP Documentation | Developer Portal</title>
+  <meta name="description" content="Official API, Model Context Protocol (MCP), NLWeb, and WebMCP documentation for TrendingTech Daily. Zero-signup keyless access, sandbox environment, and OpenAPI 3.1 specification.">
+  <link rel="canonical" href="https://www.trendingtechdaily.com/docs">
+  <link rel="alternate" type="text/markdown" href="https://www.trendingtechdaily.com/docs.md" title="Markdown version">
+  <link rel="service-desc" type="application/json" href="https://www.trendingtechdaily.com/openapi.json">
+  <meta property="og:title" content="TrendingTech Daily API &amp; MCP Developer Portal">
+  <meta property="og:description" content="Connect AI agents and developer workflows to TrendingTech Daily via Streamable HTTP MCP, REST API v1, Sandbox, and Markdown twins.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.trendingtechdaily.com/docs">
+  <meta property="og:image" content="https://www.trendingtechdaily.com/img/logo.png">
+  <link rel="stylesheet" href="/css/styles.css?v=20261130_1">
+  <style>
+    .docs-wrap { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    .docs-card { background: var(--bg-surface, #12151e); border: 1px solid var(--border-color, #232838); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .docs-pre { background: #0b0e14; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
+    .docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .docs-pill { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38bdf8; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="border-bottom py-3" style="border-color: var(--border-color, #232838) !important;">
+    <nav class="container d-flex flex-wrap justify-content-between align-items-center gap-3" aria-label="Primary Navigation">
+      <a href="/" class="fw-bold text-decoration-none" style="font-size: 1.2rem; color: var(--text-main, #f8fafc);">TrendingTech<span style="color:#ef4444;">Daily</span></a>
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+        <a href="/ai">AI</a>
+        <a href="/chips">Chips</a>
+        <a href="/ai-tools">AI Tools</a>
+        <a href="/openapi.json">OpenAPI 3.1</a>
+        <a href="/docs.md">Markdown Docs</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="docs-wrap">
+    <span class="docs-pill">API Version 2026-11-30 · Keyless Public Tier + Sandbox</span>
+    <h1 class="mb-3">TrendingTech Daily API &amp; MCP Developer Portal</h1>
+    <p class="lead mb-4">
+      Programmatic access to bilingual (English &amp; Hebrew) AI and semiconductor journalism, 100+ curated developer AI tools, public equity watchlists, NLWeb search, and Model Context Protocol (MCP) servers. Zero signup or API key is required for public read endpoints or the dry-run sandbox.
+    </p>
+
+    <section class="docs-grid" aria-label="Core Machine Interfaces">
+      <div class="docs-card mb-0">
+        <h2 class="h5">Product MCP Server</h2>
+        <p class="small text-muted">Streamable HTTP JSON-RPC 2.0 (`2025-11-25`) with 8 tools and 4 interactive `ui://` MCP App views.</p>
+        <code>https://www.trendingtechdaily.com/api/mcp</code>
+        <div class="mt-2"><a href="/api/mcp/server-card">View Product Server Card →</a></div>
+      </div>
+      <div class="docs-card mb-0">
+        <h2 class="h5">Docs MCP Server</h2>
+        <p class="small text-muted">Dedicated read-only Streamable HTTP server for searching site guides, `llms.txt`, and editorial sections.</p>
+        <code>https://www.trendingtechdaily.com/api/docs/mcp</code>
+        <div class="mt-2"><a href="/api/docs/mcp/server-card">View Docs Server Card →</a></div>
+      </div>
+      <div class="docs-card mb-0">
+        <h2 class="h5">REST API v1 &amp; OpenAPI</h2>
+        <p class="small text-muted">Cursor-paginated JSON endpoints with `RateLimit-*` headers, `Idempotency-Key`, and Sandbox dry-runs.</p>
+        <code>https://www.trendingtechdaily.com/api/v1</code>
+        <div class="mt-2"><a href="/openapi.json">Download OpenAPI 3.1 Spec →</a></div>
+      </div>
+    </section>
+
+    <section class="docs-card" aria-labelledby="quickstart-heading">
+      <h2 id="quickstart-heading" class="h4 mb-3">1. Zero-Signup Quickstart (Production &amp; Sandbox)</h2>
+      <p>Query published dispatches immediately or test write operations safely against the sandbox base URL (<code>/api/sandbox/v1</code>):</p>
+      <pre class="docs-pre"><code># List newest AI &amp; semiconductor dispatches (keyless)
+curl -sS "https://www.trendingtechdaily.com/api/v1/articles?category=ai&amp;limit=5"
+
+# Read full plain-text article &amp; primary sources by slug
+curl -sS "https://www.trendingtechdaily.com/api/v1/articles/fieldforge-gpu-em-simulation-kicad-eda"
+
+# Safe dry-run newsletter subscription in Sandbox (no live database mutation)
+curl -sS -X POST "https://www.trendingtechdaily.com/api/sandbox/v1/newsletter/subscribe" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: demo-001" \
+  -d '{"email":"dev@example.com","language":"en"}'</code></pre>
+    </section>
+
+    <section class="docs-card" aria-labelledby="mcp-config-heading">
+      <h2 id="mcp-config-heading" class="h4 mb-3">2. Connect Claude, ChatGPT, Cursor, or Custom MCP Hosts</h2>
+      <p>Add both Streamable HTTP servers directly to your `mcpServers` configuration — no API token required:</p>
+      <pre class="docs-pre"><code>{
+  "mcpServers": {
+    "trendingtech-daily": {
+      "type": "streamable-http",
+      "url": "https://www.trendingtechdaily.com/api/mcp"
+    },
+    "trendingtech-daily-docs": {
+      "type": "streamable-http",
+      "url": "https://www.trendingtechdaily.com/api/docs/mcp"
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section class="docs-card" aria-labelledby="auth-scopes-heading">
+      <h2 id="auth-scopes-heading" class="h4 mb-3">3. Authentication, OAuth 2.0 Scopes &amp; Versioning</h2>
+      <ul>
+        <li><strong>Keyless Public Access:</strong> All read endpoints, `/ask` (NLWeb JSON + SSE), and MCP servers work without credentials.</li>
+        <li><strong>Optional OAuth 2.0 + PKCE (`S256`):</strong> Metadata published at <a href="/.well-known/openid-configuration">/.well-known/openid-configuration</a> and <a href="/.well-known/oauth-protected-resource">/.well-known/oauth-protected-resource</a>.</li>
+        <li><strong>Granular Scopes:</strong> <code>articles:read</code>, <code>ai_tools:read</code>, <code>watchlist:read</code>, and <code>newsletter:write</code> (full guide at <a href="/auth.md">/auth.md</a>).</li>
+        <li><strong>Versioning &amp; Rate Limits:</strong> URL major version <code>/api/v1</code>, date header <code>API-Version: 2026-11-30</code>, and standard <code>RateLimit-Limit</code> / <code>RateLimit-Remaining</code> / <code>RateLimit-Reset</code> headers (120 req/min).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="border-top py-4 text-center small text-muted" style="border-color: var(--border-color, #232838) !important;">
+    <div class="container d-flex flex-wrap justify-content-center gap-3">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/openapi.json">OpenAPI</a>
+      <a href="/auth.md">Auth Guide</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+  </footer>
+
+  <script src="/js/webmcp.js?v=20261130_2"></script>
+</body>
+</html>

@@ -244,4 +244,57 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
     const staticCard = JSON.parse(fs.readFileSync(path.join(publicDir, ".well-known", "mcp", "server-card.json"), "utf8"));
     expect(staticCard.description.length).toBeLessThanOrEqual(100);
   });
+
+  test("REST API v1, Sandbox, Idempotency-Key, async briefings, OpenAPI 3.1, and NLWeb /ask work end-to-end", async () => {
+    const specRes = await request(app).get("/api/openapi.json");
+    expect(specRes.status).toBe(200);
+    expect(specRes.body.openapi).toBe("3.1.0");
+    expect(specRes.headers["ratelimit-limit"]).toBe("120");
+    expect(specRes.headers["api-version"]).toBe("2026-11-30");
+
+    const artRes = await request(app).get("/api/v1/articles?limit=2");
+    expect(artRes.status).toBe(200);
+    expect(Array.isArray(artRes.body.data)).toBe(true);
+    expect(artRes.body.pagination.limit).toBe(2);
+
+    // Sandbox dry-run does NOT write to Firestore
+    dbMock.__setMock.mockClear();
+    const sbxSub = await request(app)
+      .post("/api/sandbox/v1/newsletter/subscribe")
+      .set("Idempotency-Key", "idem-test-1")
+      .send({ email: "sandbox@example.com", language: "en" });
+    expect(sbxSub.status).toBe(200);
+    expect(sbxSub.body.sandboxDryRun).toBe(true);
+    expect(dbMock.__setMock).not.toHaveBeenCalled();
+
+    // Idempotency replay
+    const sbxReplay = await request(app)
+      .post("/api/sandbox/v1/newsletter/subscribe")
+      .set("Idempotency-Key", "idem-test-1")
+      .send({ email: "sandbox@example.com", language: "en" });
+    expect(sbxReplay.headers["idempotency-replayed"]).toBe("true");
+
+    // Async briefing job pattern
+    const jobCreate = await request(app)
+      .post("/api/v1/briefings")
+      .send({ topic: "semiconductors" });
+    expect(jobCreate.status).toBe(202);
+    expect(jobCreate.headers.location).toContain(jobCreate.body.jobId);
+
+    const jobPoll = await request(app).get(`/api/v1/briefings/${jobCreate.body.jobId}`);
+    expect(jobPoll.status).toBe(200);
+    expect(jobPoll.body.status).toBe("completed");
+
+    // NLWeb JSON & SSE
+    const askJson = await request(app).get("/api/ask?query=FieldForge&limit=2");
+    expect(askJson.status).toBe(200);
+    expect(askJson.body.results.length).toBeGreaterThanOrEqual(1);
+
+    const askSse = await request(app)
+      .get("/api/ask?query=FieldForge&streaming=true")
+      .set("Accept", "text/event-stream");
+    expect(askSse.status).toBe(200);
+    expect(askSse.headers["content-type"]).toContain("text/event-stream");
+    expect(askSse.text).toContain('"message_type":"complete"');
+  });
 });

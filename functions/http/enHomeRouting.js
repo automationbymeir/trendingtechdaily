@@ -129,7 +129,7 @@ async function handleEnHomepage(req, res) {
 
     if (wantsMarkdown(req)) {
       res.set("Content-Type", "text/markdown; charset=utf-8");
-      res.set("Cache-Control", "public, max-age=120, s-maxage=300");
+      res.set("Cache-Control", "private, max-age=60");
       if (articles.length > 0) {
         return res.status(200).send(buildHomepageMarkdown(articles));
       }
@@ -156,7 +156,7 @@ async function handleEnHomepage(req, res) {
     html = injectLiveArticlesIntoTemplate(html, articles);
 
     res.set("Content-Type", "text/html; charset=utf-8");
-    res.set("Cache-Control", "public, max-age=60, s-maxage=180, stale-while-revalidate=300");
+    res.set("Cache-Control", "private, max-age=60");
     return res.status(200).send(html);
   } catch (err) {
     logger.error("handleEnHomepage error:", err);

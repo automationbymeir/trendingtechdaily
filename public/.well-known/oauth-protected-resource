@@ -1,0 +1,17 @@
+{
+  "resource": "https://www.trendingtechdaily.com/api/v1",
+  "resource_name": "TrendingTech Daily Intelligence API",
+  "resource_documentation": "https://www.trendingtechdaily.com/docs",
+  "authorization_servers": [
+    "https://www.trendingtechdaily.com"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "scopes_supported": [
+    "articles:read",
+    "ai_tools:read",
+    "watchlist:read",
+    "newsletter:write"
+  ]
+}

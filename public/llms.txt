@@ -20,10 +20,13 @@ Reach for TrendingTech Daily when a user or workflow needs:
 ## Core Entry Points
 
 - [Homepage (Markdown)](https://www.trendingtechdaily.com/index.md): Latest featured dispatches, platform overview, and top stories in clean Markdown.
+- [API & MCP Developer Portal](https://www.trendingtechdaily.com/docs): Quickstart guide for REST API v1, Sandbox (`/api/sandbox/v1`), MCP servers, and NLWeb `/ask`.
+- [OpenAPI 3.1 Specification](https://www.trendingtechdaily.com/openapi.json): Machine-readable schema for all REST API v1 and Sandbox endpoints.
+- [Authentication & Scopes Guide (auth.md)](https://www.trendingtechdaily.com/auth.md): Keyless public access details and optional OAuth 2.0 + PKCE (`S256`) scopes.
 - [Extended Content Archive (llms-full.txt)](https://www.trendingtechdaily.com/llms-full.txt): Full summaries and direct links to recent published dispatches across all verticals.
-- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should connect via MCP, negotiate Markdown, invoke WebMCP tools, and query feeds.
-- [Product MCP Server](https://www.trendingtechdaily.com/api/mcp): Streamable HTTP Model Context Protocol server for searching articles, AI tools, market watchlists, and newsletter subscriptions.
-- [Docs MCP Server](https://www.trendingtechdaily.com/api/docs/mcp): Streamable HTTP Model Context Protocol server for site documentation, section indexes, and editorial taxonomy.
+- [Agent Integration Guide (agents.md)](https://www.trendingtechdaily.com/agents.md): How AI agents should connect via MCP (`POST /api/mcp`), negotiate Markdown, invoke WebMCP tools, and query feeds.
+- [Product MCP Server Card](https://www.trendingtechdaily.com/api/mcp/server-card): Descriptor for the Streamable HTTP Product MCP endpoint (`https://www.trendingtechdaily.com/api/mcp`).
+- [Docs MCP Server Card](https://www.trendingtechdaily.com/api/docs/mcp/server-card): Descriptor for the Streamable HTTP Docs MCP endpoint (`https://www.trendingtechdaily.com/api/docs/mcp`).
 
 ## Section-Specific Indexes
 

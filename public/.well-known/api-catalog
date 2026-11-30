@@ -1,0 +1,29 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://www.trendingtechdaily.com/api/v1",
+      "service-desc": [
+        {
+          "href": "https://www.trendingtechdaily.com/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.trendingtechdaily.com/docs",
+          "type": "text/html"
+        },
+        {
+          "href": "https://www.trendingtechdaily.com/docs.md",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://www.trendingtechdaily.com/api/v1/status",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

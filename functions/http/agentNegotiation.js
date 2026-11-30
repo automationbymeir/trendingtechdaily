@@ -44,9 +44,12 @@ function wantsMarkdown(req) {
 function setAgentDiscoveryHeaders(res, { canonicalPath = "/", markdownPath = "/index.md" } = {}) {
   const existingVary = res.getHeader ? res.getHeader("Vary") : null;
   if (!existingVary) {
-    res.set("Vary", "Accept");
-  } else if (!String(existingVary).toLowerCase().includes("accept")) {
-    res.set("Vary", `${existingVary}, Accept`);
+    res.set("Vary", "Accept, User-Agent");
+  } else {
+    let varyStr = String(existingVary);
+    if (!varyStr.toLowerCase().includes("accept")) varyStr += ", Accept";
+    if (!varyStr.toLowerCase().includes("user-agent")) varyStr += ", User-Agent";
+    res.set("Vary", varyStr);
   }
 
   const links = [

@@ -990,7 +990,7 @@ const DOCS_TOOLS = [
   {
     name: "search_site_docs",
     title: "Search Site Documentation & Agent Guides",
-    description: "Search TrendingTech Daily's Markdown documentation, llms.txt indexes, agent integration guide, and editorial policies by keyword. Use get_docs_page afterwards to read the full Markdown file.",
+    description: "Use this tool first when looking for integration instructions, Markdown URL rules, or section indexes by keyword. Searches all TrendingTech Daily documentation pages and returns matching page slugs, titles, categories, canonical URLs, and summaries.",
     annotations: {
       title: "Search Site Documentation & Agent Guides",
       readOnlyHint: true,
@@ -1047,7 +1047,7 @@ const DOCS_TOOLS = [
   {
     name: "get_docs_page",
     title: "Read Full Documentation Page in Markdown",
-    description: "Fetch the complete Markdown source of a TrendingTech Daily documentation or index file by slug (such as 'llms.txt', 'agents.md', 'ai-tools/llms.txt', 'about.md', or 'contact.md').",
+    description: "Use this tool when you know a documentation page slug from search_site_docs (such as 'llms.txt', 'agents.md', or 'ai-tools/llms.txt') and need the complete file. Returns the page slug, title, canonical URL, and full Markdown text.",
     annotations: {
       title: "Read Full Documentation Page in Markdown",
       readOnlyHint: true,
@@ -1091,7 +1091,7 @@ const DOCS_TOOLS = [
   {
     name: "list_editorial_sections",
     title: "List Editorial Verticals, Directories & Feeds",
-    description: "List all TrendingTech Daily editorial verticals, AI directories, bilingual Hebrew paths, Markdown URL twins, and syndication feeds (RSS and XML sitemap), optionally filtered by kind.",
+    description: "Use this tool to enumerate TrendingTech Daily's site structure before browsing categories or syndication feeds. Returns section count plus each section's slug, kind ('vertical', 'directory', or 'feed'), English URL, Markdown URL, Hebrew URL, and editorial focus.",
     annotations: {
       title: "List Editorial Verticals, Directories & Feeds",
       readOnlyHint: true,
@@ -1543,4 +1543,9 @@ module.exports = {
   DOCS_SERVER_CARD,
   PRODUCT_TOOLS,
   DOCS_TOOLS,
+  queryArticlesSafe,
+  fetchArticleBySlugSafe,
+  getMergedAiTools,
+  MARKET_WATCHLIST,
+  stripHtmlTags,
 };

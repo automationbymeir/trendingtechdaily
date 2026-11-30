@@ -80,6 +80,28 @@ const DOCS_CATALOG = [
     getContent: () => readPublicOrFallback("agents.md", FALLBACK_AGENTS_MD),
   },
   {
+    slug: "docs.md",
+    title: "API & MCP Developer Portal (docs.md)",
+    url: `${SITE_ORIGIN}/docs.md`,
+    category: "integration",
+    summary: "Complete REST API v1, Sandbox (/api/sandbox/v1), OpenAPI 3.1, Streamable HTTP MCP, and NLWeb /ask reference.",
+    getContent: () => readPublicOrFallback(
+      "docs.md",
+      `# TrendingTech Daily API & MCP Documentation\n\nOpenAPI: ${SITE_ORIGIN}/openapi.json · Product MCP: ${SITE_ORIGIN}/api/mcp · Docs MCP: ${SITE_ORIGIN}/api/docs/mcp · Sandbox: ${SITE_ORIGIN}/api/sandbox/v1`
+    ),
+  },
+  {
+    slug: "auth.md",
+    title: "Authentication & Scopes Guide (auth.md)",
+    url: `${SITE_ORIGIN}/auth.md`,
+    category: "integration",
+    summary: "Keyless public access posture and optional OAuth 2.0 + PKCE (S256) scoped permissions (articles:read, ai_tools:read, watchlist:read, newsletter:write).",
+    getContent: () => readPublicOrFallback(
+      "auth.md",
+      `# Authentication & Scopes\n\nPublic read endpoints and MCP servers require no credentials. Optional OAuth 2.0 + PKCE metadata at ${SITE_ORIGIN}/.well-known/openid-configuration.`
+    ),
+  },
+  {
     slug: "llms-full.txt",
     title: "Extended Dispatches Archive (llms-full.txt)",
     url: `${SITE_ORIGIN}/llms-full.txt`,

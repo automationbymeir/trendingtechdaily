@@ -86,6 +86,57 @@
         ]
       },
       {
+        "source": "/.well-known/@(openid-configuration|oauth-authorization-server|oauth-protected-resource)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
+        ]
+      },
+      {
+        "source": "/.well-known/api-catalog",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/linkset+json; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
+        ]
+      },
+      {
+        "source": "/openapi.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
+        ]
+      },
+      {
         "source": "/rss.xml",
         "headers": [
           {
@@ -571,6 +622,21 @@
         "source": "/he/:category",
         "run": {
           "serviceId": "handlehebrewrouting",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/docs",
+        "destination": "/docs.html"
+      },
+      {
+        "source": "/developers",
+        "destination": "/docs.html"
+      },
+      {
+        "source": "/ask",
+        "run": {
+          "serviceId": "api",
           "region": "us-central1"
         }
       },

@@ -91,6 +91,7 @@ async function serveSitemap(_req, res) {
     const staticPages = [
       ["/about", "monthly", "0.7"],
       ["/contact", "monthly", "0.7"],
+      ["/docs", "weekly", "0.8"],
       ["/privacy", "yearly", "0.5"],
       ["/terms", "yearly", "0.5"],
       ["/stock-data", "daily", "0.8"],
@@ -134,13 +135,13 @@ async function serveSitemap(_req, res) {
       heComparisonsSnap,
       aiToolsSnap,
     ] = await Promise.all([
-      db.collection("sections").where("active", "==", true).get().catch(() => ({ forEach: () => {} })),
-      db.collection("he_sections").where("active", "==", true).get().catch(() => ({ forEach: () => {} })),
-      db.collection("articles").where("published", "==", true).orderBy("createdAt", "desc").limit(1000).get(),
-      db.collection("he_articles").where("published", "==", true).orderBy("createdAt", "desc").limit(1000).get().catch(() => ({ forEach: () => {} })),
-      db.collection("comparisons").where("published", "==", true).orderBy("createdAt", "desc").limit(500).get().catch(() => ({ forEach: () => {} })),
-      db.collection("he_comparisons").where("published", "==", true).orderBy("createdAt", "desc").limit(500).get().catch(() => ({ forEach: () => {} })),
-      db.collection("ai_tools").where("published", "==", true).orderBy("updatedAt", "desc").limit(1000).get().catch(() => ({ forEach: () => {} })),
+      db.collection("sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
+      db.collection("he_sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
+      db.collection("articles").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "category", "section", "language", "isHebrew", "updatedAt", "createdAt").limit(1000).get(),
+      db.collection("he_articles").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "category", "section", "updatedAt", "createdAt").limit(1000).get().catch(() => ({ forEach: () => {} })),
+      db.collection("comparisons").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
+      db.collection("he_comparisons").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
+      db.collection("ai_tools").where("published", "==", true).orderBy("updatedAt", "desc").select("slug", "updatedAt", "createdAt").limit(1000).get().catch(() => ({ forEach: () => {} })),
     ]);
 
     const sectionMap = {};

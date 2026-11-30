@@ -2,6 +2,20 @@
   "linkset": [
     {
       "anchor": "https://www.trendingtechdaily.com/api/v1",
+      "item": [
+        {
+          "href": "https://www.trendingtechdaily.com/api/v1/articles",
+          "type": "application/json"
+        },
+        {
+          "href": "https://www.trendingtechdaily.com/api/v1/ai-tools",
+          "type": "application/json"
+        },
+        {
+          "href": "https://www.trendingtechdaily.com/api/v1/watchlist",
+          "type": "application/json"
+        }
+      ],
       "service-desc": [
         {
           "href": "https://www.trendingtechdaily.com/openapi.json",

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silicon &amp; Foundries — TrendingTech Daily</title>
+  
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
+  
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Master Unified Stylesheet (Figma Tech News System) -->
+  <link rel="stylesheet" href="/styles.css">
+
+  <!-- SEO Meta Tags -->
+  <link id="canonicalLink" rel="canonical" href="https://www.trendingtechdaily.com/chips" />
+  <link rel="alternate" type="text/markdown" href="/chips.md" />
+  <meta name="description" content="Advanced packaging, TSMC/Intel/NVIDIA wafer yields, sub-2nm nodes, EUV lithography, and sovereign chip supply chains." />
+  <meta property="og:title" id="ogTitle" content="Silicon &amp; Foundries — TrendingTech Daily" />
+  <meta property="og:description" id="ogDescription" content="Advanced packaging, TSMC/Intel/NVIDIA wafer yields, sub-2nm nodes, EUV lithography, and sovereign chip supply chains." />
+  <meta property="og:url" id="ogUrl" content="https://www.trendingtechdaily.com/chips" />
+  <meta name="twitter:title" id="twitterTitle" content="Category - TrendingTech Daily" />
+  <meta name="twitter:description" id="twitterDescription" content="Latest technology news and category insights" />
+
+  <!-- Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <script>
+  function updateMetaTags(categoryData) {
+      const baseUrl = 'https://trendingtechdaily.com';
+      const categoryUrl = `${baseUrl}/${categoryData.slug}`;
+      document.getElementById('canonicalLink').href = categoryUrl;
+      document.title = `${categoryData.title} - TrendingTech Daily`;
+      document.getElementById('ogTitle').content = categoryData.title;
+      document.getElementById('ogDescription').content = categoryData.description || 'Read the latest technology news and insights on TrendingTech Daily';
+      document.getElementById('ogUrl').content = categoryUrl;
+      document.getElementById('twitterTitle').content = categoryData.title;
+      document.getElementById('twitterDescription').content = categoryData.description || 'Read the latest technology news and insights on TrendingTech Daily';
+  }
+  </script>
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M68CNVMQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  
+  <!-- Navbar Placeholder -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- Category Hero Banner -->
+  <section class="container my-4 my-md-5">
+    <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:2rem; margin-bottom:2rem; box-shadow:var(--shadow-sm);">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge badge-ai" id="category-badge">TOPIC ARCHIVE</span>
+      </div>
+      <h1 class="hero-main-title" id="category-title" style="font-size:clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom:0.5rem;">Silicon &amp; Foundries</h1>
+      <p id="category-description" style="color:var(--text-muted); font-size:1.05rem; margin-bottom:0; max-width:750px;">Advanced packaging, TSMC/Intel/NVIDIA wafer yields, sub-2nm nodes, EUV lithography, and sovereign chip supply chains.</p>
+    </div>
+  </section>
+
+  <!-- Category Articles Feed & Sidebar -->
+  <main class="container mb-5">
+    <div class="feed-sidebar-layout">
+      
+      <!-- Articles Feed (Left 68%) -->
+      <div class="feed-main-col">
+        <div class="section-header-row">
+          <h2 class="section-title"><span class="indicator-dot"></span> Category Articles</h2>
+        </div>
+        
+        <div id="articles-container">
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/chips/fieldforge-gpu-em-simulation-kicad-eda" style="flex-shrink:0;"><img src="https://opengraph.githubassets.com/ece94c446a23048fab9fa3308fcd54af0774ed39908ead2be52d3f8f9a9b876f/0xSufi/fieldforge" alt="FieldForge: GPU-First EM Simulation Brings High-End EDA to KiCad" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/chips/fieldforge-gpu-em-simulation-kicad-eda" style="color:var(--text-main); text-decoration:none;">FieldForge: GPU-First EM Simulation Brings High-End EDA to KiCad</a></h3>
+            <p class="text-muted small mb-2">FieldForge introduces open-source, GPU-accelerated electromagnetic simulation and automated meshing to KiCad, challenging proprietary multi-thousand-dollar EDA suites.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/chips/salesforce-freescale-dev-board-macintosh-fpga" style="flex-shrink:0;"><img src="https://bbenchoff.com/images/Sosumi/SalesforceSocial.jpg" alt="Salesforce: Turning an Obscure Dev Board Into a Macintosh" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/chips/salesforce-freescale-dev-board-macintosh-fpga" style="color:var(--text-main); text-decoration:none;">Salesforce: Turning an Obscure Dev Board Into a Macintosh</a></h3>
+            <p class="text-muted small mb-2">Hardware hacker Brian Benchoff built &#39;Salesforce,&#39; an Artix-7 FPGA PCI card that interfaces with an obscure Freescale evaluation board to recreate a cycle-accurate classic Macintosh.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article></div>
+      </div>
+      </div>
+
+      <!-- Sidebar Column (Right 32%) -->
+      <aside class="feed-sidebar-col">
+        
+        <!-- All Categories Widget -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h3 class="card-title mb-3" style="font-size:1rem;">Explore All Categories</h3>
+            <ul class="d-flex flex-column gap-2" id="categories-list">
+              <li class="text-muted small">Loading categories...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Recent Articles Widget -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h3 class="card-title mb-3" style="font-size:1rem;">Recent Global Stories</h3>
+            <ul class="d-flex flex-column gap-2" id="recent-articles-list">
+              <li class="text-muted small">Loading recent articles...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Automation Banner -->
+        <div class="card" style="border-color:var(--accent-red); background:var(--bg-surface-elevated);">
+          <div class="card-body">
+            <span class="badge badge-ai mb-2">Partner Spotlight</span>
+            <h3 class="card-title" style="font-size:1.05rem;">Automation by Meir</h3>
+            <p class="card-text mb-3">Scale your engineering and business workflows with custom autonomous AI agent pipelines.</p>
+            <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm w-100">
+              Explore Automation Solutions →
+            </a>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Persistent Audio Dock -->
+  <div class="podcast-dock" role="region" aria-label="Audio Player">
+    <div class="container dock-inner">
+      <div class="dock-track-info">
+        <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
+        <div class="dock-meta">
+          <div class="dock-title">Lex Fridman Podcast #419 — Sam Altman: OpenAI, GPT-5 &amp; AGI</div>
+          <div class="dock-sub">Lex Fridman &amp; Sam Altman · 2 hr 18 min</div>
+        </div>
+      </div>
+      <div class="dock-controls">
+        <div class="dock-progress"><div class="dock-progress-bar" style="width:35%;"></div></div>
+        <a href="https://open.spotify.com/episode/5dKfZ1i9u9H9Gk5W0f1cQY" target="_blank" rel="noopener" class="dock-play-btn" aria-label="Play on Spotify"><i class="bi bi-play-fill"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Placeholder -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Scripts -->
+  <script src="/js/config.js?v=20260823_cat_v13"></script>
+  <script src="/js/auth.js?v=20260823_cat_v13"></script>
+  <script src="/js/nav-loader.js?v=20260823_cat_v13"></script>
+  <script src="/js/app-base.js?v=20260823_cat_v13"></script>
+  <script src="/js/category-helper.js?v=20260823_cat_v13"></script>
+  <script src="/js/category.js?v=20260823_cat_v13"></script>
+  <script src="/js/webmcp.js"></script>
+</body>
+</html>

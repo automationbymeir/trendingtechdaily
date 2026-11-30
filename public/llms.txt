@@ -27,7 +27,6 @@ Reach for TrendingTech Daily when a user or workflow needs:
 ## Section-Specific Indexes
 
 - [AI Tools Directory Index](https://www.trendingtechdaily.com/ai-tools/llms.txt): Curated AI software directory, architecture guide, and AI glossary links.
-- [Engineering Guides Index](https://www.trendingtechdaily.com/guides/llms.txt): AI architecture guides, glossary, comparisons, and design systems resources.
 - [Editorial Blog Index](https://www.trendingtechdaily.com/blog/llms.txt): Long-form editorial essays and technical deep dives.
 
 ## Editorial Verticals

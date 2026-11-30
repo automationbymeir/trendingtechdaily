@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Developer Tools &amp; Architecture — TrendingTech Daily</title>
+  
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
+  
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Master Unified Stylesheet (Figma Tech News System) -->
+  <link rel="stylesheet" href="/styles.css">
+
+  <!-- SEO Meta Tags -->
+  <link id="canonicalLink" rel="canonical" href="https://www.trendingtechdaily.com/dev" />
+  <link rel="alternate" type="text/markdown" href="/dev.md" />
+  <meta name="description" content="Next-gen toolchains, compiler innovations, agentic IDEs, web runtimes, and high-performance software engineering patterns." />
+  <meta property="og:title" id="ogTitle" content="Developer Tools &amp; Architecture — TrendingTech Daily" />
+  <meta property="og:description" id="ogDescription" content="Next-gen toolchains, compiler innovations, agentic IDEs, web runtimes, and high-performance software engineering patterns." />
+  <meta property="og:url" id="ogUrl" content="https://www.trendingtechdaily.com/dev" />
+  <meta name="twitter:title" id="twitterTitle" content="Category - TrendingTech Daily" />
+  <meta name="twitter:description" id="twitterDescription" content="Latest technology news and category insights" />
+
+  <!-- Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <script>
+  function updateMetaTags(categoryData) {
+      const baseUrl = 'https://trendingtechdaily.com';
+      const categoryUrl = `${baseUrl}/${categoryData.slug}`;
+      document.getElementById('canonicalLink').href = categoryUrl;
+      document.title = `${categoryData.title} - TrendingTech Daily`;
+      document.getElementById('ogTitle').content = categoryData.title;
+      document.getElementById('ogDescription').content = categoryData.description || 'Read the latest technology news and insights on TrendingTech Daily';
+      document.getElementById('ogUrl').content = categoryUrl;
+      document.getElementById('twitterTitle').content = categoryData.title;
+      document.getElementById('twitterDescription').content = categoryData.description || 'Read the latest technology news and insights on TrendingTech Daily';
+  }
+  </script>
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M68CNVMQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  
+  <!-- Navbar Placeholder -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- Category Hero Banner -->
+  <section class="container my-4 my-md-5">
+    <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:2rem; margin-bottom:2rem; box-shadow:var(--shadow-sm);">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge badge-ai" id="category-badge">TOPIC ARCHIVE</span>
+      </div>
+      <h1 class="hero-main-title" id="category-title" style="font-size:clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom:0.5rem;">Developer Tools &amp; Architecture</h1>
+      <p id="category-description" style="color:var(--text-muted); font-size:1.05rem; margin-bottom:0; max-width:750px;">Next-gen toolchains, compiler innovations, agentic IDEs, web runtimes, and high-performance software engineering patterns.</p>
+    </div>
+  </section>
+
+  <!-- Category Articles Feed & Sidebar -->
+  <main class="container mb-5">
+    <div class="feed-sidebar-layout">
+      
+      <!-- Articles Feed (Left 68%) -->
+      <div class="feed-main-col">
+        <div class="section-header-row">
+          <h2 class="section-title"><span class="indicator-dot"></span> Category Articles</h2>
+        </div>
+        
+        <div id="articles-container">
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/roc-version-0-1-0-functional-programming-release" style="flex-shrink:0;"><img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1400&amp;auto=format&amp;fit=crop&amp;q=85" alt="Roc 0.1.0 Released: 8-Year Journey to Fast, Friendly Functional Code" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/roc-version-0-1-0-functional-programming-release" style="color:var(--text-main); text-decoration:none;">Roc 0.1.0 Released: 8-Year Journey to Fast, Friendly Functional Code</a></h3>
+            <p class="text-muted small mb-2">After eight years of meticulous design, the Roc programming language has dropped version 0.1.0. Discover how it bridges Elm&#39;s friendly ergonomics with high-performance native machine code.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/charlie-mungers-inversion-rule-tech-resilience" style="flex-shrink:0;"><img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1400&amp;auto=format&amp;fit=crop&amp;q=85" alt="Charlie Munger’s Inversion Rule: The Blueprint for Resilient Tech" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/charlie-mungers-inversion-rule-tech-resilience" style="color:var(--text-main); text-decoration:none;">Charlie Munger’s Inversion Rule: The Blueprint for Resilient Tech</a></h3>
+            <p class="text-muted small mb-2">Charlie Munger&#39;s legendary Harvard speech championed a counterintuitive mental model: invert everything. For modern tech leaders, asking what guarantees catastrophe is the best way to engineer survival.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/inside-self-hosted-ai-software-factories" style="flex-shrink:0;"><img src="https://kudmitry.com/articles/self-hosted-software-development-factory/cover.png" alt="Autonomous Code: Inside the Rise of Self-Hosted AI Software Factories" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/inside-self-hosted-ai-software-factories" style="color:var(--text-main); text-decoration:none;">Autonomous Code: Inside the Rise of Self-Hosted AI Software Factories</a></h3>
+            <p class="text-muted small mb-2">Engineers are moving beyond cloud-locked AI tools to build private, agentic development factories. Here is how self-hosted autonomy is reshaping modern software engineering.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/failover-resilience-testing-routine-operations" style="flex-shrink:0;"><img src="https://bencane.com/assets/images/posts/2026-11-25-failover-often.png" alt="Want Failover to Work in a Crisis? Run It When Nothing Is Broken" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/failover-resilience-testing-routine-operations" style="color:var(--text-main); text-decoration:none;">Want Failover to Work in a Crisis? Run It When Nothing Is Broken</a></h3>
+            <p class="text-muted small mb-2">Untested disaster recovery plans are little more than wishful thinking. By normalizing failovers during routine maintenance, engineering teams can expose silent architectural drift before disaster strikes.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/anatomy-of-design-tool-canvas-hover-areas" style="flex-shrink:0;"><img src="https://cdn.sanity.io/images/ij3ytvrl/production/a375128226d836e98c9595e1c1f1e3b9f5c27c97-1200x630.png?w=1200&amp;amp;fit=max" alt="Inside the Hidden Geometry of Canvas Design Tool Hitboxes" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/anatomy-of-design-tool-canvas-hover-areas" style="color:var(--text-main); text-decoration:none;">Inside the Hidden Geometry of Canvas Design Tool Hitboxes</a></h3>
+            <p class="text-muted small mb-2">A deep investigation into interactive hit-testing reveals how tools like Figma, Miro, and Canva engineer invisible resize and rotate boundaries to balance precision with usability.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/borland-dos-compilers-rebuilt-from-binaries" style="flex-shrink:0;"><img src="https://repository-images.githubusercontent.com/1455056972/637cd5ed-6659-42e1-8ed0-948c02cf0956" alt="Borland&#39;s Legendary DOS Compilers Rebuilt Byte-for-Byte" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/borland-dos-compilers-rebuilt-from-binaries" style="color:var(--text-main); text-decoration:none;">Borland&#39;s Legendary DOS Compilers Rebuilt Byte-for-Byte</a></h3>
+            <p class="text-muted small mb-2">Software preservationists have achieved a major breakthrough in digital archaeology, reconstructing Borland C++ 2.0 from its original binaries with exact byte-for-byte fidelity.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/ding-dong-hero-handbell-rhythm-game-web-audio" style="flex-shrink:0;"><img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1400&amp;auto=format&amp;fit=crop&amp;q=85" alt="Ding Dong Hero Turns Handbell Ensembles Into a Browser Rhythm Game" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/ding-dong-hero-handbell-rhythm-game-web-audio" style="color:var(--text-main); text-decoration:none;">Ding Dong Hero Turns Handbell Ensembles Into a Browser Rhythm Game</a></h3>
+            <p class="text-muted small mb-2">A clever indie web experiment dubbed Ding Dong Hero marries the descending-note mechanics of rhythm games with handbell choir training, proving browser audio APIs still have untapped charm.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">4 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/over-50-percent-wordpress-sites-face-php-eol" style="flex-shrink:0;"><img src="https://adamgreenough.net/media/blog/covers/wordpress-php-versions-elephant-social.jpg" alt="Elephant in the Server Room: Over 50% of WordPress Sites Face PHP EOL" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/over-50-percent-wordpress-sites-face-php-eol" style="color:var(--text-main); text-decoration:none;">Elephant in the Server Room: Over 50% of WordPress Sites Face PHP EOL</a></h3>
+            <p class="text-muted small mb-2">Over half of WordPress websites will soon run on unsupported PHP runtimes. As PHP 8.2 hits its end-of-life date on December 31, millions of production environments face mounting security and stability risks.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/plea-to-engineers-understanding-software-abstractions" style="flex-shrink:0;"><img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1400&amp;auto=format&amp;fit=crop&amp;q=85" alt="A Plea to Engineers: Stop Abstracting Away True System Understanding" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/plea-to-engineers-understanding-software-abstractions" style="color:var(--text-main); text-decoration:none;">A Plea to Engineers: Stop Abstracting Away True System Understanding</a></h3>
+            <p class="text-muted small mb-2">Modern software engineering is suffocating under layers of uninspected abstractions. Here is why the industry&#39;s refusal to grasp fundamentals threatens systemic stability.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/pocketbase-abandons-github-self-hosted-migration" style="flex-shrink:0;"><img src="https://opengraph.githubassets.com/268d4526e8971d3cd3befa0ce13b93817cce7ead26c2140fbe74c6c6c85cf050/pocketbase/pocketbase/issues/7872" alt="PocketBase Abandons GitHub: Creator Migrates to Self-Hosted Git" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/pocketbase-abandons-github-self-hosted-migration" style="color:var(--text-main); text-decoration:none;">PocketBase Abandons GitHub: Creator Migrates to Self-Hosted Git</a></h3>
+            <p class="text-muted small mb-2">Popular open-source backend PocketBase has officially migrated off GitHub to a self-hosted repository. Creator Gani Georgiev announced development is relocating with no immediate mirror planned.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/developer-builds-tiny-live-sfo-digital-twin-browser" style="flex-shrink:0;"><img src="https://tinysfo.com/og-takeoff.jpg" alt="Developer Builds Tiny Live SFO Digital Twin Right in the Browser" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/developer-builds-tiny-live-sfo-digital-twin-browser" style="color:var(--text-main); text-decoration:none;">Developer Builds Tiny Live SFO Digital Twin Right in the Browser</a></h3>
+            <p class="text-muted small mb-2">A developer has unveiled Tiny SFO, an interactive browser-based digital twin of San Francisco International Airport featuring real-time flight tracking, live ATC audio, and synchronized public transit.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+        <div class="d-flex flex-column flex-md-row gap-3">
+          <a href="/dev/native-apps-ai-reprogram-clojure-affrescoui" style="flex-shrink:0;"><img src="https://opengraph.githubassets.com/a0a229ccd540341ea33e88262605f6ce9a7ef9a5ccae5f87823a17834b22c50e/RiccardoSottini/AffrescoUI" alt="Why Stop at Emacs? Native Apps You and AI Can Reprogram on the Fly" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>
+          <div>
+            <h3 class="h5 mb-2"><a href="/dev/native-apps-ai-reprogram-clojure-affrescoui" style="color:var(--text-main); text-decoration:none;">Why Stop at Emacs? Native Apps You and AI Can Reprogram on the Fly</a></h3>
+            <p class="text-muted small mb-2">AffrescoUI brings Emacs-level runtime malleability to native desktop software. Powered by Clojure and modern LLMs, it enables users to reshape UI and behavior mid-flight without recompilation.</p>
+            <span class="text-muted" style="font-family:var(--font-mono); font-size:0.75rem;">3 min read</span>
+          </div>
+        </div>
+      </article></div>
+      </div>
+      </div>
+
+      <!-- Sidebar Column (Right 32%) -->
+      <aside class="feed-sidebar-col">
+        
+        <!-- All Categories Widget -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h3 class="card-title mb-3" style="font-size:1rem;">Explore All Categories</h3>
+            <ul class="d-flex flex-column gap-2" id="categories-list">
+              <li class="text-muted small">Loading categories...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Recent Articles Widget -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h3 class="card-title mb-3" style="font-size:1rem;">Recent Global Stories</h3>
+            <ul class="d-flex flex-column gap-2" id="recent-articles-list">
+              <li class="text-muted small">Loading recent articles...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Automation Banner -->
+        <div class="card" style="border-color:var(--accent-red); background:var(--bg-surface-elevated);">
+          <div class="card-body">
+            <span class="badge badge-ai mb-2">Partner Spotlight</span>
+            <h3 class="card-title" style="font-size:1.05rem;">Automation by Meir</h3>
+            <p class="card-text mb-3">Scale your engineering and business workflows with custom autonomous AI agent pipelines.</p>
+            <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm w-100">
+              Explore Automation Solutions →
+            </a>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Persistent Audio Dock -->
+  <div class="podcast-dock" role="region" aria-label="Audio Player">
+    <div class="container dock-inner">
+      <div class="dock-track-info">
+        <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
+        <div class="dock-meta">
+          <div class="dock-title">Lex Fridman Podcast #419 — Sam Altman: OpenAI, GPT-5 &amp; AGI</div>
+          <div class="dock-sub">Lex Fridman &amp; Sam Altman · 2 hr 18 min</div>
+        </div>
+      </div>
+      <div class="dock-controls">
+        <div class="dock-progress"><div class="dock-progress-bar" style="width:35%;"></div></div>
+        <a href="https://open.spotify.com/episode/5dKfZ1i9u9H9Gk5W0f1cQY" target="_blank" rel="noopener" class="dock-play-btn" aria-label="Play on Spotify"><i class="bi bi-play-fill"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Placeholder -->
+  <div id="footer-placeholder"></div>
+
+  <!-- Scripts -->
+  <script src="/js/config.js?v=20260823_cat_v13"></script>
+  <script src="/js/auth.js?v=20260823_cat_v13"></script>
+  <script src="/js/nav-loader.js?v=20260823_cat_v13"></script>
+  <script src="/js/app-base.js?v=20260823_cat_v13"></script>
+  <script src="/js/category-helper.js?v=20260823_cat_v13"></script>
+  <script src="/js/category.js?v=20260823_cat_v13"></script>
+  <script src="/js/webmcp.js"></script>
+</body>
+</html>

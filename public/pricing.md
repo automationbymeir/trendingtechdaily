@@ -15,7 +15,7 @@ All prices are listed in **USD**. Core journalism, curated directories, and mach
 | :--- | :--- | :--- | :--- | :--- |
 | **Free Reader Tier** | **$0.00 USD** | Free forever | Readers, developers & AI agents | [Sign up](https://www.trendingtechdaily.com/signup) |
 | **Pro Intelligence Briefing** | **$12.00 USD** | Per month | Engineers, founders & equity analysts | [Upgrade / Inquire](https://www.trendingtechdaily.com/pricing#pro) |
-| **Newsletter & Site Sponsorship** | **$250.00 USD** | Per placement | DevTools, AI & cloud companies | [Book Sponsorship](https://www.trendingtechdaily.com/contact) |
+| **Newsletter & Site Sponsorship** | **$250.00 USD** | Per placement | Technology brands & sponsors | [Book Sponsorship](https://www.trendingtechdaily.com/contact) |
 
 ## Plan Details & Limits
 

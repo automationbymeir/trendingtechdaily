@@ -348,28 +348,28 @@ code, kbd, samp, pre {
 .mb-4 { margin-bottom: 1.5rem; }
 .mb-5 { margin-bottom: 2.5rem; }
 
-.text-main { color: #FFFFFF !important; }
+.text-main { color: var(--text-main) !important; }
 .text-primary-white { color: #FFFFFF !important; }
-.text-secondary { color: #CBD5E1 !important; }
-.text-muted { color: #94A3B8 !important; }
-.text-faint { color: #64748B !important; }
+.text-secondary { color: var(--text-secondary) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.text-faint { color: var(--text-faint) !important; }
 .text-white { color: #FFFFFF !important; }
 .text-light { color: #F8FAFC !important; }
 
-.text-primary { color: var(--accent-red) !important; }
+.text-primary { color: var(--accent-red-text, var(--accent-red)) !important; }
 .text-success { color: #10B981 !important; }
-.text-danger { color: #EF4444 !important; }
+.text-danger { color: var(--accent-red-text, #EF4444) !important; }
 .text-warning { color: #F59E0B !important; }
 
 /* Global Link Contrast */
 a.text-main {
-  color: #FFFFFF !important;
+  color: var(--text-main) !important;
 }
 a.text-main:hover {
-  color: var(--accent-red) !important;
+  color: var(--accent-red-text, var(--accent-red)) !important;
 }
 .hover-red:hover {
-  color: var(--accent-red) !important;
+  color: var(--accent-red-text, var(--accent-red)) !important;
 }
 
 .visually-hidden {
@@ -384,8 +384,66 @@ a.text-main:hover {
   border: 0 !important;
 }
 
-/* Accessibility Focus States */
+/* Accessibility Focus States & Skip Link (WCAG 2.1 AA / IS 5568) */
 :focus-visible {
-  outline: 2px solid var(--accent-red);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent-red-text, #FF6B77) !important;
+  outline-offset: 2px !important;
+}
+
+.skip-to-content {
+  position: fixed;
+  top: -120px;
+  inset-inline-start: 1rem;
+  z-index: 10000;
+  background: #C81E2B;
+  color: #FFFFFF !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 2px solid #FFFFFF;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  top: 0.75rem;
+}
+
+.ticker-pause-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-inline: 0.4rem;
+}
+
+.ticker-pause-btn:hover,
+.ticker-pause-btn:focus-visible {
+  background: #C81E2B;
+  border-color: #FFFFFF;
+}
+
+.ticker-paused .ticker-content {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-content {
+    animation: none !important;
+  }
 }

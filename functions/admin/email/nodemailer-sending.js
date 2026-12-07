@@ -12,8 +12,8 @@ const db = admin.firestore();
 const createTransporter = async () => {
     logger.info("Creating email transporter using SMTP");
     
-    // Get config values
-    const emailPassword = process.env.EMAIL_PASSWORD || "hbxo imek rvpf csqn";
+    // Read strictly from EMAIL_PASSWORD environment variable (never hardcode secrets)
+    const emailPassword = process.env.EMAIL_PASSWORD;
     
     if (!emailPassword) {
       logger.error("Email password not found in configuration!");
@@ -158,15 +158,29 @@ async function sendEmailWithNodemailer(emailData, transporter) {
   try {
     logger.info(`Sending email to ${emailData.to}...`);
     
+    // Enforce Israel §30A promotional prefix on Hebrew promotional messages
+    let subject = String(emailData.subject || "");
+    if (emailData.isPromotional && emailData.language === "he" && !subject.startsWith("[פרסומת]")) {
+      subject = `[פרסומת] ${subject}`;
+    }
+
+    const headers = Object.assign({}, emailData.headers || {});
+    if (emailData.unsubscribeToken && !headers["List-Unsubscribe"]) {
+      const oneClickUrl = `https://www.trendingtechdaily.com/unsubscribeNewsletter?token=${encodeURIComponent(emailData.unsubscribeToken)}`;
+      headers["List-Unsubscribe"] = `<${oneClickUrl}>, <mailto:info@trendingtechdaily.com?subject=unsubscribe>`;
+      headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+    }
+
     // Create mail options
     const mailOptions = {
       from: emailData.from || 'TrendingTechDaily <info@trendingtechdaily.com>',
       to: emailData.to,
-      subject: emailData.subject,
+      subject,
       html: emailData.html,
       cc: emailData.cc,
       bcc: emailData.bcc,
-      replyTo: emailData.replyTo
+      replyTo: emailData.replyTo,
+      headers
     };
     
     // Send email

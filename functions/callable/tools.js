@@ -5,6 +5,11 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("../config");
 const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require("../utils");
 
+const FINANCIAL_DISCLAIMER_EN =
+  "For informational purposes only. Does not constitute financial, investment, or trading advice.";
+const FINANCIAL_DISCLAIMER_HE =
+  "לצורכי מידע כללי בלבד ואינו מהווה ייעוץ או שיווק השקעות המתחשב בנתונים ובצרכים המיוחדים של כל אדם.";
+
 /**
  * The main AI Agent handler with tool-calling capabilities.
  */
@@ -30,7 +35,7 @@ async function generateAIAgentResponse(request) {
       ],
     };
 
-    const systemInstruction = `You are an advanced AI assistant for TrendingTech Daily with access to real-time web search and data analysis tools. When a user asks a question, first decide if you need a tool. If so, call the tool. If not, answer directly. Context: ${JSON.stringify(context, null, 2)}`;
+    const systemInstruction = `You are an advanced AI assistant for TrendingTech Daily with access to real-time web search and data analysis tools. When a user asks a question, first decide if you need a tool. If so, call the tool. If not, answer directly. Whenever discussing stocks, equities, or market data, never provide personalized investment or trading recommendations and always include the financial disclaimer ("${FINANCIAL_DISCLAIMER_EN}" / "${FINANCIAL_DISCLAIMER_HE}"). Context: ${JSON.stringify(context, null, 2)}`;
     
     const normalizedHistory = (conversationHistory || []).map((message) => {
       if (message?.parts) {
@@ -142,7 +147,7 @@ async function getFinnhubStockData({ data }) {
 
       const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
 
-      const analysisPrompt = `Analyze the following stock data and provide a brief summary of market sentiment and key trends:\n\n${JSON.stringify(stockData, null, 2)}`;
+      const analysisPrompt = `Analyze the following stock data and provide a neutral, factual summary of market data and key trends. Do NOT give personalized financial, investment, or trading advice (no buy, sell, or hold recommendations). End your response with this exact disclaimer: "${FINANCIAL_DISCLAIMER_EN}" (and if writing in Hebrew: "${FINANCIAL_DISCLAIMER_HE}").\n\n${JSON.stringify(stockData, null, 2)}`;
       const analysisResult = await genAI.models.generateContent(
         buildGenerateContentRequest(analysisPrompt, {
           model: "gemini-3.8-flash",
@@ -150,10 +155,19 @@ async function getFinnhubStockData({ data }) {
       );
       const analysisText = (typeof analysisResult.text === "function" ? analysisResult.text() : analysisResult.text) || "";
 
-      return { stockData, analysis: analysisText };
+      return {
+        stockData,
+        analysis: analysisText,
+        disclaimer: FINANCIAL_DISCLAIMER_EN,
+        disclaimerHe: FINANCIAL_DISCLAIMER_HE,
+      };
     }
     
-    return { stockData };
+    return {
+      stockData,
+      disclaimer: FINANCIAL_DISCLAIMER_EN,
+      disclaimerHe: FINANCIAL_DISCLAIMER_HE,
+    };
 
   } catch (error) {
     logger.error("Enhanced stock data tool error:", error);

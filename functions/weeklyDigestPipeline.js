@@ -36,11 +36,14 @@ const { synthesizeCartoonLine } = require('./services/cartoonTts');
 const { generateAnchorScene, resetReferenceImage } = require('./services/cartoonAnchorScene');
 const { getStaticAnchorImages } = require('./services/cartoonAnchorStatic');
 
-// Hardcoded IG token used by other one-shot scripts in this project.
-const IG_USER_ID = '17841427939019963';
-const IG_TOKEN_FALLBACK =
-  'EAAXSLPA21hsBRRWf4ghtkTz0abnZB6udl8oYMt5NO2bai1ZC5w2YEBHMZCeaI2ZCn1FEuzsPEVfetoTuhxglj7lH546HgMaSvryvilWR3zu1nMCCGdFNX65PZBVg2yZCDEsA9pB9WoQzMtt3MaAUqJseJMT0lkvyAtflgjTjRC1AyWZBfeEao3rhGwJLzqdgAZDZD';
-function getIgToken() { return (process.env.IG_ACCESS_TOKEN || IG_TOKEN_FALLBACK).trim(); }
+const IG_USER_ID = process.env.IG_USER_ID || '17841427939019963';
+function getIgToken() {
+  const token = (process.env.IG_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    logger.warn('[weeklyDigest] IG_ACCESS_TOKEN is not set in process.env.');
+  }
+  return token;
+}
 
 const REMOTION_REGION = 'us-east-1';
 const REMOTION_FUNCTION = 'remotion-render-4-0-452-mem3008mb-disk2048mb-900sec';
@@ -349,10 +352,10 @@ function buildPublishMetadata(digest) {
         ? `BIT מדווח: ${titles[0] || 'חדשות טק'}`.slice(0, 95)
         : `מהדורת השבוע — TrendingTechDaily 🤖`.slice(0, 95),
       ytDescription:
-        `${heading}\n\n${tldr}\n\nכל הסיפורים המלאים מחכים לכם ב-TrendingTechDaily.com\n\n#TrendingTechDaily #BIT #טכנולוגיה #חדשות #AI`,
+        `${heading}\n\n${tldr}\n\nכל הסיפורים המלאים מחכים לכם ב-TrendingTechDaily.com\n\n🤖 גילוי נאות: וידאו וקריינות בסיוע בינה מלאכותית (AI-assisted video & narration)\n\n#TrendingTechDaily #BIT #טכנולוגיה #חדשות #AI`,
       ytTags: ['TrendingTechDaily', 'BIT', 'טכנולוגיה', 'חדשות', 'AI', 'מהדורה'],
       igCaption:
-        `${heading}\n\n${tldr}\n\n👉 הסיפורים המלאים — TrendingTechDaily.com\n\n#TrendingTechDaily #BIT #טכנולוגיה #חדשות #AI`,
+        `${heading}\n\n${tldr}\n\n👉 הסיפורים המלאים — TrendingTechDaily.com\n\n🤖 גילוי נאות: וידאו וקריינות בסיוע בינה מלאכותית (AI-assisted video & narration)\n\n#TrendingTechDaily #BIT #טכנולוגיה #חדשות #AI`,
     };
   }
   // EN
@@ -362,10 +365,10 @@ function buildPublishMetadata(digest) {
       ? `BIT reports: ${titles[0] || 'tech news'}`.slice(0, 95)
       : `Tech Week Roundup — TrendingTechDaily 🤖`.slice(0, 95),
     ytDescription:
-      `${heading}\n\n${tldr}\n\nFull stories at TrendingTechDaily.com\n\n#TrendingTechDaily #BIT #TechNews #AI`,
+      `${heading}\n\n${tldr}\n\nFull stories at TrendingTechDaily.com\n\n🤖 Disclosure: AI-assisted video & narration\n\n#TrendingTechDaily #BIT #TechNews #AI`,
     ytTags: ['TrendingTechDaily', 'BIT', 'tech news', 'AI', 'weekly roundup'],
     igCaption:
-      `${heading}\n\n${tldr}\n\n👉 Full stories — TrendingTechDaily.com\n\n#TrendingTechDaily #BIT #TechNews #AI`,
+      `${heading}\n\n${tldr}\n\n👉 Full stories — TrendingTechDaily.com\n\n🤖 Disclosure: AI-assisted video & narration\n\n#TrendingTechDaily #BIT #TechNews #AI`,
   };
 }
 
@@ -402,7 +405,11 @@ async function publishToYouTube(videoUrl, meta) {
           tags: meta.ytTags,
           categoryId: '28',
         },
-        status: { privacyStatus: 'public', selfDeclaredMadeForKids: false },
+        status: {
+          privacyStatus: 'public',
+          selfDeclaredMadeForKids: false,
+          containsSyntheticMedia: true,
+        },
       },
       media: { body: fs.createReadStream(tmp) },
     });

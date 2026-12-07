@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-mode="dark">
+<head>
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
+    }
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הצהרת נגישות (תקן ישראלי 5568 / WCAG 2.1 AA) — TrendingTech Daily</title>
+  <meta name="description" content="הצהרת הנגישות של TrendingTech Daily בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (נגישות שירות), תקן ישראלי 5568 ותקן WCAG 2.1 ברמה AA." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/he/accessibility" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/accessibility" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/accessibility" />
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/he/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+  <main id="main-content" class="container my-5" style="max-width: 900px;">
+    <article class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="badge badge-dev">נגישות · ת"י 5568 / WCAG 2.1 AA</span>
+        <span class="text-muted small" style="font-family:var(--font-mono);">עודכן לאחרונה: 7 בדצמבר 2026</span>
+      </div>
+      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.5rem;">הצהרת נגישות</h1>
+      <div style="font-size: 1rem; line-height: 1.85; color: var(--text-secondary);" class="d-flex flex-column gap-3">
+        
+    <p>אתר <strong>TrendingTech Daily</strong> (המופעל על ידי <strong>מאיר הורביץ / Automation by Meir</strong>, תל אביב, ישראל) רואה חשיבות עליונה במתן שירות דיגיטלי שוויוני, מכבד ונגיש לכלל הגולשים, ובכלל זה אנשים עם מוגבלות, בהתאם לחוק שוויון זכויות לאנשים עם מוגבלות, התשנ"ח-1998 ותקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013 (תקנה 35).</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">1. רמת הנגישות והתקנים</h2>
+    <p>אתר זה הונגש ונבדק בהתאם לדרישות:</p>
+    <ul>
+      <li><strong>תקן ישראלי ת"י 5568</strong> להנגשת תכנים באינטרנט ברמה <strong>AA</strong>;</li>
+      <li>הנחיות הנגישות הבינלאומיות <strong>WCAG 2.1 Level AA</strong> של ארגון ה-W3C;</li>
+      <li>חוק הנגישות האירופי (<strong>European Accessibility Act — EN 301 549</strong>) ועקרונות <strong>ADA Title III</strong> בארה"ב.</li>
+    </ul>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">2. התאמות הנגישות שבוצעו באתר</h2>
+    <ul>
+      <li><strong>ניווט מלא במקלדת וקישור דילוג:</strong> בראש כל עמוד קיים קישור <em>"דלג לתוכן המרכזי"</em> הזמין בניווט מקלדת (<code>Tab</code>), חיווי פוקוס חזותי ברור (<code>:focus-visible</code>), תגיות סינון נגישות למקלדת וסגירת חלונות קופצים באמצעות מקש <code>Escape</code>.</li>
+      <li><strong>שליטה בתנועה ובמבזקים נעים (WCAG 2.2.2):</strong> סרטי המבזקים ורצועות השוק עוצרים אוטומטית בעת מעבר עכבר או פוקוס מקלדת, כוללים כפתור השהיה/הפעלה ייעודי, ומכבדים אוטומטית הגדרת מערכת הפעלה להפחתת תנועה (<code>prefers-reduced-motion: reduce</code>).</li>
+      <li><strong>ניגודיות צבעים ומצב כהה/בהיר:</strong> צבעי הטקסט, הכפתורים והרקעים במצב כהה ובמצב בהיר כוילו לעמידה ביחס ניגודיות של 4.5:1 לפחות לטקסט רגיל.</li>
+      <li><strong>תמיכה בקוראי מסך ודו-לשוניות (RTL/LTR):</strong> הגדרת כיווניות ושפה תקנית בכל עמוד, כותרות היררכיות, תוויות נגישות (<code>aria-label</code> / <code>label</code>) לשדות קלט וחיפוש, וגרסאות טקסט נקי (Markdown) לסוכנים וטכנולוגיות מסייעות.</li>
+    </ul>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">3. סייגים ורכיבי צד שלישי</h2>
+    <p>בחלק מעמודי האתר מוטמעים רכיבים של ספקי צד שלישי שאינם בשליטת קוד האתר הישירה, כגון גרפים פיננסיים אינטראקטיביים של <strong>TradingView</strong> בעמוד שוק ההון (<code>/he/shuk-hon</code>) וקישורי האזנה ל-<strong>Spotify</strong> בעמוד הפודקאסטים. לצד הגרפים מוצגת טבלת נתונים טקסטואלית נגישה, ונשמח לספק כל מידע בפורמט חלופי לבקשתכם.</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">4. הסדרי נגישות פיזיים</h2>
+    <p>TrendingTech Daily פועל כגוף תקשורת ושירות תוכן דיגיטלי מקוון בלבד, <strong>ללא משרדי קבלת קהל פיזיים</strong>. כלל השירותים והמענה לפניות ניתנים באופן מקוון ובדואר אלקטרוני נגיש.</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">5. פרטי רכז/אחראי נגישות ודרכי פנייה</h2>
+    <p>אם נתקלתם בקושי בגלישה באתר או שיש לכם הצעה לשיפור הנגישות, נשמח לעמוד לרשותכם ולטפל בכל פנייה בהקדם:</p>
+    <ul>
+      <li><strong>אחראי נגישות:</strong> מאיר הורביץ (TrendingTech Daily / Automation by Meir)</li>
+      <li><strong>דואר אלקטרוני ישיר:</strong> <a href="mailto:info@trendingtechdaily.com?subject=%D7%A4%D7%A0%D7%99%D7%99%D7%AA%20%D7%A0%D7%92%D7%99%D7%A9%D7%95%D7%AA">info@trendingtechdaily.com</a></li>
+      <li><strong>טופס פנייה מקוון ונגיש:</strong> <a href="/he/contact">trendingtechdaily.com/he/contact</a> (בחירה בנושא <em>"נגישות באתר"</em>)</li>
+      <li><strong>זמן מענה:</strong> עד 5 ימי עסקים.</li>
+    </ul>
+    <p><em>תאריך עדכון ובדיקת הצהרת הנגישות: 7 בדצמבר 2026.</em></p>
+  
+      </div>
+      <div class="mt-4 pt-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color:var(--border-color) !important;">
+        <div class="text-muted small" style="font-family:var(--font-mono);">
+          TrendingTech Daily · מופעל על ידי Automation by Meir (תל אביב, ישראל) · info@trendingtechdaily.com
+        </div>
+        <a href="/he" class="btn btn-secondary btn-sm">← חזרה לדף הבית</a>
+      </div>
+    </article>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
+</body>
+</html>

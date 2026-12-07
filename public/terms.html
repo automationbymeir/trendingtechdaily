@@ -1,144 +1,165 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-mode="dark">
 <head>
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\/admin(\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Use — TrendingTech Daily</title>
-  <meta name="description" content="Terms of Use for TrendingTech Daily governing access to and use of our website and services."/>
-  <link rel="canonical" href="https://www.trendingtechdaily.com/terms"/>
-  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/terms"/>
-  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/terms"/>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-  <!-- Master Unified Stylesheet -->
-  <link rel="stylesheet" href="/styles.css">
-
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-  <!-- Firebase Scripts -->
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service, DMCA Copyright Policy & Disclaimers — TrendingTech Daily</title>
+  <meta name="description" content="Terms of Service, DMCA 17 U.S.C. § 512 Takedown Policy, EU DSA Notice-and-Action, AI Transparency, and Financial Disclaimers for TrendingTech Daily." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/terms" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/terms" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/terms" />
+  <link rel="alternate" type="text/markdown" href="/terms.md" />
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
-  <link rel="alternate" type="text/markdown" href="/terms.md" />
-  <link rel="ard" href="/.well-known/ard.json" />
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <!-- End Google Tag Manager (noscript) -->
-
-
-  <!-- Navbar Placeholder -->
   <div id="navbar-placeholder"></div>
-
-  <!-- Page Content: Terms of Use -->
-  <main class="container my-5" style="max-width: 860px;">
-    
-    <div class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
+  <main id="main-content" class="container my-5" style="max-width: 900px;">
+    <article class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
       <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="badge badge-dev">LEGAL & TERMS</span>
+        <span class="badge badge-dev">LEGAL · TERMS & DMCA</span>
+        <span class="text-muted small" style="font-family:var(--font-mono);">Effective &amp; Last Updated: December 7, 2026</span>
       </div>
+      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.5rem;">Terms of Service & Legal Notices</h1>
+      <div style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
+        
+    <p>These Terms of Service ("Terms") govern your access to and use of <strong>TrendingTech Daily</strong> (<code>https://www.trendingtechdaily.com</code>), an independent bilingual technology publication operated by <strong>Meir Horwitz / Automation by Meir</strong>, established in Tel Aviv, Israel (<a href="mailto:info@trendingtechdaily.com">info@trendingtechdaily.com</a>). By accessing our website, newsletters, RSS feeds, REST APIs, or MCP endpoints, you agree to these Terms.</p>
 
-      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.5rem;">Terms of Use</h1>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">1. License &amp; Acceptable Use</h2>
+    <p>We grant readers and standards-compliant AI agents (pursuant to our <code>/robots.txt</code>, <code>/llms.txt</code>, and <code>/.well-known/ard.json</code> declarations) a limited, non-exclusive, revocable license to read, cite with link attribution, and query our public APIs. Automated abuse, denial-of-service attacks, unauthorized credential probing, spam injection, or commercial republication without attribution is prohibited.</p>
 
-      <div style="font-size: 1.025rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
-        <p>
-          Welcome to <strong>TrendingTech Daily</strong>. These Terms of Use govern your access to and use of our website. By accessing or using our site, you agree to these terms. We reserve the right to modify these terms at any time without prior notice; it is your responsibility to stay updated on any changes.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">2. Editorial AI Assistance &amp; Accuracy Disclaimer</h2>
+    <p>TrendingTech Daily combines editorial curation and multi-source synthesis with generative AI models (including Google Gemini) to summarize breaking engineering developments, translate bilingual editions, evaluate developer tools, and generate synthetic voice narration ("Listen — AI Voice") and editorial illustrations. While overseen under our <a href="/about#ai-transparency">Editorial Standards &amp; AI Transparency Policy</a>, AI-assisted outputs may occasionally contain technical inaccuracies or omissions. Always verify critical technical, security, or legal specifications against cited primary sources.</p>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Usage Guidelines</h2>
-        <p>
-          You are granted a limited, non-exclusive, and revocable license to access and use our website solely for your personal, non-commercial use. You must not misuse or interfere with the website's functionality or the experience of other users.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">3. Financial &amp; Market Data Disclaimer (Not Investment Advice)</h2>
+    <p>All equity tickers, cryptocurrency metrics, interactive TradingView charts, company commentary, and AI market assistant responses on TrendingTech Daily are provided <strong>strictly for general informational and educational purposes</strong>. Quotes may be delayed per exchange rules. TrendingTech Daily is <strong>not</strong> a registered investment adviser, broker-dealer, or licensed investment marketer under the U.S. Investment Advisers Act of 1940 or the Israeli Regulation of Investment Advice, Investment Marketing and Investment Portfolio Management Law, 5755-1995. Nothing on this site constitutes personalized financial, investment, legal, or tax advice or a solicitation to buy or sell any security or digital asset.</p>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">YouTube API Services</h2>
-        <p>
-          Some features on TrendingTech Daily integrate with YouTube API Services. By using those features, you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:var(--accent-red); font-weight:700;">YouTube Terms of Service</a>.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">4. Intellectual Property &amp; Third-Party Trademarks</h2>
+    <p>Original editorial syntheses, site design, code, and the <em>TrendingTech Daily</em> mark are owned by the publisher. Photographs sourced via Unsplash or Pexels remain copyrighted by their respective creators under Unsplash/Pexels licenses. All third-party company names, product names, design system names, and logos featured in our news coverage, AI Tools Directory (<code>/ai-tools</code>), Comparisons (<code>/compare</code>), and Design Systems Directory (<code>/design-systems</code>) are the trademarks of their respective owners and are referenced strictly for editorial review, identification, and nominative fair use without implying sponsorship, partnership, or endorsement.</p>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Intellectual Property</h2>
-        <p>
-          All content on this site, including text, images, and trademarks, is the property of TrendingTech Daily or our licensors. You may not copy, redistribute, or modify any part of our content without prior written permission.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">5. User-Generated Content (Comments &amp; Tool Reviews)</h2>
+    <p>Registered users may submit article comments and directory reviews. You retain ownership of your submissions while granting TrendingTech Daily a worldwide, royalty-free license to display and moderate them. You must not post unlawful, defamatory, infringing, hateful, malicious (XSS/spam), or private third-party data. Accounts must only be created by individuals aged 16 or older (or 13+ outside the EEA/UK).</p>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">User Responsibilities</h2>
-        <p>
-          You are responsible for any content that you post or share via our website. We reserve the right to remove or modify any content that violates our guidelines or applicable laws.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;" id="dmca">6. Copyright Policy, DMCA Safe Harbor (17 U.S.C. § 512) &amp; EU DSA Notice-and-Action</h2>
+    <p>TrendingTech Daily respects intellectual property rights globally and responds expeditiously to valid copyright and unlawful-content notices under the U.S. Digital Millennium Copyright Act (<strong>17 U.S.C. § 512(c)</strong>), the Israeli Notice-and-Takedown doctrine, and Article 16 of the EU Digital Services Act (<strong>DSA</strong>).</p>
+    <p><strong>To submit a Copyright / DMCA Takedown Notice</strong>, send a written communication to our Designated Copyright Agent &amp; DSA Single Point of Contact containing:</p>
+    <ol>
+      <li>A physical or electronic signature of the copyright owner or authorized representative;</li>
+      <li>Identification of the copyrighted work claimed to have been infringed;</li>
+      <li>Identification of the material claimed to be infringing, including the exact URL(s) on <code>trendingtechdaily.com</code>;</li>
+      <li>Your full name, postal address, telephone number, and email address;</li>
+      <li>A statement that you have a good-faith belief that use of the material is not authorized by the copyright owner, its agent, or the law; and</li>
+      <li>A statement that the information in the notification is accurate, and <em>under penalty of perjury</em>, that you are authorized to act on behalf of the exclusive right owner.</li>
+    </ol>
+    <p><strong>Designated Copyright Agent &amp; DSA Point of Contact (Languages: English &amp; Hebrew):</strong><br />
+    Attn: Meir Horwitz — Legal &amp; Copyright Compliance, TrendingTech Daily (Automation by Meir)<br />
+    Location: Tel Aviv, Israel<br />
+    Email: <a href="mailto:info@trendingtechdaily.com?subject=DMCA%20%2F%20Copyright%20Notice">info@trendingtechdaily.com</a> · Web Form: <a href="/contact">trendingtechdaily.com/contact</a></p>
+    <p><strong>Counter-Notice &amp; Repeat Infringers:</strong> If your user comment or review was removed by mistake or misidentification, you may submit a counter-notification satisfying 17 U.S.C. § 512(g)(3). TrendingTech Daily terminates accounts of repeat infringers in appropriate circumstances.</p>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Disclaimers</h2>
-        <p>
-          The website is provided on an "as-is" basis. We make no warranties regarding the accuracy, reliability, or completeness of the information displayed. Your use of the website is at your own risk, and we shall not be liable for any direct or indirect damages arising from your use of the site.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">7. Third-Party Services (YouTube &amp; TradingView)</h2>
+    <p>Embedded videos and market charts utilize third-party services; use of embedded YouTube content is subject to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>.</p>
 
-        <p>
-          If you have any questions regarding these Terms of Use, please feel free to <a href="mailto:info@trendingtechdaily.com" style="color:var(--accent-red); font-weight:700;">info@trendingtechdaily.com</a> or via our <a href="/contact.html" style="color:var(--accent-red); font-weight:700;">contact page</a>.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">8. Limitation of Liability &amp; Governing Law</h2>
+    <p>To the maximum extent permitted by applicable law, TrendingTech Daily is provided "AS IS" and "AS AVAILABLE" without warranties of any kind, and the publisher shall not be liable for indirect, incidental, consequential, or trading damages arising from reliance on site content. Subject to mandatory consumer protection provisions in your jurisdiction of residence, these Terms are governed by the laws of the State of Israel, with competent courts in Tel Aviv-Yafo.</p>
+  
       </div>
-
-      <div class="mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="text-muted small" style="font-family:var(--font-mono);">
-            <i class="bi bi-file-earmark-check me-1" style="color:#10B981;"></i> Valid: 2026
-          </div>
-          <a href="/" class="btn btn-secondary btn-sm">← Back to Homepage</a>
+      <div class="mt-4 pt-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color:var(--border-color) !important;">
+        <div class="text-muted small" style="font-family:var(--font-mono);">
+          TrendingTech Daily · Operated by Automation by Meir (Tel Aviv, Israel) · info@trendingtechdaily.com
         </div>
+        <a href="/" class="btn btn-secondary btn-sm">← Back to Homepage</a>
       </div>
-    </div>
-
+    </article>
   </main>
-
-  <!-- Persistent Audio Dock (Real Podcast) -->
-  <div class="podcast-dock" role="region" aria-label="Audio Player">
-    <div class="container dock-inner">
-      <div class="dock-track-info">
-        <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
-        <div class="dock-meta">
-          <div class="dock-title">Lex Fridman Podcast #419 — Sam Altman: OpenAI, GPT-5 & AGI</div>
-          <div class="dock-sub">Lex Fridman &amp; Sam Altman · 2 hr 18 min</div>
-        </div>
-      </div>
-      <div class="dock-controls">
-        <div class="dock-progress"><div class="dock-progress-bar" style="width:35%;"></div></div>
-        <a href="https://open.spotify.com/episode/5dKfZ1i9u9H9Gk5W0f1cQY" target="_blank" rel="noopener" class="dock-play-btn" aria-label="Play on Spotify"><i class="bi bi-play-fill"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer Placeholder -->
   <div id="footer-placeholder"></div>
-
-  <!-- Scripts -->
-  <script src="/js/config.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js"></script>
-  <script src="/js/app-base.js"></script>
-  <script src="/js/webmcp.js"></script>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
 </body>
 </html>

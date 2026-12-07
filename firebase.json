@@ -288,6 +288,22 @@
         "function": "unsubscribeNewsletter"
       },
       {
+        "source": "/he/accessibility",
+        "destination": "/he/accessibility.html"
+      },
+      {
+        "source": "/accessibility",
+        "destination": "/accessibility.html"
+      },
+      {
+        "source": "/confirm-newsletter",
+        "destination": "/confirm-newsletter.html"
+      },
+      {
+        "source": "/confirmNewsletter",
+        "function": "confirmNewsletter"
+      },
+      {
         "source": "/sitemap.xml",
         "run": {
           "serviceId": "servesitemap",

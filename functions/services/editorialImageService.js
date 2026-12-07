@@ -1,11 +1,14 @@
 // functions/services/editorialImageService.js
 //
-// Resolves authentic, high-relevance editorial imagery for news articles
-// Prioritizes original publisher source images (urlToImage / og:image), 
-// with targeted keyword extraction for high-precision photography matching.
+// Resolves licensed editorial imagery for news articles via the Unsplash API
+// (with mandatory download-tracking and photographer attribution) or a curated
+// Unsplash fallback pool. Never accepts or returns third-party scraped images.
 
 const fetch = require('node-fetch');
 const { logger } = require('../config');
+
+const UNSPLASH_UTM = 'utm_source=trendingtechdaily&utm_medium=referral';
+const UNSPLASH_REFERRAL_URL = `https://unsplash.com/?${UNSPLASH_UTM}`;
 
 // Curated verified high-resolution editorial tech imagery pools (100% authentic tech photos)
 const CURATED_TECH_EDITORIAL_POOLS = {
@@ -226,26 +229,20 @@ async function isValidImageUrl(url) {
 }
 
 /**
- * Main function to resolve high-relevance editorial image
+ * Main function to resolve high-relevance editorial image via Unsplash API
+ * or curated Unsplash fallback pool. Never accepts third-party publisher images.
  */
-async function resolveEditorialArticleImage({ topic = '', imagePrompt = '', sourceImageUrl = '', category = '', tags = [] }, accessKey = '') {
-  if (sourceImageUrl && (await isValidImageUrl(sourceImageUrl))) {
-    logger.info(`resolveEditorialArticleImage: Using original publisher image for "${topic.substring(0, 40)}"`);
-    markImageUsed(sourceImageUrl);
-    return {
-      imageUrl: sourceImageUrl,
-      altText: topic || 'Editorial news illustration',
-      source: 'publisher'
-    };
-  }
-
-  const precisionQuery = extractPrecisionKeywords(topic, imagePrompt, category);
+async function resolveEditorialArticleImage({ topic = '', title = '', imagePrompt = '', category = '', tags = [] } = {}, accessKey = '') {
+  const effectiveTopic = topic || title || '';
+  const precisionQuery = extractPrecisionKeywords(effectiveTopic, imagePrompt, category);
   const unsplashKey = accessKey || process.env.UNSPLASH_ACCESS_KEY;
 
   if (unsplashKey) {
     try {
-      const unsplashUrl = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(precisionQuery)}&orientation=landscape&per_page=5&order_by=relevant&client_id=${unsplashKey}`;
-      const res = await fetch(unsplashUrl);
+      const unsplashUrl = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(precisionQuery)}&orientation=landscape&per_page=5&order_by=relevant`;
+      const res = await fetch(unsplashUrl, {
+        headers: { Authorization: `Client-ID ${unsplashKey}` }
+      });
       if (res.ok) {
         const data = await res.json();
         const results = data.results || [];
@@ -255,11 +252,28 @@ async function resolveEditorialArticleImage({ topic = '', imagePrompt = '', sour
             const imgUrl = photo.urls.regular;
             if (!recentImagesRing.includes(imgUrl)) {
               markImageUsed(imgUrl);
-              logger.info(`resolveEditorialArticleImage: Unsplash matched fresh image for "${precisionQuery}"`);
+
+              // Trigger Unsplash API download event (non-blocking) per Unsplash API Terms
+              if (photo.links && photo.links.download_location) {
+                fetch(photo.links.download_location, {
+                  headers: { Authorization: 'Client-ID ' + unsplashKey }
+                }).catch(() => {});
+              }
+
+              const imageCreditName = photo.user?.name || 'Unsplash Contributor';
+              const imageCreditUrl = photo.user?.links?.html
+                ? `${photo.user.links.html}?${UNSPLASH_UTM}`
+                : UNSPLASH_REFERRAL_URL;
+
+              logger.info(`resolveEditorialArticleImage: Unsplash matched fresh image for "${precisionQuery}" (credit: ${imageCreditName})`);
               return {
                 imageUrl: imgUrl,
-                altText: photo.alt_description || photo.description || topic,
-                source: 'unsplash'
+                altText: photo.alt_description || photo.description || effectiveTopic || 'Editorial technology photography',
+                source: 'unsplash',
+                imageProvider: 'unsplash',
+                imageCreditName,
+                imageCreditUrl,
+                unsplashLink: UNSPLASH_REFERRAL_URL
               };
             }
           }
@@ -272,13 +286,17 @@ async function resolveEditorialArticleImage({ topic = '', imagePrompt = '', sour
 
   const catKey = (category || '').toLowerCase().trim();
   const pool = CURATED_TECH_EDITORIAL_POOLS[catKey] || CURATED_TECH_EDITORIAL_POOLS['ai'];
-  const seedString = `${topic}_${category}_${Date.now() % 100000}`;
+  const seedString = `${effectiveTopic}_${category}_${Date.now() % 100000}`;
   const selectedImage = selectUnusedFromPool(pool, seedString);
 
   return {
     imageUrl: selectedImage,
-    altText: topic || 'TrendingTech Daily Tech Intelligence',
-    source: 'curated-pool'
+    altText: effectiveTopic || 'TrendingTech Daily Tech Intelligence',
+    source: 'curated-pool',
+    imageProvider: 'unsplash',
+    imageCreditName: 'Unsplash Editorial',
+    imageCreditUrl: UNSPLASH_REFERRAL_URL,
+    unsplashLink: UNSPLASH_REFERRAL_URL
   };
 }
 

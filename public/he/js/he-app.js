@@ -528,18 +528,27 @@ function initHeWelcomePopup(auth) {
   if (!overlay) return;
   if (localStorage.getItem('he_popup_seen')) return;
 
-  // closeHePopup is defined as a global in index.html <script> so onclick always works.
-  // Also wire overlay background click.
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'ברוכים הבאים ל-TrendingTech Daily');
+
   overlay.addEventListener('click', function (e) {
     if (e.target === overlay && window.closeHePopup) window.closeHePopup();
   });
 
-  // Show popup 3 s after page load if the user is not signed in.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.style.display === 'flex' && window.closeHePopup) {
+      window.closeHePopup();
+    }
+  });
+
   auth.onAuthStateChanged(function (user) {
     if (!user && !window._hePopupDismissed && !localStorage.getItem('he_popup_seen')) {
       setTimeout(function () {
         if (!window._hePopupDismissed && !localStorage.getItem('he_popup_seen')) {
           overlay.style.display = 'flex';
+          var closeBtn = document.getElementById('popup-close-btn');
+          if (closeBtn) closeBtn.focus();
         }
       }, 3000);
     }

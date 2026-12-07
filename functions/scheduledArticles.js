@@ -68,6 +68,24 @@ function estimateReadingTime(html) {
   return Math.max(1, Math.ceil(words.length / 225));
 }
 
+function truncateWords(str, maxWords = 10) {
+  const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ') + '…';
+}
+
+function cleanAuthorField(raw) {
+  if (!raw) return null;
+  let cleaned = String(raw).replace(/<[^>]+>/g, '').trim();
+  const parenMatch = cleaned.match(/\(([^)]+)\)/);
+  if (parenMatch && cleaned.includes('@')) {
+    cleaned = parenMatch[1].trim();
+  } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+    return null;
+  }
+  return cleaned.slice(0, 80) || null;
+}
+
 async function fetchTechHeadline(newsApiKey) {
   try {
     const res = await fetch(`https://newsapi.org/v2/top-headlines?category=technology&language=en&pageSize=1&apiKey=${newsApiKey}`);
@@ -210,8 +228,15 @@ async function generateArticle(newsApiKey, trigger = 'scheduled') {
       excerpt: aiContent.excerpt,
       category: aiContent.category || 'news',
       tags: aiContent.tags || [],
+      sources: Array.isArray(aiContent.sources) ? aiContent.sources : [],
+      socialMentions: [],
+      analystTakeaway: aiContent.analystTakeaway || null,
+      aiAssisted: true,
       featuredImage: imageData.imageUrl,
       imageAltText: imageData.imageAltText,
+      imageProvider: imageData.imageProvider || '',
+      imageCreditName: imageData.imageCreditName || '',
+      imageCreditUrl: imageData.imageCreditUrl || '',
       content,
       published: false,
       readingTimeMinutes: readingTime,
@@ -249,7 +274,7 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
   const allArticles = [];
 
   // ── RSS Feed Parser ────────────────────────────────────────────────────────
-  // Extracts <item> blocks and parses title, link and description from RSS/Atom XML.
+  // Extracts <item> blocks and parses title, link, description, and dc:creator/author from RSS/Atom XML.
   function parseRssItems(xml, sourceName, limit = 8) {
     const items = [];
     // Match both <item> (RSS) and <entry> (Atom)
@@ -264,13 +289,19 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
                         block.match(/<link[^>]*>(https?:\/\/[^<]+)<\/link>/i);
       // Description / summary
       const descMatch = block.match(/<(?:description|summary)[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/(?:description|summary)>/i);
+      // Creator / journalist attribution
+      const creatorMatch =
+        block.match(/<dc:creator[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/dc:creator>/i) ||
+        block.match(/<author[^>]*>[\s\S]*?<name[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/name>[\s\S]*?<\/author>/i) ||
+        block.match(/<author[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/author>/i);
 
       const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
       const url   = linkMatch  ? linkMatch[1].trim() : '';
-      const desc  = descMatch  ? descMatch[1].replace(/<[^>]+>/g, '').slice(0, 200).trim() : '';
+      const desc  = descMatch  ? descMatch[1].replace(/<[^>]+>/g, '').slice(0, 260).trim() : '';
+      const creator = creatorMatch ? cleanAuthorField(creatorMatch[1]) : null;
 
       if (title && url && title.length > 10) {
-        items.push({ title, url, description: desc, source: sourceName });
+        items.push({ title, url, description: desc, source: sourceName, creator });
       }
     }
     return items;
@@ -322,7 +353,13 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
       if (data && data.articles) {
         data.articles.forEach(a => {
           if (a.title && a.title !== '[Removed]') {
-            allArticles.push({ title: a.title, description: a.description || '', url: a.url, source: 'NewsAPI' });
+            allArticles.push({
+              title: a.title,
+              description: a.description || '',
+              url: a.url,
+              source: (a.source && a.source.name) ? a.source.name : 'NewsAPI',
+              creator: cleanAuthorField(a.author),
+            });
           }
         });
         logger.info(`NewsAPI fallback: added ${data.articles.length} items`);
@@ -340,7 +377,13 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
       if (data && data.articles) {
         data.articles.forEach(a => {
           if (a.title) {
-            allArticles.push({ title: a.title, description: a.description || '', url: a.url, source: 'GNews' });
+            allArticles.push({
+              title: a.title,
+              description: a.description || '',
+              url: a.url,
+              source: (a.source && a.source.name) ? a.source.name : 'GNews',
+              creator: null,
+            });
           }
         });
         logger.info(`GNews fallback: added ${data.articles.length} items`);
@@ -487,14 +530,27 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
           const rawCat = (aiContent.category || '').toLowerCase().trim();
           const categoryId = rawCat ? (CATEGORY_MAP[rawCat] || CATEGORY_MAP['ai'] || fallbackCategoryId) : (CATEGORY_MAP['ai'] || fallbackCategoryId);
           const readingTime = estimateReadingTime(aiContent.content);
+          const featureSources = [{
+            title: truncateWords(topic.title, 10),
+            url: '',
+            publisher: 'Antigravity Feature',
+            author: null,
+          }];
           const article = await articlesAdmin.createArticle({
             title: aiContent.title || topic.title,
             slug: aiContent.slug,
             excerpt: aiContent.excerpt,
             category: categoryId,
             tags: [...(aiContent.tags || []), 'antigravity', 'ai-coding'],
+            sources: featureSources,
+            socialMentions: [],
+            analystTakeaway: aiContent.analystTakeaway || null,
+            aiAssisted: true,
             featuredImage: imageData.imageUrl || '',
             imageAltText: imageData.imageAltText || '',
+            imageProvider: imageData.imageProvider || '',
+            imageCreditName: imageData.imageCreditName || '',
+            imageCreditUrl: imageData.imageCreditUrl || '',
             content: aiContent.content,
             published: true,
             readingTimeMinutes: Math.max(1, readingTime),
@@ -509,7 +565,7 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
             id: article.id,
             title: aiContent.title || topic.title,
             slug: aiContent.slug,
-            sources: [{ name: 'Antigravity Feature', url: '', title: topic.title }],
+            sources: featureSources,
             isAntigravityFeature: true,
           });
           await logRef.update({ articles: publishedArticles });
@@ -545,7 +601,12 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
        continue;
      }
 
-     const prompt = `Write a completely new, professional tech news article based on the following trending subject: "${sourceArticle.title}". Context/Description: "${sourceArticle.description || ''}". Ensure it is entirely original, factual, and not a direct copy. Do NOT mention this is based on another article. Use <h3> tags for 2-3 logical sub-headers and <strong> for key terms to make the format visually interesting. AVAILABLE CATEGORIES (pick the most relevant one): ${categoryOptions}.`;
+     const sourceName = typeof sourceArticle.source === 'string' && sourceArticle.source
+       ? sourceArticle.source
+       : (sourceArticle.source && sourceArticle.source.name ? sourceArticle.source.name : (sourceArticle.sourceName || 'Tech Press'));
+     const sourceAuthor = sourceArticle.creator || null;
+
+     const prompt = `Write an original, independent tech news brief and technical context analysis based on reporting from ${sourceName}${sourceAuthor ? ` (by ${sourceAuthor})` : ''}. Reported event: "${sourceArticle.title}". Feed summary: "${sourceArticle.description || ''}". Ensure your article has an independent structure and fresh headline (never copy the source headline verbatim), and transparently credit ${sourceName}${sourceAuthor ? ` and ${sourceAuthor}` : ''} for factual reporting in the opening paragraph. NEVER fabricate quotes from real named individuals. Use <h3> tags for 2-3 logical sub-headers and <strong> for key terms. AVAILABLE CATEGORIES (pick the most relevant one): ${categoryOptions}.`;
 
      logger.info(`Generating trending AI article ${results.length+1}/${count}: ${sourceArticle.title}`);
 
@@ -609,21 +670,35 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
 
        let content = aiContent.content;
        if (sourceArticle.url) {
-         content += `<p><br><em><small>Background info inspired by trending reports. <a href="${sourceArticle.url}" target="_blank" rel="noopener">Read the original source</a>.</small></em></p>`;
+         const byline = sourceAuthor ? `${sourceName} (${sourceAuthor})` : sourceName;
+         content += `<p><br><em><small>Original reporting via <a href="${sourceArticle.url}" target="_blank" rel="noopener noreferrer">${byline}</a>.</small></em></p>`;
        }
 
        const readingTime = estimateReadingTime(content);
 
-       // Post-generation slug check
+       // Post-generation slug & verbatim-title checks
        if (aiContent.slug && publishedSlugs.has(aiContent.slug)) {
          logger.info(`Slug already exists: "${aiContent.slug}", skipping.`);
          continue;
        }
        const aiNormTitle = (aiContent.title || '').toLowerCase().trim();
-       if (aiNormTitle && publishedTitles.has(aiNormTitle)) {
-         logger.info(`AI title already exists: "${aiContent.title}", skipping.`);
+       if (!aiNormTitle || aiNormTitle === normTitle || publishedTitles.has(aiNormTitle)) {
+         logger.info(`AI title missing, verbatim match, or already exists: "${aiContent.title}", skipping.`);
          continue;
        }
+
+       const primarySourceEntry = {
+         title: truncateWords(sourceArticle.title, 10) || sourceName,
+         url: sourceUrl,
+         publisher: sourceName,
+         author: sourceAuthor,
+       };
+       const combinedSources = [
+         primarySourceEntry,
+         ...(Array.isArray(aiContent.sources)
+           ? aiContent.sources.filter(s => s && s.url && s.url !== sourceUrl)
+           : []),
+       ];
 
        const article = await articlesAdmin.createArticle({
          title: aiContent.title,
@@ -631,8 +706,15 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
          excerpt: aiContent.excerpt,
          category: categoryId,
          tags: aiContent.tags || [],
+         sources: combinedSources,
+         socialMentions: [],
+         analystTakeaway: aiContent.analystTakeaway || null,
+         aiAssisted: true,
          featuredImage: imageData.imageUrl || "",
          imageAltText: imageData.imageAltText || "",
+         imageProvider: imageData.imageProvider || "",
+         imageCreditName: imageData.imageCreditName || "",
+         imageCreditUrl: imageData.imageCreditUrl || "",
          content,
          published: true,
          readingTimeMinutes: Math.max(1, readingTime),
@@ -654,11 +736,7 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
          id: article.id,
          title: aiContent.title,
          slug: aiContent.slug,
-         sources: [{
-           name: sourceArticle.source && sourceArticle.source.name ? sourceArticle.source.name : (sourceArticle.sourceName || 'Unknown'),
-           url: sourceUrl,
-           title: sourceArticle.title,
-         }],
+         sources: [primarySourceEntry],
        });
        logger.info(`Trending AI Article published: ${article.id} (source: ${sourceUrl || 'none'})`);
 

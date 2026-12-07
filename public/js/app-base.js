@@ -1,11 +1,5 @@
-// Opinly Analytics Pixel & WebMCP Bootstrap
+// WebMCP Agent Readiness Bootstrap (Zero unconsented third-party trackers)
 try {
-  var opinly = document.createElement('script');
-  opinly.async = true;
-  opinly.src = 'https://static.opinly.ai/p.js';
-  opinly.setAttribute('data-key', 'pk-vxhMuIv6Ste6FIbae3BxdQt8K2YagUwUelNIJw-');
-  document.head.appendChild(opinly);
-
   if (!window.__ttdWebMcpInitialized && !document.querySelector('script[src*="/js/webmcp.js"]')) {
     var webmcpScript = document.createElement('script');
     webmcpScript.src = '/js/webmcp.js';

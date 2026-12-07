@@ -9,12 +9,16 @@ const crypto = require("crypto");
 const express = require("express");
 const { db, admin, logger } = require("../../config");
 const { SITE_ORIGIN } = require("../mcpDocsData");
+const { requestNewsletterDoubleOptIn } = require("../../newsletters");
 const {
   queryArticlesSafe,
   fetchArticleBySlugSafe,
   getMergedAiTools,
   MARKET_WATCHLIST,
   stripHtmlTags,
+  normalizeArticleSources,
+  FINANCIAL_DISCLAIMER_EN,
+  FINANCIAL_DISCLAIMER_HE,
 } = require("./mcp");
 
 const idempotencyCache = new Map();
@@ -122,7 +126,8 @@ function createV1Router({ sandbox = false } = {}) {
         excerpt: article.excerpt || "",
         bodyText: stripHtmlTags(article.content || article.excerpt || ""),
         tags: Array.isArray(article.tags) ? article.tags : [],
-        sources: Array.isArray(article.sources) ? article.sources : [],
+        sources: normalizeArticleSources(article),
+        aiAssisted: article.aiAssisted !== undefined ? Boolean(article.aiAssisted) : true,
         url: `${SITE_ORIGIN}/${category}/${article.slug || slug}`,
         markdownUrl: `${SITE_ORIGIN}/${category}/${article.slug || slug}.md`,
       },
@@ -173,6 +178,8 @@ function createV1Router({ sandbox = false } = {}) {
       data: items,
       count: items.length,
       boardUrl: `${SITE_ORIGIN}/stock-data`,
+      disclaimer: FINANCIAL_DISCLAIMER_EN,
+      disclaimerHe: FINANCIAL_DISCLAIMER_HE,
     });
   });
 
@@ -191,36 +198,45 @@ function createV1Router({ sandbox = false } = {}) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return sendApiError(res, 400, "INVALID_EMAIL", "Body field 'email' must be a valid email address.");
     }
-    const language = req.body && req.body.language === "he" ? "he" : "en";
+    const language = (req.body && (req.body.language === "he" || req.body.lang === "he")) ? "he" : "en";
+    const topics = req.body && Array.isArray(req.body.topics) ? req.body.topics : undefined;
+    const ip = req.headers["x-forwarded-for"] || req.ip || "";
 
-    if (!sandbox) {
-      const subId = "anon_" + email.replace(/[^a-z0-9]/g, "");
-      const updateData = {
+    let result;
+    try {
+      result = await requestNewsletterDoubleOptIn({
         email,
+        lang: language,
+        topics,
         source: "rest_api_v1",
-        updatedAt: admin.firestore && admin.firestore.FieldValue
-          ? admin.firestore.FieldValue.serverTimestamp()
-          : new Date().toISOString(),
-      };
-      if (language === "he") {
-        updateData.subscribedHe = true;
-      } else {
-        updateData.subscribedEn = true;
+        ip,
+        dryRun: sandbox,
+      });
+    } catch (err) {
+      if (err && err.code === "RATE_LIMITED") {
+        return sendApiError(res, 429, "RATE_LIMITED", err.message);
       }
-      try {
-        await db.collection("subscribers").doc(subId).set(updateData, { merge: true });
-      } catch (err) {
-        logger.warn("v1 newsletter subscribe Firestore warning:", err.message);
+      if (err && err.code === "INVALID_EMAIL") {
+        return sendApiError(res, 400, "INVALID_EMAIL", err.message);
       }
+      logger.error("v1 newsletter subscribe error:", err);
+      return sendApiError(res, 500, "INTERNAL_ERROR", "Unable to process newsletter subscription request.");
     }
 
+    const unsubscribeUrl = result.unsubscribeToken
+      ? `${SITE_ORIGIN}/unsubscribeNewsletter?token=${encodeURIComponent(result.unsubscribeToken)}`
+      : `${SITE_ORIGIN}/unsubscribe.html?email=${encodeURIComponent(email)}`;
+
     const payload = {
-      subscribed: true,
+      ok: true,
+      status: result.status || "pending_confirmation",
+      message: result.message || "Confirmation email sent (double opt-in required).",
+      subscribed: result.status === "active",
       sandboxDryRun: sandbox,
-      email,
+      email: result.email || email,
       language,
       frequency: "weekly-friday",
-      unsubscribeUrl: `${SITE_ORIGIN}/unsubscribe.html?email=${encodeURIComponent(email)}`,
+      unsubscribeUrl,
     };
 
     if (idemKey) {
@@ -671,6 +687,8 @@ const OPENAPI_SPEC = {
           author: { type: "string", description: "Author or editorial desk." },
           readingTimeMinutes: { type: "integer", description: "Estimated reading time in minutes." },
           publishedAt: { type: ["string", "null"], description: "ISO-8601 publication timestamp." },
+          sources: { type: "array", items: { type: "object" }, description: "Upstream primary publisher and research sources." },
+          aiAssisted: { type: "boolean", description: "Indicates AI-assisted synthesis with upstream source attribution." },
           url: { type: "string", format: "uri", description: "Canonical HTML URL." },
           markdownUrl: { type: "string", format: "uri", description: "Direct CommonMark .md URL." },
         },
@@ -700,6 +718,7 @@ const OPENAPI_SPEC = {
               bodyText: { type: "string", description: "Full plain-text article content." },
               tags: { type: "array", items: { type: "string" } },
               sources: { type: "array", items: { type: "object" } },
+              aiAssisted: { type: "boolean" },
               url: { type: "string", format: "uri" },
               markdownUrl: { type: "string", format: "uri" },
             },
@@ -753,12 +772,17 @@ const OPENAPI_SPEC = {
           },
           count: { type: "integer" },
           boardUrl: { type: "string", format: "uri" },
+          disclaimer: { type: "string" },
+          disclaimerHe: { type: "string" },
         },
-        required: ["data", "count", "boardUrl"],
+        required: ["data", "count", "boardUrl", "disclaimer", "disclaimerHe"],
       },
       NewsletterSubscribeResponse: {
         type: "object",
         properties: {
+          ok: { type: "boolean" },
+          status: { type: "string", enum: ["pending_confirmation", "active"] },
+          message: { type: "string" },
           subscribed: { type: "boolean" },
           sandboxDryRun: { type: "boolean" },
           email: { type: "string", format: "email" },
@@ -766,7 +790,7 @@ const OPENAPI_SPEC = {
           frequency: { type: "string" },
           unsubscribeUrl: { type: "string", format: "uri" },
         },
-        required: ["subscribed", "sandboxDryRun", "email", "language", "frequency", "unsubscribeUrl"],
+        required: ["ok", "status", "message", "subscribed", "sandboxDryRun", "email", "language", "frequency", "unsubscribeUrl"],
       },
       BriefingJobAccepted: {
         type: "object",

@@ -64,16 +64,27 @@
 
         // Input
         '<form id="heAiForm" class="he-ai-input-area">' +
-          '<input id="heAiInput" type="text" class="he-ai-input" placeholder="שאלו שאלה..." autocomplete="off" maxlength="500" />' +
+          '<input id="heAiInput" type="text" class="he-ai-input" aria-label="שאלו שאלה את עוזר ה-AI" placeholder="שאלו שאלה..." autocomplete="off" maxlength="500" />' +
           '<button id="heAiSend" type="submit" class="he-ai-send" disabled aria-label="שלח">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18" aria-hidden="true">' +
               '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>' +
             '</svg>' +
           '</button>' +
         '</form>' +
+        '<div style="padding:4px 12px 8px;font-size:0.68rem;color:#64748b;text-align:center;background:#f8fafc;border-top:1px solid #eef2f7;">תשובות AI עלולות לכלול אי-דיוקים ואינן מהוות ייעוץ השקעות או ייעוץ משפטי.</div>' +
       '</div>';
 
     document.body.appendChild(container);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        var chat = document.querySelector('.he-ai-chat.open');
+        var btn = document.querySelector('.he-ai-button.open');
+        if (chat) {
+          chat.classList.remove('open');
+          if (btn) { btn.classList.remove('open'); btn.focus(); }
+        }
+      }
+    });
   }
 
   // ── Styles ────────────────────────────────────────────────────────────────────
@@ -105,11 +116,11 @@
         background:#fff; border-radius:18px;
         box-shadow:0 8px 40px rgba(0,0,0,0.18);
         display:flex; flex-direction:column; overflow:hidden;
-        transform:scale(0.85) translateY(20px); opacity:0;
-        pointer-events:none; transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.2s;
+        transform:scale(0.85) translateY(20px); opacity:0; visibility:hidden;
+        pointer-events:none; transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.2s, visibility 0.2s;
         transform-origin:bottom left;
       }
-      .he-ai-chat.open { transform:scale(1) translateY(0); opacity:1; pointer-events:auto; }
+      .he-ai-chat.open { transform:scale(1) translateY(0); opacity:1; visibility:visible; pointer-events:auto; }
 
       .he-ai-header {
         padding:12px 14px; display:flex; align-items:center; justify-content:space-between;

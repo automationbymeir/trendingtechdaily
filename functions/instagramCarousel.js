@@ -26,20 +26,21 @@ const fetch = require('node-fetch');
 const { v4: uuidv4 } = require('uuid');
 const { logger, db } = require('./config');
 const { buildCarouselSlideUrls } = require('./services/carouselGenerator');
+const { buildAttribution } = require('./services/pexelsService');
 
-// Instagram Graph API constants. Token is the long-lived page token already
-// used by pushPromo / pushBrandPromo — pulled from env in prod so we don't
-// commit it twice.
-const IG_USER_ID = '17841427939019963';
-const IG_TOKEN_FALLBACK =
-  'EAAXSLPA21hsBRRWf4ghtkTz0abnZB6udl8oYMt5NO2bai1ZC5w2YEBHMZCeaI2ZCn1FEuzsPEVfetoTuhxglj7lH546HgMaSvryvilWR3zu1nMCCGdFNX65PZBVg2yZCDEsA9pB9WoQzMtt3MaAUqJseJMT0lkvyAtflgjTjRC1AyWZBfeEao3rhGwJLzqdgAZDZD';
+// Instagram Graph API constants — token read strictly from process.env.IG_ACCESS_TOKEN
+const IG_USER_ID = process.env.IG_USER_ID || '17841427939019963';
 
 const SLIDE_LIMIT = 10;      // IG carousel max
 const COMPARISONS_PER_POST = 4;
 const COLLECTION = 'he_comparisons';     // Hebrew posts; switch to 'comparisons' for EN
 
 function getIgToken() {
-  return process.env.IG_ACCESS_TOKEN || IG_TOKEN_FALLBACK;
+  const token = (process.env.IG_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    logger.warn('[igCarousel] IG_ACCESS_TOKEN is missing from process.env.');
+  }
+  return token;
 }
 
 /**
@@ -101,7 +102,7 @@ async function publishCarousel(childIds, caption) {
   return publishData.id;
 }
 
-function buildCaption(comparisons, copy) {
+function buildCaption(comparisons, copy, clips = []) {
   const headline = (copy && copy.coverHeadline) || 'השוואות טכנולוגיה';
   const lines = [`${headline} 👇`, ''];
   comparisons.forEach((c, i) => {
@@ -111,6 +112,13 @@ function buildCaption(comparisons, copy) {
   });
   lines.push('');
   lines.push('🔗 הניתוח המלא — TrendingTechDaily.com');
+  const pexelsCredits = buildAttribution(clips);
+  if (pexelsCredits) {
+    lines.push('');
+    lines.push(pexelsCredits);
+  }
+  lines.push('');
+  lines.push('🤖 גילוי נאות: תוכן, עיצוב ומדיה בסיוע בינה מלאכותית (AI-assisted video & narration)');
   lines.push('');
   lines.push('#טכנולוגיה #השוואה #גאדג׳טס #TechNews #VS #TrendingTechDaily');
   return lines.join('\n');
@@ -169,6 +177,17 @@ async function postComparisonCarousel({ trigger = 'scheduled', count = COMPARISO
   });
 
   try {
+    const igToken = getIgToken();
+    if (!igToken) {
+      logger.warn('[igCarousel] Cannot publish carousel: IG_ACCESS_TOKEN is not configured.');
+      await logRef.update({
+        status: 'skipped',
+        error: 'Missing IG_ACCESS_TOKEN',
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return { success: false, skipped: true, error: 'Missing IG_ACCESS_TOKEN', comparisonIds: [] };
+    }
+
     const comparisons = await pickComparisons(Math.min(count, SLIDE_LIMIT - 2));
     if (!comparisons.length) {
       throw new Error('No published comparisons found in he_comparisons collection.');

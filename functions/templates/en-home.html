@@ -1,6 +1,78 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-mode="dark">
 <head>
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
+    }
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="canonical" href="https://www.trendingtechdaily.com/" />
@@ -110,25 +182,7 @@
 }
   </script>
 
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\/admin(\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
-
-  <!-- Google Fonts -->
+<!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -148,35 +202,41 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
+
 </head>
 <body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
 
-  <!-- Live Stock & Breaking Ticker Strip -->
-  <div class="ticker-strip" role="region" aria-label="Market Ticker and Breaking News">
+  <!-- Market Watchlist & Breaking Dispatches Strip -->
+  <div class="ticker-strip" role="region" aria-label="Market Watchlist and Breaking Dispatches">
+    <button type="button" class="ticker-pause-btn" aria-label="Pause ticker" aria-pressed="false" title="Pause ticker">
+      <i class="bi bi-pause-fill" aria-hidden="true"></i>
+    </button>
     <div class="ticker-wrap">
       <div class="ticker-content">
         <span class="ticker-item">
-          <span class="ticker-badge" style="background:#E63946; color:#fff;">NVDA</span> $912.40 <span class="ticker-up">+3.2% ▲</span>
+          <span class="ticker-badge" style="background:#334155; color:#fff;">MARKET WATCHLIST (DELAYED / ILLUSTRATIVE)</span>
+        </span>
+        <a href="/stock-data?symbol=NASDAQ:NVDA" class="ticker-item" style="text-decoration:none;">
+          <span class="ticker-badge" style="background:#C81E2B; color:#fff;">NVDA</span> NVIDIA · Live Chart →
+        </a>
+        <a href="/stock-data?symbol=NASDAQ:AAPL" class="ticker-item" style="text-decoration:none;">
+          <span class="ticker-badge" style="background:#047857; color:#fff;">AAPL</span> Apple · Live Chart →
+        </a>
+        <a href="/stock-data?symbol=BINANCE:BTCUSDT" class="ticker-item" style="text-decoration:none;">
+          <span class="ticker-badge" style="background:#B45309; color:#fff;">BTC</span> Bitcoin · Live Chart →
+        </a>
+        <a href="/stock-data?symbol=NYSE:TSM" class="ticker-item" style="text-decoration:none;">
+          <span class="ticker-badge" style="background:#7E22CE; color:#fff;">TSM</span> TSMC · Live Chart →
+        </a>
+        <a href="/stock-data?symbol=NASDAQ:MSFT" class="ticker-item" style="text-decoration:none;">
+          <span class="ticker-badge" style="background:#0B6FA4; color:#fff;">MSFT</span> Microsoft · Live Chart →
+        </a>
+        <span class="ticker-item">
+          <span class="ticker-badge" style="background:#C81E2B; color:#fff;">DISPATCH</span> OpenAI expands autonomous agent reasoning models with dynamic tool execution
         </span>
         <span class="ticker-item">
-          <span class="ticker-badge" style="background:#10B981; color:#fff;">AAPL</span> $234.10 <span class="ticker-up">+0.8% ▲</span>
-        </span>
-        <span class="ticker-item">
-          <span class="ticker-badge" style="background:#F59E0B; color:#fff;">BTC</span> $96,420 <span class="ticker-down">-1.1% ▼</span>
-        </span>
-        <span class="ticker-item">
-          <span class="ticker-badge" style="background:#A855F7; color:#fff;">TSMC</span> $194.80 <span class="ticker-up">+1.9% ▲</span>
-        </span>
-        <span class="ticker-item">
-          <span class="ticker-badge" style="background:#00D2FF; color:#000;">MSFT</span> $450.20 <span class="ticker-up">+1.4% ▲</span>
-        </span>
-        <span class="ticker-item">
-          <span class="ticker-badge" style="background:#E63946; color:#fff;">BREAKING</span> OpenAI expands autonomous agent reasoning models with dynamic tool execution
-        </span>
-        <span class="ticker-item">
-          <span class="ticker-badge" style="background:#10B981; color:#fff;">DESIGN SYSTEMS</span> News Corp rolls out NewsKit v8 with multi-brand Tokens Studio synchronization
+          <span class="ticker-badge" style="background:#047857; color:#fff;">DESIGN SYSTEMS</span> News Corp rolls out NewsKit v8 with multi-brand Tokens Studio synchronization
         </span>
       </div>
     </div>
@@ -277,7 +337,7 @@
         <li><a class="subnav-link" href="/chips">Silicon &amp; Foundries</a></li>
         <li><a class="subnav-link" href="/cybersecurity">Cybersecurity</a></li>
         <li><a class="subnav-link" href="/ai-tools">AI Tools</a></li>
-        <li><a class="subnav-link" href="https://t.me/+S6EM_ZmX9sAzNzU0" target="_blank" rel="noopener" style="background:#229ED9; color:#fff !important; font-weight:800; border-radius:4px; padding:0.2rem 0.65rem; display:inline-flex; align-items:center; gap:4px;"><i class="bi bi-telegram"></i> <span>Live Telegram</span></a></li>
+        <li><a class="subnav-link" href="https://t.me/+S6EM_ZmX9sAzNzU0" target="_blank" rel="noopener" style="background:#0B6FA4; color:#fff !important; font-weight:800; border-radius:4px; padding:0.2rem 0.65rem; display:inline-flex; align-items:center; gap:4px;"><i class="bi bi-telegram"></i> <span>Live Telegram</span></a></li>
       </ul>
     </div>
   </nav>
@@ -432,16 +492,16 @@
 
     <!-- Live Telegram Intelligence Bar -->
     <div class="container mt-3 mb-2">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 rounded-2" style="background:linear-gradient(90deg, rgba(34, 158, 217, 0.18) 0%, rgba(14, 16, 22, 0.98) 100%); border:1px solid rgba(34, 158, 217, 0.45); box-shadow:0 4px 16px rgba(0,0,0,0.35);">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 rounded-2" style="background:linear-gradient(90deg, rgba(11, 111, 164, 0.2) 0%, rgba(14, 16, 22, 0.98) 100%); border:1px solid rgba(34, 158, 217, 0.45); box-shadow:0 4px 16px rgba(0,0,0,0.35);">
         <div class="d-flex align-items-center gap-2">
-          <span class="badge" style="background:#229ED9; color:#fff; font-family:var(--font-mono); font-size:0.75rem; font-weight:800; padding:0.35rem 0.65rem; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
+          <span class="badge" style="background:#0B6FA4; color:#fff; font-family:var(--font-mono); font-size:0.75rem; font-weight:800; padding:0.35rem 0.65rem; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
             <i class="bi bi-telegram"></i> OFFICIAL TELEGRAM
           </span>
           <span style="font-size:0.875rem; color:#fff; font-weight:600;">
             Get breaking frontier AI research, semiconductor insights, and tech dispatches instantly on mobile
           </span>
         </div>
-        <a href="https://t.me/+S6EM_ZmX9sAzNzU0" target="_blank" rel="noopener" class="btn btn-sm d-inline-flex align-items-center gap-1 fw-bold text-white" style="background:#229ED9; border-color:#229ED9; border-radius:6px; font-size:0.8125rem; padding:0.35rem 0.9rem; text-decoration:none; box-shadow:0 2px 8px rgba(34, 158, 217, 0.4);">
+        <a href="https://t.me/+S6EM_ZmX9sAzNzU0" target="_blank" rel="noopener" class="btn btn-sm d-inline-flex align-items-center gap-1 fw-bold text-white" style="background:#0B6FA4; border-color:#0B6FA4; border-radius:6px; font-size:0.8125rem; padding:0.35rem 0.9rem; text-decoration:none; box-shadow:0 2px 8px rgba(11, 111, 164, 0.4);">
           <span>Join Live Channel</span> <i class="bi bi-arrow-right"></i>
         </a>
       </div>
@@ -451,7 +511,7 @@
     <section class="container hero-section" aria-label="Lead Technology Stories">
       <div class="hero-figma-grid">
         <div id="featured-article-container">
-          <article class="hero-lead-card" style="background:linear-gradient(180deg, rgba(9,10,14,0.2) 0%, rgba(9,10,14,0.92) 75%), url('https://opengraph.githubassets.com/ece94c446a23048fab9fa3308fcd54af0774ed39908ead2be52d3f8f9a9b876f/0xSufi/fieldforge') center/cover no-repeat; min-height:420px; display:flex; align-items:flex-end; border-radius:var(--radius-lg); border:1px solid var(--border-color);">
+          <article class="hero-lead-card" style="background:linear-gradient(180deg, rgba(9,10,14,0.2) 0%, rgba(9,10,14,0.92) 75%), url('https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&amp;auto=format&amp;fit=crop&amp;q=85') center/cover no-repeat; min-height:420px; display:flex; align-items:flex-end; border-radius:var(--radius-lg); border:1px solid var(--border-color);">
           <div class="hero-lead-content p-4" style="width:100%;">
             <span class="badge badge-ai mb-2">CHIPS</span>
             <h2 class="hero-main-title mb-2" style="font-size:clamp(1.65rem, 3vw, 2.35rem);"><a href="/chips/fieldforge-gpu-em-simulation-kicad-eda" style="color:#fff; text-decoration:none;">FieldForge: GPU-First EM Simulation Brings High-End EDA to KiCad</a></h2>
@@ -495,7 +555,7 @@
       </div>
       <div class="secondary-3col-grid" id="top-stories-container">
       <article class="card h-100" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); overflow:hidden;">
-        <a href="/ai/aws-launches-quick-docs-sheets-slides"><img src="https://assets.aboutamazon.com/dims4/default/ab8915d/2147483647/strip/true/crop/2000x1000+0+0/resize/1200x600!/quality/90/?url=https%3A%2F%2Fassets.aboutamazon.com%2Fad%2Faf%2Fd0fd6f724e74ad5ee0d9b8308b73%2Faws-quick-amazon-news-hero-2.png" alt="AWS Challenges Microsoft and Google With AI-First Quick Suite" loading="lazy" style="width:100%; height:180px; object-fit:cover;" /></a>
+        <a href="/ai/aws-launches-quick-docs-sheets-slides"><img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1400&amp;auto=format&amp;fit=crop&amp;q=85" alt="AWS Challenges Microsoft and Google With AI-First Quick Suite" loading="lazy" style="width:100%; height:180px; object-fit:cover;" /></a>
         <div class="card-body p-3">
           <span class="badge badge-ai mb-2">AI</span>
           <h3 class="h6 fw-bold mb-2"><a href="/ai/aws-launches-quick-docs-sheets-slides" style="color:var(--text-main); text-decoration:none;">AWS Challenges Microsoft and Google With AI-First Quick Suite</a></h3>
@@ -572,7 +632,7 @@
               <i class="bi bi-graph-up text-warning"></i>
             </div>
             <h3 class="ai-tool-title" id="bento-market-title">Tech Leaders Watchlist</h3>
-            <p class="ai-tool-desc" id="bento-market-desc">Real-time watchlist tracking price action, P/E ratios, and enterprise revenue across semiconductor and AI foundries.</p>
+            <p class="ai-tool-desc" id="bento-market-desc">Interactive TradingView market board tracking tech equities, semiconductor foundries, and digital assets.</p>
           </div>
           <div class="ai-tool-footer">
             <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-market-count">48 Equities</span>
@@ -682,10 +742,10 @@
 
           <div class="card" style="border-color:var(--accent-red); background:var(--bg-surface-elevated);">
             <div class="card-body">
-              <span class="badge badge-ai mb-2">Partner Spotlight</span>
+              <span class="badge badge-ai mb-2">Sponsored · By Our Publisher</span>
               <h3 class="card-title" style="font-size:1.05rem;">Automation by Meir</h3>
               <p class="card-text mb-3">Scale your engineering and business workflows with custom autonomous AI agent pipelines.</p>
-              <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm w-100">
+              <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener sponsored" class="btn btn-subscribe btn-sm w-100">
                 Explore Automation Solutions →
               </a>
             </div>
@@ -749,6 +809,9 @@
       <input type="text" class="form-control" placeholder="Ask about tech news, chips, AI..." aria-label="Ask about tech news, chips, or AI" id="aiChatInputField" autocomplete="off" />
       <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
     </form>
+    <div class="px-3 pb-2 text-muted" style="font-size:0.72rem; line-height:1.35;">
+      AI responses may contain inaccuracies. Verify important facts. Not financial advice.
+    </div>
   </aside>
 
   <!-- Global Footer Landmark (Inlined for instant render & accessibility) -->
@@ -806,10 +869,12 @@
       <div class="footer-col">
         <h3 class="footer-heading">Company &amp; Legal</h3>
         <ul class="footer-nav-list">
-          <li><a href="/about">About TrendingTech</a></li>
-          <li><a href="/contact">Contact &amp; Press</a></li>
-          <li><a href="/privacy">Privacy Policy</a></li>
-          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/about">About &amp; AI Policy</a></li>
+          <li><a href="/contact">Contact &amp; Takedown</a></li>
+          <li><a href="/privacy">Privacy &amp; Do Not Sell/Share</a></li>
+          <li><a href="/terms">Terms of Service &amp; DMCA</a></li>
+          <li><a href="/accessibility">Accessibility Statement</a></li>
+          <li><a href="#cookie-settings" onclick="window.openCookieSettings && window.openCookieSettings(); return false;">Cookie Settings</a></li>
           <li><a href="/docs">API &amp; MCP Docs</a></li>
           <li><a href="/llms.txt">AI Agent Index (llms.txt)</a></li>
           <li><a href="/sitemap.xml">XML Sitemap</a></li>
@@ -824,12 +889,16 @@
     <!-- Copyright Sub-bar -->
     <div class="copyright-bar">
       <div>
-        &copy; <span id="footer-text">2026 TrendingTech Daily</span>. All rights reserved.
+        &copy; <span id="footer-text">2026 TrendingTech Daily</span> · Operated by Automation by Meir (Tel Aviv, Israel). All rights reserved.
       </div>
-      <div class="d-flex align-items-center gap-3">
-        <a href="/privacy">Privacy</a>
+      <div class="d-flex align-items-center flex-wrap gap-3">
+        <a href="/privacy">Privacy &amp; Do Not Sell/Share</a>
         <span>·</span>
         <a href="/terms">Terms</a>
+        <span>·</span>
+        <a href="/accessibility">Accessibility</a>
+        <span>·</span>
+        <a href="#cookie-settings" onclick="window.openCookieSettings && window.openCookieSettings(); return false;">Cookie Settings</a>
         <span>·</span>
         <a href="/he">עברית (Hebrew)</a>
       </div>
@@ -839,12 +908,12 @@
   </div>
 
   <!-- Scripts -->
-  <script src="/js/config.js?v=20261130_1"></script>
-  <script src="/js/auth.js?v=20261130_1"></script>
-  <script src="/js/nav-loader.js?v=20261130_1"></script>
-  <script src="/js/app-base.js?v=20261130_1"></script>
-  <script src="/js/webmcp.js?v=20261130_1"></script>
-  <script src="/js/index-main.js?v=20261130_1"></script>
-  <script src="/js/ai-agent.js?v=20261130_1"></script>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
+  <script src="/js/index-main.js?v=20261207_1"></script>
+  <script src="/js/ai-agent.js?v=20261207_1"></script>
 </body>
 </html>

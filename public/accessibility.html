@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-mode="dark">
+<head>
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
+    }
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility Statement (WCAG 2.1 AA / IS 5568 / EAA) — TrendingTech Daily</title>
+  <meta name="description" content="Accessibility Statement for TrendingTech Daily detailing WCAG 2.1 Level AA, Israeli Standard 5568, European Accessibility Act, and ADA compliance." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/accessibility" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/accessibility" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/accessibility" />
+  
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+  <main id="main-content" class="container my-5" style="max-width: 900px;">
+    <article class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="badge badge-dev">ACCESSIBILITY · WCAG 2.1 AA</span>
+        <span class="text-muted small" style="font-family:var(--font-mono);">Effective &amp; Last Updated: December 7, 2026</span>
+      </div>
+      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.5rem;">Accessibility Statement</h1>
+      <div style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
+        
+    <p><strong>TrendingTech Daily</strong> (operated by <strong>Meir Horwitz / Automation by Meir</strong>, Tel Aviv, Israel) is committed to ensuring digital accessibility for people with disabilities across our bilingual (English and Hebrew) technology newsroom, AI directories, and developer APIs.</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">1. Conformance Standards</h2>
+    <p>This website is engineered and audited to conform to:</p>
+    <ul>
+      <li><strong>WCAG 2.1 Level AA</strong> (W3C Web Content Accessibility Guidelines);</li>
+      <li><strong>Israeli Standard IS 5568 (ת"י 5568)</strong> and Regulation 35 of the Equal Rights for Persons with Disabilities Regulations (Service Accessibility), 5773-2013;</li>
+      <li><strong>European Accessibility Act (EAA — Directive (EU) 2019/882 / EN 301 549)</strong>; and</li>
+      <li><strong>Americans with Disabilities Act (ADA Title III)</strong> web accessibility principles.</li>
+    </ul>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">2. Implemented Accessibility Features</h2>
+    <ul>
+      <li><strong>Keyboard Navigation &amp; Skip Links:</strong> Every page provides a keyboard-accessible <em>"Skip to main content"</em> link, visible focus rings (<code>:focus-visible</code>), keyboard-operable filter chips, and <code>Escape</code>-dismissible dialogs.</li>
+      <li><strong>Motion &amp; Ticker Controls (WCAG 2.2.2):</strong> Continuous news and watchlist strips pause automatically on mouse hover or keyboard focus, provide an explicit Pause/Play button, and respect operating-system <code>prefers-reduced-motion: reduce</code> preferences.</li>
+      <li><strong>Color Contrast &amp; Light/Dark Modes (WCAG 1.4.3):</strong> Brand color tokens in both Dark Mode and Light Mode are calibrated to meet or exceed the 4.5:1 AA contrast ratio for body text and UI controls.</li>
+      <li><strong>Bilingual RTL/LTR &amp; Screen Reader Semantics:</strong> Proper <code>lang</code> and <code>dir</code> declarations, ARIA landmarks, labeled form inputs, descriptive image captions, and plain-text/Markdown twins (<code>Accept: text/markdown</code>) for assistive technologies.</li>
+    </ul>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">3. Third-Party Embedded Content &amp; Exceptions</h2>
+    <p>Certain pages embed third-party widgets not directly controlled by TrendingTech Daily, including <strong>TradingView</strong> interactive financial charts (<code>/stock-data</code>) and external <strong>Spotify</strong> podcast links (<code>/podcasts</code>). Where an embedded chart canvas has screen-reader limitations, we provide accessible tabular watchlist metadata alongside the embed and assist with any data request on contact.</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">4. Physical Premises Declaration</h2>
+    <p>TrendingTech Daily operates exclusively as a digital online publication and software service with <strong>no physical public reception offices</strong>. All reader, editorial, and support services are provided online and via electronic correspondence with full accessibility.</p>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">5. Accessibility Coordinator &amp; Feedback</h2>
+    <p>If you encounter any accessibility barrier or require content in an alternative accessible format, please contact our Accessibility Coordinator:</p>
+    <ul>
+      <li><strong>Accessibility Coordinator:</strong> Meir Horwitz (TrendingTech Daily / Automation by Meir)</li>
+      <li><strong>Email:</strong> <a href="mailto:info@trendingtechdaily.com?subject=Accessibility%20Inquiry">info@trendingtechdaily.com</a></li>
+      <li><strong>Online Accessibility Form:</strong> <a href="/contact">trendingtechdaily.com/contact</a> (select <em>"Accessibility Assistance"</em>)</li>
+      <li><strong>Response Target:</strong> Within 3–5 business days.</li>
+    </ul>
+    <p><em>Last Accessibility Audit Date: December 7, 2026.</em></p>
+  
+      </div>
+      <div class="mt-4 pt-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color:var(--border-color) !important;">
+        <div class="text-muted small" style="font-family:var(--font-mono);">
+          TrendingTech Daily · Operated by Automation by Meir (Tel Aviv, Israel) · info@trendingtechdaily.com
+        </div>
+        <a href="/" class="btn btn-secondary btn-sm">← Back to Homepage</a>
+      </div>
+    </article>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
+</body>
+</html>

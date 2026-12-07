@@ -111,8 +111,39 @@ function createSlug(text) {
     .substring(0, 80) || 'article-' + Date.now();
 }
 
+function truncateWords(str, maxWords = 10) {
+  const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ') + '…';
+}
+
+function cleanAuthorField(raw) {
+  if (!raw) return null;
+  let cleaned = String(raw).replace(/<[^>]+>/g, '').trim();
+  // Convert "editor@example.com (Jane Doe)" -> "Jane Doe"
+  const parenMatch = cleaned.match(/\(([^)]+)\)/);
+  if (parenMatch && cleaned.includes('@')) {
+    cleaned = parenMatch[1].trim();
+  } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+    return null;
+  }
+  return cleaned.slice(0, 80) || null;
+}
+
+function buildHeAnalystTakeaway(raw) {
+  const quote = raw && typeof raw === 'object' && typeof raw.quote === 'string'
+    ? raw.quote.trim()
+    : '';
+  if (!quote) return null;
+  return {
+    author: 'דסק האנליסטים של TrendingTech',
+    role: 'ניתוח השלכות לתעשייה',
+    quote,
+  };
+}
+
 /**
- * Parse RSS/Atom XML and extract items
+ * Parse RSS/Atom XML and extract items (strictly RSS metadata + author/creator)
  */
 function parseRssItems(xml, sourceName, limit = 8) {
   const items = [];
@@ -127,13 +158,18 @@ function parseRssItems(xml, sourceName, limit = 8) {
     const descMatch = block.match(
       /<(?:description|summary)[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/(?:description|summary)>/i
     );
+    const creatorMatch =
+      block.match(/<dc:creator[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/dc:creator>/i) ||
+      block.match(/<author[^>]*>[\s\S]*?<name[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/name>[\s\S]*?<\/author>/i) ||
+      block.match(/<author[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/author>/i);
 
     const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
     const url = linkMatch ? linkMatch[1].trim() : '';
-    const desc = descMatch ? descMatch[1].replace(/<[^>]+>/g, '').slice(0, 200).trim() : '';
+    const desc = descMatch ? descMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 450).trim() : '';
+    const creator = creatorMatch ? cleanAuthorField(creatorMatch[1]) : null;
 
     if (title && url && title.length > 5) {
-      items.push({ title, url, description: desc, source: sourceName });
+      items.push({ title, url, description: desc, summary: desc, source: sourceName, creator });
     }
   }
   return items;
@@ -324,47 +360,10 @@ Rules:
 }
 
 /**
- * Best-effort fetch of an article URL — extracts og:description, meta description,
- * and the first ~5 paragraphs of body text. Returns '' on any failure.
- * Used to give Gemini grounded facts (not just RSS headlines) for synthesis.
+ * Returns strictly the RSS feed summary/metadata without scraping publisher <p> body HTML.
  */
-async function fetchSourceSummary(url) {
-  if (!url) return '';
-  try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TrendingTechDaily-Crawler/1.0)' },
-      timeout: 8000,
-      redirect: 'follow',
-    });
-    if (!res.ok) return '';
-    const html = await res.text();
-
-    // Prefer og:description / twitter:description
-    let summary = '';
-    const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]*content=["']([^"']+)["']/i)
-                || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:description["']/i)
-                || html.match(/<meta[^>]+name=["']twitter:description["'][^>]*content=["']([^"']+)["']/i)
-                || html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)["']/i);
-    if (ogDesc) summary += ogDesc[1].trim();
-
-    // Then grab the first few <p> paragraphs from the article body
-    const paras = [];
-    const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
-    let m, count = 0;
-    while ((m = pRegex.exec(html)) !== null && count < 6) {
-      const txt = m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-      if (txt.length >= 40 && txt.length <= 600) {
-        paras.push(txt);
-        count++;
-      }
-    }
-    if (paras.length) summary += '\n' + paras.join('\n');
-
-    return summary.slice(0, 2500); // cap to keep prompt small
-  } catch (err) {
-    logger.warn('fetchSourceSummary failed for', url, err.message);
-    return '';
-  }
+async function fetchSourceSummary(_url, rssDescription = '') {
+  return String(rssDescription || '').slice(0, 600);
 }
 
 /**
@@ -420,37 +419,69 @@ Rules:
  * Returns the parsed article JSON plus the list of sources actually used.
  */
 async function generateHebrewArticleFromSources(genAI, sources) {
+  const isSingleSource = sources.length === 1;
+  const isFeature = isSingleSource && sources[0].isAntigravityFeature === true;
+
   const sourcesBlock = sources.map((s, i) =>
-    `מקור ${i + 1}: ${s.source} [שפה: ${s.lang === 'en' ? 'אנגלית' : 'עברית'}]
-כותרת: ${s.title}
+    `מקור ${i + 1}: ${s.source}${s.creator ? ` (כתב/ת: ${s.creator})` : ''} [שפה: ${s.lang === 'en' ? 'אנגלית' : 'עברית'}]
+כותרת תקציר: ${truncateWords(s.title, 12)}
 URL: ${s.url}
-תקציר/תוכן: ${(s.summary || s.description || '').slice(0, 1800)}`
+תקציר RSS רשמי: ${(s.summary || s.description || '').slice(0, 600)}`
   ).join('\n\n---\n\n');
 
-  const hasEnglish = sources.some(s => s.lang === 'en');
-  const hasHebrew = sources.some(s => s.lang === 'he');
+  const singleSourceAuthorCredit = isSingleSource && sources[0]
+    ? (sources[0].creator
+        ? `"לפי דיווח של ${sources[0].creator} ב-${sources[0].source}..."`
+        : `"לפי דיווח ב-${sources[0].source}..."`)
+    : '';
 
-  const hebrewPrompt = `אתה עורך טכנולוגי בכיר. הוטלה עליך משימה לכתוב כתבה חדשותית **בעברית** המבוססת על ${sources.length === 1 ? 'מקור יחיד שמדווח' : sources.length + ' מקורות שונים שמדווחים כולם'} על אותו אירוע חדשותי.${hasEnglish && hasHebrew ? '\nהמקורות מערבבים אנגלית ועברית — תרגם את כל העובדות מהמקורות באנגלית לעברית בעיתונאית טבעית, אל תשאיר ביטויים באנגלית מעבר למה שנהוג (שמות חברות/מוצרים).' : hasEnglish ? '\nכל המקורות באנגלית — אתה צריך לתרגם את החדשה לעברית עיתונאית רהוטה. אל תשאיר משפטים שלמים באנגלית. שמות מוצרים/חברות (Apple, OpenAI וכו\') שמור באנגלית, מונחים טכניים תרגם או הסבר בעברית.' : ''}
+  const hebrewPrompt = isSingleSource && !isFeature
+    ? `אתה עורך ואנליסט טכנולוגי בכיר ב-TrendingTech Daily. עליך לכתוב **מבזק חדשותי עובדתי וניתוח הקשר טכנולוגי תמציתי ומקורי בעברית** (180–280 מילים) על בסיס תקציר RSS רשמי בלבד.
+
+נתוני הדיווח:
+${sourcesBlock}
+
+חוקים מחייבים — חובה לציית:
+1. **איסור מוחלט על תרגום 1:1 או שכתוב פסקה-אחר-פסקה**: כתוב מבזק עובדתי וניתוח הקשר טכנולוגי במבנה עצמאי לחלוטין (180–280 מילים בלבד). נסח כותרת מקורית ועובדתית בעברית (לעולם אל תעתיק את כותרת המקור מילה במילה).
+2. **ייחוס שקוף בפסקת הפתיחה**: חובה לתת קרדיט מפורש למו"ל המדווח${sources[0].creator ? ' ולעיתונאי/ת' : ''} כבר במשפט הפתיחה (${singleSourceAuthorCredit}).
+3. התבסס אך ורק על עובדות ודאיות מתקציר המקור והוסף הקשר טכנולוגי/תעשייתי אובייקטיבי. אם אין מספיק מידע עובדתי — החזר {"insufficient": true, "reason": "insufficient RSS metadata"} בלבד.
+4. **איסור על המצאת ציטוטים**: לעולם אל תמציא או תייחס ציטוטים לאנשים אמיתיים או בכירים. במקום זאת, ספק אובייקט "analystTakeaway" מקורי מטעם דסק האנליסטים של TrendingTech (2 משפטים חדים).
+5. השתמש בתגיות HTML תקניות: <p>, <h3>, <strong>. ללא markdown.
+6. **כללי כתיבה תקנית בעברית**: כתיב מלא, עברית עיתונאית טבעית ורהוטה, הימנעות מתרגום מילולי של ביטויים מאנגלית.
+
+החזר JSON בלבד (ללא \`\`\`):
+{
+  "title": "כותרת מקורית ועובדתית בעברית — מקסימום 75 תווים",
+  "slug": "english-lowercase-hyphenated-slug",
+  "excerpt": "תקציר בעברית — 2 משפטים, עד 190 תווים",
+  "content": "תוכן HTML בעברית (180-280 מילים) הפותח בקרדיט מפורש למו״ל המדווח",
+  "tags": ["תג1", "תג2", "תג3"],
+  "analystTakeaway": {
+    "author": "דסק האנליסטים של TrendingTech",
+    "role": "ניתוח השלכות לתעשייה",
+    "quote": "2 משפטים המנתחים את ההשלכה הטכנית והעסקית לתעשייה"
+  },
+  "imagePrompt": "Short English description (4-6 words) for Unsplash search — keep it specific to the news event",
+  "imageAltText": "English alt text for the article image",
+  "sourcesUsed": [1]
+}
+
+או אם אין מספיק מידע:
+{ "insufficient": true, "reason": "why" }`
+    : `אתה עורך טכנולוגי בכיר. הוטלה עליך משימה לכתוב כתבת סינתזה וניתוח מקורית **בעברית** המשלבת עובדות מאומתות מתוך ${isFeature ? 'נושא מערכת ייעודי' : sources.length + ' מקורות שונים שמדווחים כולם על אותו אירוע חדשותי'}. כתוב במבנה עצמאי לחלוטין בעברית עיתונאית טבעית (ללא תרגום מילולי של אף מקור בודד). שמות מוצרים/חברות (Apple, OpenAI וכו') שמור באנגלית.
 
 המקורות:
 ${sourcesBlock}
 
 חוקים מחייבים — חובה לציית:
-1. **כתוב הכל בעברית בלבד** — כותרת, תקציר, תוכן. גם אם המקורות באנגלית, התוצר חייב להיות עברית טבעית ועיתונאית.
+1. **כתוב הכל בעברית בלבד** — כותרת מקורית (לא העתקה של כותרת מקור), תקציר, ותוכן במבנה עצמאי.
 ${sources.length > 1 ? `2. **רק עובדות שמופיעות בלפחות 2 מקורות שונים** ייכללו בכתבה. עובדה שמופיעה במקור אחד בלבד — אל תזכיר אותה.
-3. אם מקורות שונים נותנים מספרים/פרטים שונים על אותו דבר (למשל סכום השקעה שונה) — ציין את שני הערכים והסבר שיש דיווחים סותרים.
-4. אם לא ניתן לבסס לפחות 3 עובדות עיקריות שמשותפות לרוב המקורות — החזר {"insufficient": true} בלבד.` : `2. התבסס באופן עובדתי על המקור שסופק כדי לכתוב כתבה מקיפה ומדויקת.
-3. אם לא ניתן להפיק לפחות 3 עובדות מהמקור שסופק — החזר {"insufficient": true} בלבד.`}
-5. שלב באופן טבעי שמות של ${sources.length > 1 ? 'חלק מהמקורות' : 'המקור'} בגוף הכתבה (לפי דיווח ${sources.length > 1 ? 'TechCrunch' : sources[0].source} / על-פי ${sources.length > 1 ? 'The Verge' : sources[0].source} / לפי ${sources.length > 1 ? 'Geektime' : sources[0].source} וכו').
-6. אורך: 450-650 מילים. סגנון עיתונאי מקצועי, ניתוחי, אובייקטיבי.
-7. השתמש בתגיות HTML: <p>, <h3>, <strong>. ללא markdown.
-8. **כללי כתיבה תקנית (Hebrew Content Writer Skill)**: 
-   - כתיב מלא: חובה לכתוב תמיד בכתיב מלא עם וא"ו ויו"ד (למשל: תוכנה, שירות, ולא תכנה, שרות).
-   - סמיכות: ה' הידיעה תבוא רק בשם השני (בית הספר ולא הבית הספר).
-   - מושא ישיר: חובה להשתמש ב"את" לפני מושא ישיר מיודע.
-   - שפה: ניסוח עיתונאי מקצועי, ניטרלי מגדרית (למשל: אפשר לבחור במקום אתה יכול). 
-   - הימנע מתרגום מילולי של ניבים וביטויים (idioms) מאנגלית. השתמש בעברית טבעית ורהוטה.
-   - פיסוק: גרש (') וגרשיים (") מיועדים לראשי תיבות וקיצורים בלבד (כמו מנכ"ל, צה"ל). לציטוטים השתמש במרכאות.
+3. אם מקורות שונים נותנים מספרים/פרטים שונים על אותו דבר — ציין את שני הערכים והסבר שיש דיווחים שונים.
+4. אם לא ניתן לבסס לפחות 3 עובדות עיקריות שמשותפות לרוב המקורות — החזר {"insufficient": true} בלבד.
+5. שלב באופן שקוף קרדיט למו"לים המדווחים (ולכתבים אם צוינו) בגוף הכתבה ("לפי דיווחים ב-TechCrunch וב-Geektime..." וכו').` : `2. כתוב סקירה טכנולוגית מעמיקה, מקורית ומדויקת בת 400-550 מילים.`}
+6. **איסור מוחלט על המצאת ציטוטים**: לעולם אל תמציא ציטוטים המיוחסים לאנשים אמיתיים. כלול אובייקט "analystTakeaway" מקורי של דסק האנליסטים של TrendingTech.
+7. אורך: 380-550 מילים. השתמש בתגיות HTML: <p>, <h3>, <strong>. ללא markdown.
+8. **כללי כתיבה תקנית**: כתיב מלא, סמיכות תקנית, ניסוח עיתונאי מקצועי וניטרלי מגדרית.
 
 החזר JSON בלבד (ללא \`\`\`):
 {
@@ -459,6 +490,11 @@ ${sources.length > 1 ? `2. **רק עובדות שמופיעות בלפחות 2 �
   "excerpt": "תקציר בעברית — 2-3 משפטים, עד 200 תווים",
   "content": "תוכן HTML מלא בעברית",
   "tags": ["תג1", "תג2", "תג3"],
+  "analystTakeaway": {
+    "author": "דסק האנליסטים של TrendingTech",
+    "role": "ניתוח השלכות לתעשייה",
+    "quote": "2 משפטים המנתחים את ההשלכה הטכנית והעסקית לתעשייה"
+  },
   "imagePrompt": "Short English description (4-6 words) for Unsplash search — keep it specific to the news event",
   "imageAltText": "English alt text for the article image",
   "sourcesUsed": [1${sources.length > 1 ? ', 2, 3' : ''}]
@@ -470,14 +506,14 @@ ${sources.length > 1 ? `2. **רק עובדות שמופיעות בלפחות 2 �
   const result = await aiCallables.generateContentWithRetry(genAI, hebrewPrompt, getSafetySettings());
   const rawText = (typeof result.text === 'function' ? result.text() : result.text) || '';
   const m = rawText.match(/\{[\s\S]*\}/);
-  if (!m) throw new Error('No JSON in Gemini response for multi-source Hebrew article');
+  if (!m) throw new Error('No JSON in Gemini response for Hebrew article');
   const parsed = JSON.parse(m[0]);
 
   if (parsed.insufficient) {
-    logger.info('Gemini reported insufficient overlap:', parsed.reason);
+    logger.info('Gemini reported insufficient overlap/metadata:', parsed.reason);
     return { insufficient: true, reason: parsed.reason };
   }
-  if (!parsed.title || !parsed.content) throw new Error('Multi-source response missing title/content');
+  if (!parsed.title || !parsed.content) throw new Error('Response missing title/content');
   logger.info(`generateHebrewArticleFromSources: success — "${parsed.title}" from ${(parsed.sourcesUsed || []).length} sources`);
   return parsed;
 }
@@ -653,10 +689,11 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
             summary: topic.prompt,
             source: 'Antigravity Feature',
             lang: 'he',
+            isAntigravityFeature: true,
           }]);
           if (!aiContent.insufficient && aiContent.title && aiContent.content) {
             const slug = aiContent.slug || createSlug(aiContent.title);
-            let imageData = { imageUrl: '', imageAltText: aiContent.title };
+            let imageData = { imageUrl: '', imageAltText: aiContent.title, imageProvider: '', imageCreditName: '', imageCreditUrl: '' };
             try {
               imageData = await aiCallables.generateArticleImage({
                 auth: { uid: 'he-scheduler', token: { admin: true } },
@@ -674,6 +711,7 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
             const { tweetUrls, youtubeVideos } = await mediaRelevance.gatherRelevantMedia(
               genAI, { title: aiContent.title, excerpt: aiContent.excerpt, slug }, 'he'
             );
+            const featureSources = [{ name: 'Antigravity Feature', publisher: 'Antigravity Feature', url: '', title: truncateWords(topic.title, 10), author: null }];
             const article = await db.collection('he_articles').add({
               title: aiContent.title,
               slug,
@@ -682,13 +720,19 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
               tags: [...(aiContent.tags || []), 'antigravity', 'כלי AI'],
               featuredImage: imageData.imageUrl || '',
               imageAltText: imageData.imageAltText || aiContent.title,
+              imageProvider: imageData.imageProvider || '',
+              imageCreditName: imageData.imageCreditName || '',
+              imageCreditUrl: imageData.imageCreditUrl || '',
               content: aiContent.content,
               published: true,
               readingTimeMinutes: Math.max(1, readingTime),
               lang: 'he',
-              sources: [{ name: 'Antigravity Feature', url: '', title: topic.title }],
+              sources: featureSources,
               sourceCount: 1,
               isAntigravityFeature: true,
+              analystTakeaway: buildHeAnalystTakeaway(aiContent.analystTakeaway),
+              socialMentions: [],
+              aiAssisted: true,
               tweetUrls,
               youtubeVideos,
               createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -698,7 +742,7 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
             generatedArticles.push({
               id: article.id, title: aiContent.title, slug,
               sourceCount: 1, isAntigravityFeature: true,
-              sources: [{ name: 'Antigravity Feature', url: '', title: topic.title }],
+              sources: featureSources,
             });
             existingSlugs.add(slug);
             if (aiContent.title) existingTitles.add(aiContent.title.toLowerCase().trim());
@@ -749,16 +793,14 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
 
         logger.info(`Cluster candidate (${distinctItems.length} sources: ${distinctItems.map(i => i.source).join(', ')}): "${representativeTitle}"`);
 
-        // ── Step A: enrich each source by fetching its og:description / paragraphs ─
+        // ── Step A: rely strictly on official RSS summary/metadata (no HTML body scraping) ─
         for (const it of distinctItems) {
-          if (!it.summary) it.summary = await fetchSourceSummary(it.url);
+          if (!it.summary) it.summary = await fetchSourceSummary(it.url, it.description);
         }
 
         // ── Step B: verify all sources are about the SAME story (Gemini check) ──
         const coherence = await verifyClusterCoherence(genAI, distinctItems);
         logger.info(`Coherence check for "${representativeTitle}": sameStory=${coherence.sameStory} confidence=${coherence.confidence} (${coherence.reason})`);
-        // sameStory must be true. Confidence applies only to that positive answer:
-        // if Gemini says "yes, same story" with ≥75 confidence, we proceed.
         if (!coherence.sameStory || coherence.confidence < 75) {
           logger.info(`Cluster rejected — not same story or low confidence (${coherence.confidence}).`);
           continue;
@@ -766,14 +808,18 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
 
         // ── Step C: synthesize Hebrew article from corroborated facts ───────
         const aiContent = await generateHebrewArticleFromSources(genAI, distinctItems);
-        if (aiContent.insufficient) {
-          logger.info(`Insufficient overlapping facts: ${aiContent.reason}`);
+        if (aiContent.insufficient || !aiContent.title || !aiContent.title.trim()) {
+          logger.info(`Insufficient overlapping facts or missing title: ${aiContent.reason || 'empty title'}`);
+          continue;
+        }
+        if (distinctItems.some(it => (it.title || '').trim().toLowerCase() === aiContent.title.trim().toLowerCase())) {
+          logger.info(`Skipping cluster because generated title matched verbatim source title: "${aiContent.title}"`);
           continue;
         }
 
         // ── Post-generation duplicate checks ─────────────────────────────────
-        const slug = aiContent.slug || createSlug(aiContent.title || representativeTitle);
-        const aiTitleLc = (aiContent.title || '').toLowerCase().trim();
+        const slug = aiContent.slug || createSlug(aiContent.title);
+        const aiTitleLc = aiContent.title.toLowerCase().trim();
         if (existingSlugs.has(slug)) {
           logger.info(`Slug collision for "${slug}", skipping.`);
           continue;
@@ -787,13 +833,13 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
         for (const it of distinctItems) if (it.url) existingUrls.add(it.url.trim());
 
         // ── Generate image (English keywords for Unsplash) ───────────────────
-        let imageData = { imageUrl: '', imageAltText: aiContent.title || representativeTitle };
+        let imageData = { imageUrl: '', imageAltText: aiContent.title, imageProvider: '', imageCreditName: '', imageCreditUrl: '' };
         try {
           imageData = await aiCallables.generateArticleImage({
             auth: { uid: 'he-scheduler', token: { admin: true } },
             data: {
-              prompt: aiContent.imagePrompt || aiContent.title || representativeTitle,
-              articleTitle: aiContent.title || representativeTitle,
+              prompt: aiContent.imagePrompt || aiContent.title,
+              articleTitle: aiContent.title,
               articleSlug: slug,
             },
           });
@@ -801,43 +847,51 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
           logger.warn('Hebrew image generation failed:', imgErr.message);
         }
 
-        const categoryId = assignHeCategory(aiContent.title || representativeTitle, categoryMap);
+        const categoryId = assignHeCategory(aiContent.title, categoryMap);
         const readingTime = estimateReadingTime(aiContent.content);
 
-        // Verified tweets + YouTube videos — Gemini checks every candidate
-        // against the article so we only embed items about the same story.
         const { tweetUrls, youtubeVideos } = await mediaRelevance.gatherRelevantMedia(
           genAI,
-          { title: aiContent.title || representativeTitle, excerpt: aiContent.excerpt, slug },
+          { title: aiContent.title, excerpt: aiContent.excerpt, slug },
           'he'
         );
 
-        // Build sources array — only the ones Gemini said it actually used (1-indexed)
+        // Build sources array with <=10-word titles (EU DSM Directive Art. 15) and author credit
         const used = Array.isArray(aiContent.sourcesUsed) && aiContent.sourcesUsed.length
           ? aiContent.sourcesUsed.map(i => distinctItems[i - 1]).filter(Boolean)
           : distinctItems;
-        const sourcesArr = used.map(it => ({ name: it.source, url: it.url, title: it.title }));
+        const sourcesArr = used.map(it => ({
+          name: it.source,
+          publisher: it.source,
+          url: it.url,
+          title: truncateWords(it.title, 10) || it.source,
+          author: it.creator || null,
+        }));
 
         const article = await db.collection('he_articles').add({
-          title: aiContent.title || representativeTitle,
+          title: aiContent.title,
           slug,
           excerpt: aiContent.excerpt || '',
           category: categoryId,
           tags: aiContent.tags || [],
           featuredImage: imageData.imageUrl || '',
           imageAltText: imageData.imageAltText || aiContent.title || '',
+          imageProvider: imageData.imageProvider || '',
+          imageCreditName: imageData.imageCreditName || '',
+          imageCreditUrl: imageData.imageCreditUrl || '',
           content: aiContent.content || '',
           published: true,
           readingTimeMinutes: Math.max(1, readingTime),
           lang: 'he',
-          // Multi-source provenance
-          sources: sourcesArr,                     // [{name,url,title}]
+          sources: sourcesArr,
           sourceCount: sourcesArr.length,
           coherenceConfidence: coherence.confidence,
-          // Backwards-compat: keep first source on the legacy fields
           sourceUrl: sourcesArr[0]?.url || '',
           sourceName: sourcesArr[0]?.name || '',
           originalUrl: sourcesArr[0]?.url || '',
+          analystTakeaway: buildHeAnalystTakeaway(aiContent.analystTakeaway),
+          socialMentions: [],
+          aiAssisted: true,
           tweetUrls,
           youtubeVideos,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -847,11 +901,11 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
         logger.info(`Hebrew article saved: ${article.id} — "${aiContent.title}" (corroborated by ${sourcesArr.length} sources: ${sourcesArr.map(s => s.name).join(', ')})`);
         generatedArticles.push({
           id: article.id,
-          title: aiContent.title || representativeTitle,
+          title: aiContent.title,
           slug,
           sourceCount: sourcesArr.length,
           coherenceConfidence: coherence.confidence,
-          sources: sourcesArr,    // [{name,url,title}] — full provenance in the log
+          sources: sourcesArr,
         });
 
         // Register topic keywords to prevent within-run duplicates
@@ -885,26 +939,31 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
       for (const item of candidates) {
         if (generatedArticles.length >= count) break;
         try {
-          if (!item.summary) item.summary = await fetchSourceSummary(item.url);
+          if (!item.summary) item.summary = await fetchSourceSummary(item.url, item.description);
           const aiContent = await generateHebrewArticleFromSources(genAI, [item]);
-          if (aiContent.insufficient) {
-            logger.info(`Single-source skip (insufficient): "${item.title}"`);
+          if (aiContent.insufficient || !aiContent.title || !aiContent.title.trim()) {
+            logger.info(`Single-source skip (insufficient or missing title): "${item.title}"`);
             continue;
           }
-          const slug = aiContent.slug || createSlug(aiContent.title || item.title);
-          const aiTitleLc = (aiContent.title || '').toLowerCase().trim();
+          // Never fall back to or allow verbatim item.title
+          if (aiContent.title.trim().toLowerCase() === (item.title || '').trim().toLowerCase()) {
+            logger.info(`Single-source skip (verbatim title collision): "${item.title}"`);
+            continue;
+          }
+          const slug = aiContent.slug || createSlug(aiContent.title);
+          const aiTitleLc = aiContent.title.toLowerCase().trim();
           if (existingSlugs.has(slug) || (aiTitleLc && existingTitles.has(aiTitleLc))) continue;
           existingSlugs.add(slug);
           if (aiTitleLc) existingTitles.add(aiTitleLc);
           existingUrls.add(item.url.trim());
 
-          let imageData = { imageUrl: '', imageAltText: aiContent.title || item.title };
+          let imageData = { imageUrl: '', imageAltText: aiContent.title, imageProvider: '', imageCreditName: '', imageCreditUrl: '' };
           try {
             imageData = await aiCallables.generateArticleImage({
               auth: { uid: 'he-scheduler', token: { admin: true } },
               data: {
-                prompt: aiContent.imagePrompt || aiContent.title || item.title,
-                articleTitle: aiContent.title || item.title,
+                prompt: aiContent.imagePrompt || aiContent.title,
+                articleTitle: aiContent.title,
                 articleSlug: slug,
               },
             });
@@ -912,23 +971,32 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
             logger.warn('Hebrew single-source image failed:', imgErr.message);
           }
 
-          const categoryId = assignHeCategory(aiContent.title || item.title, categoryMap);
+          const categoryId = assignHeCategory(aiContent.title, categoryMap);
           const readingTime = estimateReadingTime(aiContent.content);
           const { tweetUrls, youtubeVideos } = await mediaRelevance.gatherRelevantMedia(
             genAI,
-            { title: aiContent.title || item.title, excerpt: aiContent.excerpt, slug },
+            { title: aiContent.title, excerpt: aiContent.excerpt, slug },
             'he'
           );
 
-          const sourcesArr = [{ name: item.source, url: item.url, title: item.title }];
+          const sourcesArr = [{
+            name: item.source,
+            publisher: item.source,
+            url: item.url,
+            title: truncateWords(item.title, 10) || item.source,
+            author: item.creator || null,
+          }];
           const article = await db.collection('he_articles').add({
-            title: aiContent.title || item.title,
+            title: aiContent.title,
             slug,
             excerpt: aiContent.excerpt || '',
             category: categoryId,
             tags: aiContent.tags || [],
             featuredImage: imageData.imageUrl || '',
             imageAltText: imageData.imageAltText || aiContent.title || '',
+            imageProvider: imageData.imageProvider || '',
+            imageCreditName: imageData.imageCreditName || '',
+            imageCreditUrl: imageData.imageCreditUrl || '',
             content: aiContent.content || '',
             published: true,
             readingTimeMinutes: Math.max(1, readingTime),
@@ -939,16 +1007,19 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
             sourceUrl: item.url,
             sourceName: item.source,
             originalUrl: item.url,
+            analystTakeaway: buildHeAnalystTakeaway(aiContent.analystTakeaway),
+            socialMentions: [],
+            aiAssisted: true,
             tweetUrls,
             youtubeVideos,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           });
 
-          logger.info(`Hebrew article saved (single-source fallback): ${article.id} — "${aiContent.title}" from ${item.source}`);
+          logger.info(`Hebrew news brief saved (single-source): ${article.id} — "${aiContent.title}" crediting ${item.source}`);
           generatedArticles.push({
             id: article.id,
-            title: aiContent.title || item.title,
+            title: aiContent.title,
             slug,
             sourceCount: 1,
             singleSource: true,

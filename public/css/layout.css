@@ -13,11 +13,14 @@
   overflow: hidden;
   position: relative;
   z-index: 90;
+  display: flex;
+  align-items: center;
 }
 
 .ticker-wrap {
   display: flex;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -29,8 +32,10 @@
   animation: tickerScroll 40s linear infinite;
 }
 
-.ticker-content:hover {
-  animation-play-state: paused;
+.ticker-content:hover,
+.ticker-content:focus-within,
+.ticker-strip.is-paused .ticker-content {
+  animation-play-state: paused !important;
 }
 
 @keyframes tickerScroll {

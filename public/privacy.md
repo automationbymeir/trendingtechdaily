@@ -1,17 +1,10 @@
----
-title: "Privacy Policy — TrendingTech Daily"
-description: "How TrendingTech Daily collects, uses, and safeguards reader data, cookies, and newsletter subscriptions."
-canonical: https://www.trendingtechdaily.com/privacy
-last-updated: 2026-11-30
----
-
 # Privacy Policy — TrendingTech Daily
 
-TrendingTech Daily respects reader privacy and collects only minimal information necessary to operate the site, manage optional user accounts, and deliver requested newsletters.
+- **Effective Date:** 2026-12-07
+- **Data Controller:** TrendingTech Daily (Operated by Meir Horwitz / Automation by Meir, Tel Aviv, Israel · info@trendingtechdaily.com)
+- **Frameworks:** EU/UK GDPR, ePrivacy Directive, California CCPA/CPRA (Global Privacy Control honored), Israel Protection of Privacy Law Amendment 13.
 
-## Data We Collect & How It Is Used
-
-- **Public Reading & AI Agent Access**: Reading articles, browsing directories, and fetching `/llms.txt`, `/rss.xml`, or `.md` Markdown twins require no account or personal data.
-- **Optional Accounts & Newsletter**: When you register or subscribe to the newsletter, we store your email address and preferences securely in Google Firebase to deliver dispatches you requested. You may unsubscribe at any time via the link in every email.
-- **Analytics & Advertising**: Standard analytics and Google AdSense cookies may be used on HTML pages subject to cookie consent preferences.
-- **Contact & Data Requests**: Email `info@trendingtechdaily.com` for any privacy inquiry or deletion request. Full HTML policy at [https://www.trendingtechdaily.com/privacy](https://www.trendingtechdaily.com/privacy).
+## Summary
+- **Prior Consent Blocking (Google Consent Mode v2):** Google Analytics 4 (GTM) and Google AdSense remain denied and blocked unless the visitor explicitly clicks "Accept All" and browser Global Privacy Control (`navigator.globalPrivacyControl`) is not set.
+- **Double Opt-In Newsletter:** Newsletter subscriptions via web forms, REST API (`POST /api/v1/newsletter/subscribe`), and MCP (`subscribe_newsletter`) require Double Opt-In email confirmation and support RFC 8058 one-click unsubscribe.
+- **Self-Service Data Export & Account Deletion:** Authenticated users can export all personal data as JSON or permanently delete their account and Firestore records at `https://www.trendingtechdaily.com/profile`.

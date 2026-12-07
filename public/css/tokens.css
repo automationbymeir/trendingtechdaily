@@ -26,12 +26,13 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* --- 4. Brand Signatures --- */
-  --accent-red: #E63946;
-  --accent-red-hover: #D62839;
-  --accent-red-active: #C1121F;
-  --accent-red-subtle: rgba(230, 57, 70, 0.12);
-  --accent-red-glow: 0 0 16px rgba(230, 57, 70, 0.35);
+  /* --- 4. Brand Signatures (WCAG 2.1 AA >= 4.5:1 calibrated) --- */
+  --accent-red: #C81E2B;
+  --accent-red-text: #FF6B77;
+  --accent-red-hover: #A91622;
+  --accent-red-active: #8F111B;
+  --accent-red-subtle: rgba(200, 30, 43, 0.14);
+  --accent-red-glow: 0 0 16px rgba(200, 30, 43, 0.35);
 
   /* --- 5. Semantic Categories --- */
   --tag-ai: #E63946;        /* Crimson */
@@ -70,7 +71,7 @@ body[data-mode="dark"] {
   --bg-surface-elevated: #1B1E29;
   --bg-surface-subtle: #141720;
   
-  --bg-subnav: #E63946;
+  --bg-subnav: #C81E2B;
   --text-subnav: #FFFFFF;
 
   --bg-ticker: #050608;
@@ -80,8 +81,9 @@ body[data-mode="dark"] {
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
-  --text-faint: #64748B;
+  --text-faint: #8B9BB4;
   --text-inverse: #090A0E;
+  --accent-red-text: #FF6B77;
 
   --border-color: #1E2330;
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -104,7 +106,7 @@ body[data-mode="light"] {
   --bg-surface-elevated: #FFFFFF;
   --bg-surface-subtle: #EDF2F7;
 
-  --bg-subnav: #E63946;
+  --bg-subnav: #C81E2B;
   --text-subnav: #FFFFFF;
 
   --bg-ticker: #111319;
@@ -113,9 +115,10 @@ body[data-mode="light"] {
   --text-main: #0F172A;
   --text-primary: #0F172A;
   --text-secondary: #334155;
-  --text-muted: #64748B;
-  --text-faint: #94A3B8;
+  --text-muted: #475569;
+  --text-faint: #526075;
   --text-inverse: #FFFFFF;
+  --accent-red-text: #B91C28;
 
   --border-color: #E2E8F0;
   --border-subtle: rgba(0, 0, 0, 0.06);

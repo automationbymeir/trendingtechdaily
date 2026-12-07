@@ -147,7 +147,8 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
         method: "tools/call",
         params: { name: "subscribe_newsletter", arguments: { email: "agent@example.com", language: "he" } },
       });
-    expect(subRes.body.result.structuredContent.subscribed).toBe(true);
+    expect(subRes.body.result.structuredContent.status).toBe("pending_confirmation");
+    expect(subRes.body.result.structuredContent.ok).toBe(true);
     expect(dbMock.__setMock).toHaveBeenCalled();
   });
 

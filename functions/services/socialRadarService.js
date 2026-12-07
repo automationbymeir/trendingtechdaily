@@ -15,10 +15,11 @@ const fetch = require('node-fetch');
 const { logger, db } = require('../config');
 const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('../utils');
 
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8777608982:AAFG-sJayjNKjygzu-GUEUbUmWtwQmzqbEY';
+const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const DEFAULT_ADMIN_CHAT_ID = process.env.TELEGRAM_ADMIN_CHAT_ID || '1041616345';
 const DEFAULT_ADMIN_CHANNEL = process.env.TELEGRAM_HEBREW_CHANNEL || '-1003974217518';
 const SITE_BASE_URL = 'https://trendingtechdaily.com';
+const RADAR_USER_AGENT = 'TrendingTechDaily-Radar/1.0 (+https://www.trendingtechdaily.com/about)';
 
 /**
  * Fetch dynamic Telegram & Admin configuration from Firestore
@@ -155,7 +156,7 @@ async function fetchTrendingDiscussions() {
   // 4. Fetch Reddit Tech Discussions via RSS
   try {
     const redditRes = await fetch('https://www.reddit.com/r/technology/hot/.rss', {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      headers: { 'User-Agent': RADAR_USER_AGENT },
       timeout: 6000
     });
     if (redditRes.ok) {
@@ -358,7 +359,13 @@ Output ONLY the final comment text without greetings or markdown code fences.`;
 /**
  * Dispatch Social Radar Alert to Admin Telegram Channel / Chat
  */
-async function sendRadarAlertToTelegram(opportunity, expertResponse, isHeUI = true, targetChannel = DEFAULT_ADMIN_CHAT_ID) {
+async function sendRadarAlertToTelegram(opportunity, expertResponse, isHeUI = true, targetChannel = DEFAULT_ADMIN_CHAT_ID, botTokenOverride = null) {
+  const config = botTokenOverride ? { botToken: botTokenOverride } : await getRadarConfig();
+  const botToken = config.botToken || TELEGRAM_BOT_TOKEN;
+  if (!botToken) {
+    logger.warn('[Social Radar] Missing TELEGRAM_BOT_TOKEN; skipping sendRadarAlertToTelegram.');
+    return { success: false, skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
   const { discussion, matchedArticle, isHeResponse, reasoning } = opportunity;
   const isHeArt = matchedArticle.isHe === true || isHeResponse === true;
   const slug = matchedArticle.slug || matchedArticle.id;
@@ -399,7 +406,7 @@ async function sendRadarAlertToTelegram(opportunity, expertResponse, isHeUI = tr
     ]
   };
 
-  const apiBase = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
+  const apiBase = `https://api.telegram.org/bot${botToken}`;
   const res = await fetch(`${apiBase}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -436,7 +443,7 @@ async function runSocialRadarPipeline(forceLanguage = null, customChannel = null
   for (const match of matches) {
     const isHeResp = match.isHeResponse || false;
     const expertResponse = await generateExpertCommunityResponse(match.discussion, match.matchedArticle, isHeResp);
-    const alertRes = await sendRadarAlertToTelegram(match, expertResponse, true, targetChannel);
+    const alertRes = await sendRadarAlertToTelegram(match, expertResponse, true, targetChannel, config.botToken);
     alertsSent.push({
       discussionTitle: match.discussion.title,
       articleTitle: match.matchedArticle.title,

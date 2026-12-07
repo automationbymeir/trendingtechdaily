@@ -1,121 +1,141 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl" data-mode="dark">
 <head>
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\/admin(\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>אודות TrendingTech Daily — חדשות וניתוחי טכנולוגיה</title>
-  <meta name="description" content="למדו עוד על TrendingTech Daily, החזון, צוות הכתבים והכיסוי המקיף של עולם הטכנולוגיה והבינה המלאכותית."/>
-  <link rel="canonical" href="https://trendingtechdaily.com/he/about"/>
-  <link rel="alternate" hreflang="en" href="https://trendingtechdaily.com/about"/>
-  <link rel="alternate" hreflang="he" href="https://trendingtechdaily.com/he/about"/>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Rubik:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-  <!-- Master Unified Stylesheet -->
-  <link rel="stylesheet" href="/he/styles.css">
-
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-  <!-- Firebase Scripts -->
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אודות TrendingTech Daily ומדיניות עריכה ושקיפות בינה מלאכותית — TrendingTech Daily</title>
+  <meta name="description" content="אודות TrendingTech Daily, זהות המוציא לאור והעורך האחראי, ומדיניות העריכה ושקיפות הבינה המלאכותית (EU AI Act Art. 50)." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/he/about" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/about" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/about" />
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/he/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <!-- End Google Tag Manager (noscript) -->
-
-
-  <!-- Navbar Placeholder -->
   <div id="navbar-placeholder"></div>
-
-  <!-- Page Content: About -->
-  <main class="container my-5" style="max-width: 860px;">
-    
-    <div class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
+  <main id="main-content" class="container my-5" style="max-width: 900px;">
+    <article class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
       <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="badge badge-ai">חזון ומערכת</span>
+        <span class="badge badge-dev">אודות וסטנדרטים מערכתיים</span>
+        <span class="text-muted small" style="font-family:var(--font-mono);">עודכן לאחרונה: 7 בדצמבר 2026</span>
       </div>
+      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.5rem;">אודות TrendingTech Daily</h1>
+      <div style="font-size: 1rem; line-height: 1.85; color: var(--text-secondary);" class="d-flex flex-column gap-3">
+        
+    <p><strong>TrendingTech Daily</strong> הוא מגזין ופלטפורמת מודיעין טכנולוגי דו-לשונית (עברית ואנגלית) המספקת סיקור טכני יומיומי בתחומי הבינה המלאכותית, שבבים וחומרה, סייבר, כלי פיתוח וקוד פתוח, מערכות עיצוב ושוק ההון הטכנולוגי.</p>
 
-      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.5rem;">אודות TrendingTech Daily</h1>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">1. המוציא לאור ואחריות מערכתית</h2>
+    <p>האתר מופעל ויוצא לאור על ידי <strong>מאיר הורביץ / Automation by Meir</strong>, תל אביב, ישראל (<a href="mailto:info@trendingtechdaily.com">info@trendingtechdaily.com</a>), הנושא באחריות המערכתית למדיניות הפרסום, הייחוס העיתונאי ותיקון טעויות באתר.</p>
 
-      <div style="font-size: 1.05rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
-        <p>
-          ברוכים הבאים ל-<strong>TrendingTech Daily</strong>, המקור המוביל שלכם לחדשות טכנולוגיה עדכניות, השקות מוצרים פורצי דרך ותובנות מעמיקות על העולם הדיגיטלי. האתר הוקם במטרה לספק לכם מידע מדויק ומקיף על נוף הטכנולוגיה המשתנה ללא הרף. צוות הכתבים והמומחים שלנו מחויב לסיקור עצמאי ומעמיק, הצלבת מידע ממקורות גלובליים מובילים וניתוח מעשי של סטארטאפים לצד ענקיות הטק.
-        </p>
-        <p>
-          האתר תוכנן כיעד מרכזי בו תוכלו לגלות חדשות חמות, לקרוא מאמרי עומק וללמוד על המגמות שמעצבות מחדש את העולם. בין אם אתם מהנדסים ומנהלים בתעשייה ובין אם חובבי טכנולוגיה סקרנים, אנו שואפים להציע תוכן איכותי המותאם לכל רמות העניין, תוך שמירה על דיוק, רלוונטיות וערך מעשי.
-        </p>
-        <p>
-          ב-TrendingTech Daily אנו מאמינים שטכנולוגיה אינה רק גאדג'טים, אלא השפעה טרנספורמטיבית על עסקים, החברה ואורח חיינו. אנו מתפתחים ללא הרף יחד עם הטכנולוגיות שאנו מסקרים, ומרחיבים את הכיסוי לדוחות מיוחדים, ניתוחי ארכיטקטורה ודעות מומחים כדי לשמור אתכם תמיד צעד אחד קדימה.
-        </p>
-        <p>
-          תודה שאתם חלק מהמסע שלנו. אנו מזמינים אתכם לקרוא, לשתף ולהצטרף לקהילה הצומחת שלנו. לשאלות, הצעות או הזדמנויות לשיתוף פעולה, אתם מוזמנים <a href="/contact.html" style="color:var(--accent-red); font-weight:700; text-decoration:underline;">ליצור איתנו קשר</a>.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;" id="ai-transparency">2. מדיניות עריכה ושקיפות בינה מלאכותית (EU AI Act Art. 50)</h2>
+    <p>מתוך מחויבות מלאה לאמון הקוראים ולסעיף 50 לחוק הבינה המלאכותית של האיחוד האירופי (EU AI Act), אנו מפרטים בשקיפות כיצד משולבים כלי AI במערכת:</p>
+    <ul>
+      <li><strong>סינתזת חדשות רב-מקורית ותרגום דו-לשוני:</strong> מערכות האיסוף שלנו מנטרות בלוגים הנדסיים, מאגרי קוד פתוח ועדכוני RSS מרחבי העולם, ונעזרות במודלי שפה מתקדמים (כגון Google Gemini) להצלבת עובדות, סיכום טכני מקורי והנגשה לעברית ולאנגלית. כל כתבה מסומנת בתווית <em>"סינתזה מערכתית בסיוע AI"</em> ומציגה קישורים ישירים למקורות הראשוניים.</li>
+      <li><strong>ייחוס אמין וללא שמות עט בדויים:</strong> הכתבות מתפרסמות תחת שמות הדסקים המקצועיים של המערכת (כגון <em>דסק בינה מלאכותית</em>, <em>דסק סייבר וביטחון</em>), ותובנות המערכת מוצגות בכרטיס <em>"דסק האנליסטים של TrendingTech"</em> — ללא ייחוס ציטוטים לא-מאומתים לאנשים פרטיים.</li>
+      <li><strong>מדריך כלי ה-AI, קריינות ואיורים:</strong> סקירות הכלים במעבדת ה-AI, דפי ההשוואות, כפתור <em>"האזנה (קריינות AI)"</em> ואיורי המערכת נעזרים במודלי סינתזה וקול סינתטי ומסומנים בשקיפות.</li>
+      <li><strong>מנגנון תיקונים מהיר:</strong> מצאתם אי-דיוק טכני או הערת קרדיט? פנו אלינו בכתובת <a href="mailto:info@trendingtechdaily.com">info@trendingtechdaily.com</a> או דרך <a href="/he/contact">עמוד יצירת הקשר</a> ונטפל בכך במהירות.</li>
+    </ul>
+
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">3. גילוי נאות על פרסום וחסויות</h2>
+    <p>האתר נתמך על ידי מודעות תצוגה הכפופות להסכמת עוגיות (Google AdSense) וחסויות מסומנות. קוביות קידום לשירותי האוטומציה של המוציא לאור (<em>Automation by Meir</em>) מסומנות באופן אחיד ובולט כתוכן <strong>"בחסות · מבית המוציא לאור"</strong>.</p>
+  
       </div>
-
-      <div class="mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="text-muted small" style="font-family:var(--font-mono);">
-            <i class="bi bi-envelope-fill ms-1" style="color:var(--accent-red);"></i> info@trendingtechdaily.com
-          </div>
-          <a href="/he" class="btn btn-secondary btn-sm">← חזרה לדף הבית</a>
+      <div class="mt-4 pt-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color:var(--border-color) !important;">
+        <div class="text-muted small" style="font-family:var(--font-mono);">
+          TrendingTech Daily · מופעל על ידי Automation by Meir (תל אביב, ישראל) · info@trendingtechdaily.com
         </div>
+        <a href="/he" class="btn btn-secondary btn-sm">← חזרה לדף הבית</a>
       </div>
-    </div>
-
+    </article>
   </main>
-
-  <!-- Persistent Audio Dock (Real Podcast) -->
-  <div class="podcast-dock" role="region" aria-label="נגן שמע">
-    <div class="container dock-inner">
-      <div class="dock-track-info">
-        <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
-        <div class="dock-meta">
-          <div class="dock-title">הייטק בפקקים — עתיד הבינה המלאכותית בישראל ובעולם</div>
-          <div class="dock-sub">הייטק בפקקים עם אורי טוביאס · 48 דקות</div>
-        </div>
-      </div>
-      <div class="dock-controls">
-        <div class="dock-progress"><div class="dock-progress-bar" style="width:40%;"></div></div>
-        <a href="https://open.spotify.com/show/0zQn0c0lO1EwA9qV5Q4y0K" target="_blank" rel="noopener" class="dock-play-btn" aria-label="הפעל בספוטיפיי"><i class="bi bi-play-fill"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer Placeholder -->
   <div id="footer-placeholder"></div>
-
-  <!-- Scripts -->
-  <script src="/js/config.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js?v=20260820_he5"></script>
-  <script src="/js/app-base.js?v=20260820_he5"></script>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
 </body>
 </html>

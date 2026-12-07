@@ -327,7 +327,7 @@ function renderLeadHeroFeature(article, isHe) {
 
   const title = escapeHtmlIdx(article.title) || (isHe ? 'מבזק טכנולוגיה מוביל' : 'Breaking Tech Intelligence');
   const excerpt = escapeHtmlIdx(article.excerpt || article.summary) || (isHe ? 'קרא עוד על מחקר והתפתחויות טכנולוגיות...' : 'Inside the latest architectural shifts shaping technology...');
-  const author = escapeHtmlIdx(article.author) || (isHe ? 'מערכת האתר' : 'Julianne Reyes');
+  const author = escapeHtmlIdx(article.author) || (isHe ? 'מערכת TrendingTech' : 'TrendingTech Editorial Desk');
   const readingTime = article.readingTimeMinutes || 6;
   const image = escapeHtmlIdx(article.featuredImage) || 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80';
   const link = escapeHtmlIdx(getArticleCleanUrl(article, isHe));

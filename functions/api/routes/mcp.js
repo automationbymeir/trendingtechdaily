@@ -11,6 +11,12 @@ const { db, admin, logger } = require("../../config");
 const { CATALOG: AI_TOOLS_CATALOG } = require("../../services/aiToolsCatalog");
 const { MCP_UI_RESOURCES } = require("../mcpUiViews");
 const { SITE_ORIGIN, DOCS_CATALOG, EDITORIAL_SECTIONS, FALLBACK_LLMS_TXT } = require("../mcpDocsData");
+const { requestNewsletterDoubleOptIn } = require("../../newsletters");
+
+const FINANCIAL_DISCLAIMER_EN =
+  "For informational purposes only. Does not constitute financial, investment, or trading advice.";
+const FINANCIAL_DISCLAIMER_HE =
+  "לצורכי מידע כללי בלבד ואינו מהווה ייעוץ או שיווק השקעות המתחשב בנתונים ובצרכים המיוחדים של כל אדם.";
 
 let articlesAdmin = null;
 try {
@@ -250,6 +256,31 @@ function cleanCategorySlug(raw) {
   return s.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ai";
 }
 
+function normalizeArticleSources(article) {
+  if (!article || typeof article !== "object") return [];
+  if (Array.isArray(article.sources) && article.sources.length > 0) {
+    return article.sources
+      .map((s) => {
+        if (!s) return null;
+        if (typeof s === "string") {
+          const trimmed = s.trim();
+          return trimmed ? { title: trimmed, url: trimmed } : null;
+        }
+        const title = String(s.title || s.name || s.publisher || s.source || s.url || "").trim();
+        const url = String(s.url || s.link || s.href || "").trim();
+        if (!title && !url) return null;
+        return { title: title || url, url };
+      })
+      .filter(Boolean);
+  }
+  const fallbackUrl = String(article.sourceUrl || article.originalUrl || "").trim();
+  const fallbackTitle = String(article.sourceName || article.source || fallbackUrl).trim();
+  if (fallbackUrl) {
+    return [{ title: fallbackTitle || fallbackUrl, url: fallbackUrl }];
+  }
+  return [];
+}
+
 function formatArticleSummary(a, lang = "en") {
   const cat = cleanCategorySlug(a.category || a.categorySlug);
   const slug = a.slug || a.id;
@@ -263,6 +294,8 @@ function formatArticleSummary(a, lang = "en") {
     author: a.author || "TrendingTech Editorial Desk",
     readingTimeMinutes: Number(a.readingTimeMinutes) || 3,
     publishedAt: a.createdAt || null,
+    sources: normalizeArticleSources(a),
+    aiAssisted: a.aiAssisted !== undefined ? Boolean(a.aiAssisted) : true,
     url: `${SITE_ORIGIN}${prefix}/${cat}/${slug}`,
     markdownUrl: `${SITE_ORIGIN}${prefix}/${cat}/${slug}.md`,
   };
@@ -417,10 +450,25 @@ const ARTICLE_ITEM_SCHEMA = {
     author: { type: "string", description: "Byline author or editorial desk." },
     readingTimeMinutes: { type: "integer", description: "Estimated reading time in minutes." },
     publishedAt: { type: ["string", "null"], description: "ISO-8601 publication timestamp when available." },
+    sources: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string", description: "Upstream publisher or primary source title." },
+          url: { type: "string", description: "External primary source URL." },
+        },
+      },
+      description: "Upstream publisher and primary engineering sources cited by the dispatch.",
+    },
+    aiAssisted: {
+      type: "boolean",
+      description: "True when editorial synthesis used AI assistance alongside upstream source attribution.",
+    },
     url: { type: "string", description: "Canonical HTML URL on www.trendingtechdaily.com." },
     markdownUrl: { type: "string", description: "Direct CommonMark .md twin URL for token-efficient reading." },
   },
-  required: ["slug", "title", "category", "excerpt", "url", "markdownUrl"],
+  required: ["slug", "title", "category", "excerpt", "sources", "aiAssisted", "url", "markdownUrl"],
 };
 
 const AI_TOOL_ITEM_SCHEMA = {
@@ -631,10 +679,14 @@ const PRODUCT_TOOLS = [
           },
           description: "Primary engineering and research sources cited by the article.",
         },
+        aiAssisted: {
+          type: "boolean",
+          description: "True when editorial synthesis used AI assistance alongside upstream source attribution.",
+        },
         url: { type: "string", description: "Canonical HTML article URL." },
         markdownUrl: { type: "string", description: "Direct Markdown twin URL." },
       },
-      required: ["slug", "title", "category", "author", "bodyText", "url", "markdownUrl"],
+      required: ["slug", "title", "category", "author", "bodyText", "sources", "aiAssisted", "url", "markdownUrl"],
     },
     handler: async (args) => {
       if (!args || typeof args.slug !== "string" || args.slug.trim().length < 2) {
@@ -662,9 +714,8 @@ const PRODUCT_TOOLS = [
         excerpt: article.excerpt || "",
         bodyText: stripHtmlTags(article.content || article.excerpt || ""),
         tags: Array.isArray(article.tags) ? article.tags : [],
-        sources: Array.isArray(article.sources)
-          ? article.sources.map((s) => (typeof s === "string" ? { title: s, url: s } : { title: s.title || s.name || s.url || "", url: s.url || "" }))
-          : [],
+        sources: normalizeArticleSources(article),
+        aiAssisted: article.aiAssisted !== undefined ? Boolean(article.aiAssisted) : true,
         url: `${SITE_ORIGIN}${prefix}/${cat}/${slug}`,
         markdownUrl: `${SITE_ORIGIN}${prefix}/${cat}/${slug}.md`,
       };
@@ -829,8 +880,16 @@ const PRODUCT_TOOLS = [
           },
           description: "Tracked semiconductor, cloud, AI, and crypto tickers.",
         },
+        disclaimer: {
+          type: "string",
+          description: "English financial regulatory disclaimer (informational only; not investment advice).",
+        },
+        disclaimerHe: {
+          type: "string",
+          description: "Hebrew financial regulatory disclaimer per Israeli investment advice regulations.",
+        },
       },
-      required: ["boardUrl", "count", "equities"],
+      required: ["boardUrl", "count", "equities", "disclaimer", "disclaimerHe"],
     },
     handler: async (args = {}) => {
       if (args.sector !== undefined && !["semiconductors", "cloud", "ai", "computing", "crypto"].includes(args.sector)) {
@@ -846,6 +905,8 @@ const PRODUCT_TOOLS = [
         sector: args.sector || null,
         count: equities.length,
         equities,
+        disclaimer: FINANCIAL_DISCLAIMER_EN,
+        disclaimerHe: FINANCIAL_DISCLAIMER_HE,
       };
     },
   },
@@ -909,7 +970,7 @@ const PRODUCT_TOOLS = [
   {
     name: "subscribe_newsletter",
     title: "Subscribe to Weekly Intelligence Newsletter",
-    description: "Subscribe a user's email address to the free Friday TrendingTech Daily AI and semiconductor intelligence briefing in English ('en') or Hebrew ('he'). Writes a subscriber record; call only with explicit user intent.",
+    description: "Initiate a double opt-in subscription for a user's email address to the free Friday TrendingTech Daily AI and semiconductor intelligence briefing in English ('en') or Hebrew ('he'). Sends a verification email; call only with explicit user intent.",
     annotations: {
       title: "Subscribe to Weekly Intelligence Newsletter",
       readOnlyHint: false,
@@ -938,13 +999,16 @@ const PRODUCT_TOOLS = [
     outputSchema: {
       type: "object",
       properties: {
-        subscribed: { type: "boolean", description: "True when the subscription record was stored." },
+        ok: { type: "boolean", description: "True when the double opt-in request succeeded." },
+        status: { type: "string", description: "Subscription status ('pending_confirmation' or 'active')." },
+        message: { type: "string", description: "Human-readable double opt-in confirmation status." },
+        subscribed: { type: "boolean", description: "True once confirmed; false while awaiting email confirmation." },
         email: { type: "string", description: "Normalized subscriber email address." },
-        language: { type: "string", description: "Subscribed edition language (en or he)." },
+        language: { type: "string", description: "Requested edition language (en or he)." },
         frequency: { type: "string", description: "Delivery cadence of the newsletter." },
         unsubscribeUrl: { type: "string", description: "Self-service one-click unsubscribe URL." },
       },
-      required: ["subscribed", "email", "language", "frequency", "unsubscribeUrl"],
+      required: ["ok", "status", "message", "subscribed", "email", "language", "frequency", "unsubscribeUrl"],
     },
     handler: async (args) => {
       const email = args && typeof args.email === "string" ? args.email.trim().toLowerCase() : "";
@@ -954,30 +1018,23 @@ const PRODUCT_TOOLS = [
         throw err;
       }
       const language = args.language === "he" ? "he" : "en";
-      const subId = "anon_" + email.replace(/[^a-z0-9]/g, "");
-      const updateData = {
+      const result = await requestNewsletterDoubleOptIn({
         email,
+        lang: language,
         source: "mcp_agent",
-        updatedAt: admin.firestore && admin.firestore.FieldValue
-          ? admin.firestore.FieldValue.serverTimestamp()
-          : new Date().toISOString(),
-      };
-      if (language === "he") {
-        updateData.subscribedHe = true;
-      } else {
-        updateData.subscribedEn = true;
-      }
-      try {
-        await db.collection("subscribers").doc(subId).set(updateData, { merge: true });
-      } catch (err) {
-        logger.warn("MCP subscribe_newsletter Firestore write warning:", err.message);
-      }
+      });
+      const unsubscribeUrl = result.unsubscribeToken
+        ? `${SITE_ORIGIN}/unsubscribeNewsletter?token=${encodeURIComponent(result.unsubscribeToken)}`
+        : `${SITE_ORIGIN}/unsubscribe.html?email=${encodeURIComponent(email)}`;
       return {
-        subscribed: true,
-        email,
+        ok: true,
+        status: result.status || "pending_confirmation",
+        message: result.message || "Confirmation email sent (double opt-in required).",
+        subscribed: result.status === "active",
+        email: result.email || email,
         language,
         frequency: "weekly-friday",
-        unsubscribeUrl: `${SITE_ORIGIN}/unsubscribe.html?email=${encodeURIComponent(email)}`,
+        unsubscribeUrl,
       };
     },
   },
@@ -1548,4 +1605,7 @@ module.exports = {
   getMergedAiTools,
   MARKET_WATCHLIST,
   stripHtmlTags,
+  normalizeArticleSources,
+  FINANCIAL_DISCLAIMER_EN,
+  FINANCIAL_DISCLAIMER_HE,
 };

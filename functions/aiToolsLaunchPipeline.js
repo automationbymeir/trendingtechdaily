@@ -33,11 +33,14 @@ const { synthesizeCartoonLine } = require('./services/cartoonTts');
 const { generateAnchorScene, resetReferenceImage } = require('./services/cartoonAnchorScene');
 const { getStaticAnchorImages } = require('./services/cartoonAnchorStatic');
 
-// Reuse IG fallback token style from weeklyDigestPipeline
-const IG_USER_ID = '17841427939019963';
-const IG_TOKEN_FALLBACK =
-  'EAAXSLPA21hsBRRWf4ghtkTz0abnZB6udl8oYMt5NO2bai1ZC5w2YEBHMZCeaI2ZCn1FEuzsPEVfetoTuhxglj7lH546HgMaSvryvilWR3zu1nMCCGdFNX65PZBVg2yZCDEsA9pB9WoQzMtt3MaAUqJseJMT0lkvyAtflgjTjRC1AyWZBfeEao3rhGwJLzqdgAZDZD';
-function getIgToken() { return (process.env.IG_ACCESS_TOKEN || IG_TOKEN_FALLBACK).trim(); }
+const IG_USER_ID = process.env.IG_USER_ID || '17841427939019963';
+function getIgToken() {
+  const token = (process.env.IG_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    logger.warn('[aiToolsLaunch] IG_ACCESS_TOKEN is not set in process.env.');
+  }
+  return token;
+}
 
 const REMOTION_REGION = 'us-east-1';
 const REMOTION_FUNCTION = 'remotion-render-4-0-452-mem3008mb-disk2048mb-900sec';
@@ -107,18 +110,18 @@ function buildLaunchScript(language) {
   if (language === 'he') {
     return {
       intro:    'טרנדינגטק דיילי השיק עכשיו משהו שלא ראיתם בשום מקום אחר.',
-      hook:     'AI Tools Pulse. כל יכולת של קלוד. כל MCP. הריפוז הכי חמים. המוצרים הכי טובים. הכל במקום אחד — לחיפוש, סינון, ודירוג.',
-      trending: 'לכל כלי יש ציון טרנדינג בזמן אמת ופסיקה כתובה על ידי AI. בלי לבזבז זמן על ניחושים.',
+      hook:     'AI Tools Pulse. כל סקיל וסוכן AI. כל MCP. הריפוז הכי חמים. המוצרים הכי טובים. הכל במקום אחד — לחיפוש, סינון, ודירוג.',
+      trending: 'לכל כלי יש ציון טרנדינג בזמן אמת והערכה מקצועית ממעבדת ה-AI של TrendingTech. בלי לבזבז זמן על ניחושים.',
       stack:    'אתם יכולים אפילו לבנות סטאק AI משלכם — שלושה כלים, יחסים ביניהם, ייצוא, שיתוף.',
-      outro:    'זה חי עכשיו ב-trendingtechdaily.com סלאש ai-tools. מבוסס על קלוד. תיכנסו עכשיו.',
+      outro:    'זה חי עכשיו ב-trendingtechdaily.com סלאש ai-tools. נבחן במעבדת ה-AI של TrendingTech. תיכנסו עכשיו.',
     };
   }
   return {
     intro:    "TrendingTech Daily just shipped something we've never seen anywhere else.",
-    hook:     "It's AI Tools Pulse. Every Claude skill. Every MCP connector. The hottest AI repos. The best LLM products. All in one place — searchable, filterable, ranked.",
-    trending: "Every tool gets a live trending score and a verdict written by AI. So you spend zero time guessing what's actually worth using.",
+    hook:     "It's AI Tools Pulse. Every AI agent skill. Every MCP connector. The hottest AI repos. The best LLM products. All in one place — searchable, filterable, ranked.",
+    trending: "Every tool gets a live trending score and a verdict from the TrendingTech AI Lab. So you spend zero time guessing what's actually worth using.",
     stack:    "You can even build your own AI stack — pick three tools, see how they fit together, export it, share it.",
-    outro:    "It's live right now at trendingtechdaily.com slash ai-tools. Powered by Claude. Go check it out.",
+    outro:    "It's live right now at trendingtechdaily.com slash ai-tools. Curated by the TrendingTech AI Lab. Go check it out.",
   };
 }
 
@@ -299,27 +302,28 @@ function buildLaunchPublishMetadata(language, ctaUrl) {
   if (language === 'he') {
     const ytTitle = '🚀 מציגים את AI Tools Pulse — מדריך אחד לכל כלי ה-AI'.slice(0, 95);
     const bullets = [
-      '🧠 כל היכולות של קלוד',
+      '🧠 כל סקיל וסוכן AI',
       '🔌 כל ה-MCP Connectors',
       '🐙 ריפוז ה-AI הכי חמים בגיטהאב',
       '🚀 מוצרי ה-LLM הכי טובים',
-      '⭐ ציון טרנדינג חי + פסיקת AI',
+      '⭐ ציון טרנדינג חי + הערכת TrendingTech AI Lab',
       '🛠️ בונה סטאק AI אישי',
     ].join('\n');
     const ytDescription =
-`AI Tools Pulse השיק עכשיו ב-TrendingTechDaily — מדריך אחד שמרכז את כל כלי ה-AI שחשובים לכם, עם ציון טרנדינג חי וסקירת AI לכל כלי.
+`AI Tools Pulse השיק עכשיו ב-TrendingTechDaily — מדריך אחד שמרכז את כל כלי ה-AI שחשובים לכם, עם ציון טרנדינג חי וסקירה של מעבדת ה-AI של TrendingTech.
 
 ${bullets}
 
 🔗 ${ctaUrl}
 
-מבוסס על קלוד 🤖
+נבחן במעבדת ה-AI של TrendingTech 🧪
+🤖 גילוי נאות: וידאו וקריינות בסיוע AI (AI-assisted video & narration)
 
-#AITools #ClaudeAI #MCP #טכנולוגיה #AI #TrendingTechDaily`;
+#AITools #AIAgents #MCP #טכנולוגיה #AI #TrendingTechDaily`;
     return {
       ytTitle,
       ytDescription,
-      ytTags: ['AI Tools', 'Claude', 'MCP', 'TrendingTechDaily', 'AI', 'טכנולוגיה', 'בינה מלאכותית'],
+      ytTags: ['AI Tools', 'TrendingTech AI Lab', 'MCP', 'TrendingTechDaily', 'AI', 'טכנולוגיה', 'בינה מלאכותית'],
       igCaption:
 `🚀 AI Tools Pulse — חי עכשיו!
 
@@ -327,35 +331,37 @@ ${bullets}
 ${bullets}
 
 🔗 ${ctaUrl}
-מבוסס על קלוד 🤖
+נבחן במעבדת ה-AI של TrendingTech 🧪
+🤖 גילוי נאות: וידאו וקריינות בסיוע AI (AI-assisted video & narration)
 
-#AI #ClaudeAI #MCP #AITools #טכנולוגיה #TrendingTechDaily #בינהמלאכותית #StartupTools #ProductivityTools #TechTools`,
+#AI #AIAgents #MCP #AITools #טכנולוגיה #TrendingTechDaily #בינהמלאכותית #StartupTools #ProductivityTools #TechTools`,
     };
   }
 
   const ytTitle = '🚀 Introducing AI Tools Pulse — One Directory For Every AI Tool'.slice(0, 95);
   const bullets = [
-    '🧠 Every Claude skill',
+    '🧠 Every AI agent skill',
     '🔌 Every MCP connector',
     '🐙 The hottest AI repos on GitHub',
     '🚀 The best LLM products',
-    '⭐ Live trending score + AI-written verdict',
+    '⭐ Live trending score + TrendingTech AI Lab Verdict',
     '🛠️ Build & export your own AI stack',
   ].join('\n');
   const ytDescription =
-`AI Tools Pulse just launched on TrendingTechDaily — one directory that catalogs every AI tool worth knowing, with a live trending score and an AI-written verdict on each.
+`AI Tools Pulse just launched on TrendingTechDaily — one directory that catalogs every AI tool worth knowing, with a live trending score and a TrendingTech AI Lab Verdict on each.
 
 ${bullets}
 
 🔗 ${ctaUrl}
 
-Powered by Claude 🤖
+Curated by TrendingTech AI Lab 🧪
+🤖 Disclosure: AI-assisted video & narration
 
-#AITools #ClaudeAI #MCP #AI #TechTools #StartupTools`;
+#AITools #AIAgents #MCP #AI #TechTools #StartupTools`;
   return {
     ytTitle,
     ytDescription,
-    ytTags: ['AI Tools', 'Claude', 'MCP', 'TrendingTechDaily', 'AI', 'LLM', 'tech tools', 'AI directory'],
+    ytTags: ['AI Tools', 'TrendingTech AI Lab', 'MCP', 'TrendingTechDaily', 'AI', 'LLM', 'tech tools', 'AI directory'],
     igCaption:
 `🚀 AI Tools Pulse — LIVE NOW!
 
@@ -363,9 +369,10 @@ One directory for every AI tool that matters:
 ${bullets}
 
 🔗 ${ctaUrl}
-Powered by Claude 🤖
+Curated by TrendingTech AI Lab 🧪
+🤖 Disclosure: AI-assisted video & narration
 
-#AI #ClaudeAI #MCP #AITools #TechTools #StartupTools #ProductivityTools #LLM #AIProducts #TrendingTechDaily #ProductLaunch #AIDirectory`,
+#AI #AIAgents #MCP #AITools #TechTools #StartupTools #ProductivityTools #LLM #AIProducts #TrendingTechDaily #ProductLaunch #AIDirectory`,
   };
 }
 
@@ -402,7 +409,11 @@ async function publishToYouTube(videoUrl, meta) {
           tags: meta.ytTags,
           categoryId: '28',
         },
-        status: { privacyStatus: 'public', selfDeclaredMadeForKids: false },
+        status: {
+          privacyStatus: 'public',
+          selfDeclaredMadeForKids: false,
+          containsSyntheticMedia: true,
+        },
       },
       media: { body: fs.createReadStream(tmp) },
     });

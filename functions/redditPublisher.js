@@ -20,15 +20,15 @@ const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
 const { logger, db } = require('./config');
 const admin = require('firebase-admin');
 
-const REDDIT_CLIENT_ID = process.env.REDDIT_CLIENT_ID || '1_Lgrxp4O_7TuQDdv-pw1w';
-const REDDIT_CLIENT_SECRET = process.env.REDDIT_CLIENT_SECRET || 'rqoHs5AF7aPsoT-6rvSU7CEHZ1Kj4A';
-const REDDIT_USERNAME = process.env.REDDIT_USERNAME || 'Royal-Counter-4155';
-const REDDIT_PASSWORD = process.env.REDDIT_PASSWORD || '';
-const REDDIT_REFRESH_TOKEN = process.env.REDDIT_REFRESH_TOKEN || '90174356784202-7o6SBkMylXSK7x5XKWF-sh1Zj2W-XA';
+const REDDIT_CLIENT_ID = (process.env.REDDIT_CLIENT_ID || '').trim();
+const REDDIT_CLIENT_SECRET = (process.env.REDDIT_CLIENT_SECRET || '').trim();
+const REDDIT_USERNAME = (process.env.REDDIT_USERNAME || '').trim();
+const REDDIT_PASSWORD = (process.env.REDDIT_PASSWORD || '').trim();
+const REDDIT_REFRESH_TOKEN = (process.env.REDDIT_REFRESH_TOKEN || '').trim();
 
 const DEFAULT_SUBREDDIT = process.env.REDDIT_SUBREDDIT || 'TrendingTechDaily';
 const SITE_BASE_URL = 'https://trendingtechdaily.com';
-const USER_AGENT = 'TrendingTechPublisher/1.0 (by /u/Royal-Counter-4155)';
+const USER_AGENT = 'TrendingTechPublisher/1.0 (+https://www.trendingtechdaily.com/about)';
 
 let cachedAccessToken = null;
 let tokenExpiresAt = 0;
@@ -74,6 +74,11 @@ async function getRedditAccessToken(config) {
     return cachedAccessToken;
   }
 
+  if (!config.clientId || !config.clientSecret) {
+    logger.warn('[Reddit] Missing REDDIT_CLIENT_ID or REDDIT_CLIENT_SECRET.');
+    throw new Error('Reddit OAuth client credentials missing.');
+  }
+
   const authHeader = 'Basic ' + Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64');
   let bodyParams = new URLSearchParams();
 
@@ -85,6 +90,7 @@ async function getRedditAccessToken(config) {
     bodyParams.append('username', config.username);
     bodyParams.append('password', config.password);
   } else {
+    logger.warn('[Reddit] Missing REDDIT_REFRESH_TOKEN or username/password credentials.');
     throw new Error('Reddit credentials missing: Neither password nor refresh_token provided.');
   }
 
@@ -214,6 +220,10 @@ async function publishArticleToReddit(docRef, articleData) {
   if (!config.enabled) {
     return { skipped: true, reason: 'Reddit publishing disabled in config' };
   }
+  if (!config.clientId || !config.clientSecret || (!config.refreshToken && !(config.username && config.password))) {
+    logger.warn('[Reddit] Reddit OAuth credentials missing; skipping publishArticleToReddit.');
+    return { skipped: true, reason: 'Missing Reddit OAuth credentials' };
+  }
 
   try {
     const result = await postToRedditApi({ id: docRef.id, ...articleData }, config);
@@ -292,7 +302,12 @@ exports.triggerRedditPostHttp = onRequest(
   { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
-    if (adminKey !== process.env.CARTOON_TEST_ADMIN_KEY && adminKey !== 'trendingtech_admin_secret_2026') {
+    const expectedAdminKey = (process.env.CARTOON_TEST_ADMIN_KEY || '').trim();
+    if (!expectedAdminKey) {
+      logger.warn('[Reddit HTTP] CARTOON_TEST_ADMIN_KEY is not configured.');
+      return res.status(503).json({ error: 'Admin key not configured on server' });
+    }
+    if (adminKey !== expectedAdminKey) {
       return res.status(403).json({ error: 'Unauthorized: Invalid admin key' });
     }
 

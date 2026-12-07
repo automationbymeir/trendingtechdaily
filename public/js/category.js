@@ -186,7 +186,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'Sub-2nm Node Scaling: Foundry Yields and the Global Race for AI Accelerators',
         excerpt: 'How TSMC, Intel, and Samsung are navigating high-NA EUV lithography and advanced packaging bottlenecks for next-gen silicon.',
-        author: 'Julianne Reyes',
+        author: 'TrendingTech Editorial Desk',
         readingTimeMinutes: 6,
         slug: 'sub-2nm-node-scaling',
         category: 'chips',
@@ -195,7 +195,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'NVIDIA Blackwell Ultra Architecture: CoWoS Supply Chains and Wafer-Level Packaging',
         excerpt: 'A technical deep-dive into advanced semiconductor packaging, high-bandwidth memory interfaces, and sovereign silicon supply chains.',
-        author: 'Marcus Vance',
+        author: 'TrendingTech Silicon Desk',
         readingTimeMinutes: 7,
         slug: 'nvidia-blackwell-ultra-architecture',
         category: 'chips',
@@ -217,7 +217,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'פרוטוקולי Tool-Calling וסביבות הרצה מבודדות לסוכני AI',
         excerpt: 'הסטנדרטים המובילים לחיבור סוכנים למסדי נתונים, שירותי API וסביבות ענן באופן מאובטח ומפוקח.',
-        author: 'אריאל שטרן',
+        author: 'מערכת TrendingTech',
         readingTimeMinutes: 5,
         slug: 'tool-calling-protocols-enterprise-he',
         category: 'autonomous-agents',
@@ -228,7 +228,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'Multi-Agent Swarm Architectures: Consensus, Tool Calling, and Verifiable Execution',
         excerpt: 'How leading software architectures coordinate distributed agent teams with verifiable audit trails and sandboxed environments.',
-        author: 'Elena Rostova',
+        author: 'TrendingTech AI Intelligence',
         readingTimeMinutes: 6,
         slug: 'multi-agent-swarms-consensus',
         category: 'autonomous-agents',
@@ -237,7 +237,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'Enterprise Tool-Calling Protocols: Sandboxing and Governance for Autonomous AI',
         excerpt: 'Best practices for securing agentic workflows, deterministic execution loops, and preventing unauthorized API side-effects.',
-        author: 'David Cohen',
+        author: 'TrendingTech Enterprise Desk',
         readingTimeMinutes: 5,
         slug: 'tool-calling-protocols-enterprise',
         category: 'autonomous-agents',
@@ -259,7 +259,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'אימות שרשראות היסק ו-Test-Time Compute: מעבר מאימון מודלים לחשיבה פעילה',
         excerpt: 'כיצד מודלי חשיבה חדשים מקצים משאבי עיבוד בזמן שאילתה כדי להגיע לדיוק חסר תקדים במתמטיקה ותכנות.',
-        author: 'מיכל ברק',
+        author: 'מערכת TrendingTech',
         readingTimeMinutes: 7,
         slug: 'verifiable-reasoning-chains-he',
         category: 'ai-models',
@@ -270,7 +270,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'Test-Time Compute Scaling: Beyond Pretraining Plateaus in Foundation Models',
         excerpt: 'An architectural investigation into reasoning models, chain-of-thought verification, and autonomous agent systems.',
-        author: 'Julianne Reyes',
+        author: 'TrendingTech Editorial Desk',
         readingTimeMinutes: 7,
         slug: 'next-gen-test-time-compute',
         category: 'ai-models',
@@ -283,7 +283,7 @@ const CATEGORY_CURATED_ARTICLES = {
       {
         title: 'הגנה מפני הזרקות פרומפט והתקפות Social Engineering על סוכני AI',
         excerpt: 'כיצד חברות אבטחה מפתחות שכבות הגנה אדפטיביות מפני ניסיונות מניפולציה על מודלי שפה ותשתיות סוכנים.',
-        author: 'איתי לוין',
+        author: 'דסק סייבר וביטחון',
         readingTimeMinutes: 5,
         slug: 'ai-agent-prompt-injection-defense-he',
         category: 'cybersecurity',
@@ -672,7 +672,7 @@ function renderFallbackCategoryArticles(container, categorySlug, taxonomyItem, i
     {
       title: 'Next-Generation Test-Time Compute Scaling: Beyond Pretraining Plateaus',
       excerpt: 'An architectural investigation into reasoning models, chain-of-thought verification, and autonomous agent systems.',
-      author: 'Julianne Reyes',
+      author: 'TrendingTech Editorial Desk',
       readingTimeMinutes: 7,
       slug: 'next-gen-test-time-compute',
       category: 'ai',

@@ -27,7 +27,13 @@ function initializeNavigation() {
 
   const path = window.location.pathname;
   const isHebrew = path.startsWith('/he') || path.includes('/he/') || document.documentElement.getAttribute('dir') === 'rtl' || document.documentElement.getAttribute('lang') === 'he';
-  const navFile = isHebrew ? '/he/nav.html?v=20260820_he5' : '/nav.html?v=20260820_he5';
+  const navFile = isHebrew ? '/he/nav.html?v=20261207_1' : '/nav.html?v=20261207_1';
+
+  // Ensure WCAG 2.4.1 Skip-to-Content link & #main-content landmark exist on every page
+  ensureAccessibilityLandmarks(isHebrew);
+
+  // Ensure WCAG 2.2.2 Pause/Play control exists on any horizontal .ticker-strip
+  enhanceTickerStrips(isHebrew);
 
   const navAlreadyLoaded = document.getElementById('site-header');
 
@@ -60,7 +66,7 @@ function initializeNavigation() {
       loadFooterCategories();
     }
   } else {
-    const footerFile = isHebrew ? '/he/footer.html?v=20261130_1' : '/footer.html?v=20261130_1';
+    const footerFile = isHebrew ? '/he/footer.html?v=20261207_1' : '/footer.html?v=20261207_1';
     loadHTML(footerFile, 'footer-placeholder', () => {
       if (typeof firebase !== 'undefined' && firebase.apps.length) {
         loadFooterCategories();
@@ -73,22 +79,67 @@ function initializeNavigation() {
 }
 
 /**
- * Initializes the Cookie Consent banner dynamically if not yet given.
+ * Ensures WCAG 2.4.1 Skip-to-Content link and #main-content target exist on every page.
+ */
+function ensureAccessibilityLandmarks(isHebrew) {
+  let mainEl = document.getElementById('main-content') || document.querySelector('main');
+  if (mainEl && !mainEl.id) {
+    mainEl.id = 'main-content';
+  }
+  if (mainEl && !mainEl.hasAttribute('tabindex')) {
+    mainEl.setAttribute('tabindex', '-1');
+  }
+  if (!document.querySelector('.skip-to-content') && document.body) {
+    const skip = document.createElement('a');
+    skip.href = '#main-content';
+    skip.className = 'skip-to-content';
+    skip.textContent = isHebrew ? 'דלג לתוכן המרכזי' : 'Skip to main content';
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
+}
+
+/**
+ * Ensures WCAG 2.2.2 Pause/Play Ticker button on any .ticker-strip marquee.
+ */
+function enhanceTickerStrips(isHebrew) {
+  document.querySelectorAll('.ticker-strip').forEach((strip) => {
+    if (strip.querySelector('.ticker-pause-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ticker-pause-btn';
+    const pauseLabel = isHebrew ? 'השהה מבזק נע' : 'Pause ticker';
+    const playLabel = isHebrew ? 'המשך מבזק נע' : 'Play ticker';
+    btn.setAttribute('aria-label', pauseLabel);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.title = pauseLabel;
+    btn.innerHTML = '<i class="bi bi-pause-fill" aria-hidden="true"></i>';
+    btn.addEventListener('click', () => {
+      const paused = strip.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.setAttribute('aria-label', paused ? playLabel : pauseLabel);
+      btn.title = paused ? playLabel : pauseLabel;
+      btn.innerHTML = paused
+        ? '<i class="bi bi-play-fill" aria-hidden="true"></i>'
+        : '<i class="bi bi-pause-fill" aria-hidden="true"></i>';
+    });
+    strip.insertBefore(btn, strip.firstChild);
+  });
+}
+
+/**
+ * Always loads the Cookie Consent controller so window.openCookieSettings()
+ * is available and 180-day cookie_consent_ts expiry is enforced on every page.
  */
 function initializeCookieConsent(isHebrew) {
-  try {
-    if (localStorage.getItem('cookie_consent')) return;
-  } catch (e) {}
-
-  if (!document.getElementById('cookie-consent-css')) {
+  if (!document.getElementById('cookie-consent-css') && !document.querySelector('link[href*="cookie-consent.css"]')) {
     const link = document.createElement('link');
     link.id = 'cookie-consent-css';
     link.rel = 'stylesheet';
-    link.href = '/css/cookie-consent.css';
+    link.href = '/css/cookie-consent.css?v=20261207_1';
     document.head.appendChild(link);
   }
 
-  const scriptSrc = isHebrew ? '/he/js/he-cookie-consent.js' : '/js/cookie-consent.js';
+  const scriptSrc = isHebrew ? '/he/js/he-cookie-consent.js?v=20261207_1' : '/js/cookie-consent.js?v=20261207_1';
   if (!document.querySelector('script[src*="cookie-consent.js"]')) {
     const script = document.createElement('script');
     script.src = scriptSrc;

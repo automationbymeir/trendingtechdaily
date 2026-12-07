@@ -6,6 +6,44 @@ const { resolveEditorialArticleImage } = require('../services/editorialImageServ
 
 const GEMINI_PRIMARY_MODEL = "gemini-3.8-flash";
 
+function truncateWords(str, maxWords = 10) {
+  const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ') + '…';
+}
+
+function normalizeAnalystTakeaway(raw, isHe = false) {
+  const quote = raw && typeof raw === 'object' && typeof raw.quote === 'string'
+    ? raw.quote.trim()
+    : (typeof raw === 'string' ? raw.trim() : '');
+  if (!quote) return null;
+  return {
+    author: isHe ? "דסק האנליסטים של TrendingTech" : "TrendingTech Analyst Desk",
+    role: isHe ? "ניתוח השלכות לתעשייה" : "Industry Impact Assessment",
+    quote
+  };
+}
+
+async function generateContentWithRetry(genAI, prompt, safetySettings, maxAttempts = 2) {
+  const models = [GEMINI_PRIMARY_MODEL, "gemini-2.5-flash"];
+  let lastErr = null;
+  for (let i = 0; i < Math.max(maxAttempts, models.length); i++) {
+    const model = models[i % models.length];
+    try {
+      return await genAI.models.generateContent(
+        buildGenerateContentRequest(prompt, {
+          model,
+          safetySettings: safetySettings || getSafetySettings(),
+        })
+      );
+    } catch (err) {
+      lastErr = err;
+      logger.warn(`generateContentWithRetry (${model}) attempt ${i + 1} failed: ${err.message}`);
+    }
+  }
+  throw lastErr || new Error("Gemini content generation failed");
+}
+
 // --- Helper function to get fallback colors for SVG generation ---
 function getFallbackImagesForCategory(prompt = "") {
   // This function now returns color schemes instead of image URLs
@@ -60,36 +98,45 @@ async function generateArticleContent(request) { // request contains { auth, dat
 
       const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
 
+      const isHe = /[\u0590-\u05FF]/.test(topic) || (request.data && request.data.language === 'he');
+      const availableCategories = request.data && request.data.availableCategories
+        ? `\n- Category: Pick the single best match from [${request.data.availableCategories}].`
+        : '';
+
       const structuredPrompt = `
-Write an authoritative, high-impact tech/finance news article about "${topic}" in the style of Bloomberg, Reuters, or The Information.
+Write an authoritative, original tech/finance news analysis article based on "${topic}".
 
 Requirements:
-- Write in a professional journalistic style with engaging, analytical paragraphs.
+- Write in a professional, analytical journalistic style with an independent structure.
 - Include factual data, technical nuances, market trends, and industry implications.
-- Seamlessly integrate inline hyperlinks to authoritative sources (e.g. arXiv research papers, official corporate press releases, SEC filings, GitHub repositories, or Reuters/Bloomberg reports) using clean HTML anchor tags: <a href="URL" target="_blank" rel="noopener noreferrer">anchor text</a>.
-- Include 1-2 insightful quotes or social discussion mentions from industry leaders, engineers, or founders on X (Twitter), LinkedIn, or GitHub.
-- For all sources and social mentions, provide DIRECT DEEP LINKS (e.g. specific arXiv paper "https://arxiv.org/abs/...", specific blog post "https://.../blog/...", specific tweet/status "https://x.com/username/status/...", or specific GitHub release/PR "https://github.com/.../releases"). NEVER provide homepage or root domain links.
-- Length: 450-700 words.
+- If the prompt references a specific reporting publication or journalist, transparently attribute factual reporting to that publication/author in the opening paragraph.
+- Seamlessly integrate inline hyperlinks to verifiable primary references (e.g. arXiv research papers, official documentation, SEC filings, GitHub repositories) using clean HTML anchor tags: <a href="URL" target="_blank" rel="noopener noreferrer">anchor text</a>.
+- NEVER invent, fabricate, or attribute quotes or social media posts to real named executives, engineers, or individuals.
+- Provide an original 2-sentence "analystTakeaway" from the TrendingTech Analyst Desk assessing technical and market implications.${availableCategories}
+- Length: 350-650 words.
 
 Output MUST be ONLY a raw JSON object with these exact keys:
 {
-"title": "string, max 70 chars, professional headline",
-"slug": "string, lowercase, hyphenated, based on title",
-"content": "string, rich HTML with <p> tags and inline <a href='...'> source links, 450-700 words",
+"title": "string, max 70 chars, original professional headline (never copy source headline verbatim)",
+"slug": "string, lowercase, hyphenated English slug, based on title",
+"category": "string, category slug",
+"content": "string, rich HTML with <p>, <h3>, <strong> tags and inline <a href='...'> reference links",
 "excerpt": "string, informative summary, max 160 chars",
 "tags": ["array", "of", "relevant", "tags"],
 "sources": [
-  { "title": "string, title of primary source or paper", "url": "string, specific canonical deep URL", "publisher": "string, e.g. arXiv, Reuters, OpenAI Blog, Bloomberg" }
+  { "title": "string, concise title max 10 words", "url": "string, specific canonical deep URL", "publisher": "string, e.g. arXiv, GitHub, Official Docs" }
 ],
-"socialMentions": [
-  { "platform": "X", "author": "string, full name", "handle": "@handle", "quote": "string, key quote or insight", "link": "string, specific direct post URL https://x.com/.../status/...", "context": "string, e.g. Lead AI Researcher" }
-],
-"imagePrompt": "string, professional image description for article illustration, suitable for AI image generator",
+"analystTakeaway": {
+  "author": "${isHe ? 'דסק האנליסטים של TrendingTech' : 'TrendingTech Analyst Desk'}",
+  "role": "${isHe ? 'ניתוח השלכות לתעשייה' : 'Industry Impact Assessment'}",
+  "quote": "string, 2-sentence sharp technical/market implication assessment"
+},
+"imagePrompt": "string, 4-6 English photography keywords for editorial illustration",
 "mentionedCompanies": ["array", "of", "publicly traded company names mentioned (e.g., Apple, Microsoft, NVIDIA)"],
 "imageAltText": "string, descriptive alt text for the image, based on imagePrompt"
 }
 
-Generate the article about: "${topic}". Output ONLY the JSON object.
+Generate the article now. Output ONLY the JSON object.
 `;
 
       logger.info("generateArticleContent: Sending structured prompt to Gemini...");
@@ -144,14 +191,28 @@ Generate the article about: "${topic}". Output ONLY the JSON object.
       if (parseErrorOccurred || validationErrorOccurred) {
         return { error: true, message: errorMessage, rawText: rawTextResponse };
       } else {
+        const rawSources = getSafe(() => generatedJson.sources, []);
+        const sanitizedSources = Array.isArray(rawSources)
+          ? rawSources
+              .filter(s => s && s.url)
+              .map(s => ({
+                title: truncateWords(s.title || s.publisher || 'Reference', 10),
+                url: s.url,
+                publisher: s.publisher || '',
+                author: s.author || null,
+              }))
+          : [];
         return {
           title: getSafe(() => generatedJson.title),
           slug: getSafe(() => generatedJson.slug),
+          category: getSafe(() => generatedJson.category, ''),
           content: getSafe(() => generatedJson.content),
           excerpt: getSafe(() => generatedJson.excerpt),
           tags: getSafe(() => generatedJson.tags, []),
-          sources: getSafe(() => generatedJson.sources, []),
-          socialMentions: getSafe(() => generatedJson.socialMentions, []),
+          sources: sanitizedSources,
+          socialMentions: [],
+          analystTakeaway: normalizeAnalystTakeaway(generatedJson.analystTakeaway, isHe),
+          aiAssisted: true,
           imagePrompt: getSafe(() => generatedJson.imagePrompt),
           imageAltText: getSafe(() => generatedJson.imageAltText, getSafe(() => generatedJson.title)),
           mentionedCompanies: getSafe(() => generatedJson.mentionedCompanies, [])
@@ -337,9 +398,19 @@ async function generateArticleImage(request) {
         if (editorialImage && editorialImage.imageUrl) {
             imageUrl = editorialImage.imageUrl;
             imageAltText = editorialImage.altText || imageAltText;
-            source = editorialImage.source || 'editorial';
+            source = editorialImage.source || 'unsplash';
             message = 'High-precision editorial image matched';
-            return { success: true, imageUrl, imageAltText, source, message };
+            return {
+                success: true,
+                imageUrl,
+                imageAltText,
+                source,
+                imageProvider: editorialImage.imageProvider || 'unsplash',
+                imageCreditName: editorialImage.imageCreditName || 'Unsplash Editorial',
+                imageCreditUrl: editorialImage.imageCreditUrl || 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral',
+                unsplashLink: editorialImage.unsplashLink || 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral',
+                message
+            };
         }
 
         // Try to use Gemini to generate a base64 encoded SVG or simple image
@@ -446,6 +517,9 @@ Output ONLY the SVG code starting with <svg and ending with </svg>. No explanati
         imageUrl,
         imageAltText,
         source,
+        imageProvider: 'svg',
+        imageCreditName: '',
+        imageCreditUrl: '',
         message
     };
 }
@@ -665,6 +739,7 @@ async function readArticleAloud(request) {
 
 module.exports = {
   generateArticleContent,
+  generateContentWithRetry,
   rephraseText,
   suggestArticleTopic,
   generateArticleImage,

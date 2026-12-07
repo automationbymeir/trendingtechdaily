@@ -98,16 +98,30 @@
       var html = '';
 
       if (article.featuredImage) {
-        html += '<figure class="mb-4"><img src="' + heEsc(article.featuredImage) + '" alt="' + heEsc(article.imageAltText || article.title || '') + '" class="img-fluid rounded" style="width:100%;max-height:450px;object-fit:cover;"></figure>';
+        var isUnsplash = String(article.featuredImage).indexOf('images.unsplash.com') !== -1;
+        var creditName = article.photographerName || article.unsplashAuthor || article.imageCredit || '';
+        var creditUrl = article.photographerUrl || article.unsplashAuthorUrl || 'https://unsplash.com/';
+        if (creditUrl.indexOf('utm_source=') === -1) {
+          creditUrl += (creditUrl.indexOf('?') === -1 ? '?' : '&') + 'utm_source=trendingtechdaily&utm_medium=referral';
+        }
+        var captionHtml = '';
+        if (isUnsplash) {
+          captionHtml = '<figcaption class="mt-2 small text-muted" style="font-size:0.78rem;">' +
+            (creditName
+              ? 'צילום: <a href="' + heEsc(creditUrl) + '" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">' + heEsc(creditName) + '</a> ב-<a href="https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">Unsplash</a>'
+              : 'תמונה באמצעות <a href="https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">Unsplash</a>') +
+            '</figcaption>';
+        }
+        html += '<figure class="mb-4"><img src="' + heEsc(article.featuredImage) + '" alt="' + heEsc(article.imageAltText || article.title || '') + '" class="img-fluid rounded" style="width:100%;max-height:450px;object-fit:cover;">' + captionHtml + '</figure>';
       }
       if (catInfo.name) html += '<div class="mb-3"><a href="/he/' + catInfo.slug + '" class="category-badge">' + heEsc(catInfo.name) + '</a></div>';
       html += '<h1 class="featured-article-title mb-3" style="font-size:1.9rem;">' + heEsc(article.title || '') + '</h1>';
-      if (dateStr || readTime) {
-        html += '<div class="d-flex gap-3 text-muted small mb-4 flex-wrap">';
-        if (dateStr)  html += '<span><i class="bi bi-calendar3 me-1"></i>' + dateStr + '</span>';
-        if (readTime) html += '<span><i class="bi bi-clock me-1"></i>' + readTime + '</span>';
-        html += '</div>';
-      }
+      html += '<div class="d-flex gap-3 text-muted small mb-4 flex-wrap align-items-center">';
+      html += '<span>מאת <strong>דסק המערכת</strong></span>';
+      if (dateStr)  html += '<span><i class="bi bi-calendar3 me-1"></i>' + dateStr + '</span>';
+      if (readTime) html += '<span><i class="bi bi-clock me-1"></i>' + readTime + '</span>';
+      html += '<a href="/he/about#ai-transparency" class="text-muted text-decoration-underline">סינתזה מערכתית בסיוע AI</a>';
+      html += '</div>';
       if (article.excerpt) {
         html += '<p class="lead mb-4" style="font-size:1.1rem;color:#444;">' + heEsc(article.excerpt) + '</p>';
         html += '<hr class="mb-4">';
@@ -264,10 +278,11 @@
               '<div class="d-flex gap-2 align-items-start">' +
                 '<div class="he-comment-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;font-size:0.85rem;">' +
                   (user.photoURL
-                    ? '<img src="' + user.photoURL + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />'
-                    : (user.displayName || user.email || '?').charAt(0).toUpperCase()) +
+                    ? '<img src="' + heEsc(user.photoURL) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />'
+                    : heEsc((user.displayName || 'ק').charAt(0).toUpperCase())) +
                 '</div>' +
                 '<div class="flex-grow-1">' +
+                  '<label for="he-comment-text" class="visually-hidden">כתבו תגובה</label>' +
                   '<textarea id="he-comment-text" class="form-control mb-2" rows="2" placeholder="כתבו תגובה..." style="resize:none;border-radius:10px;border:1.5px solid #e5e7eb;font-family:Heebo,sans-serif;" maxlength="1000"></textarea>' +
                   '<div class="d-flex justify-content-between align-items-center">' +
                     '<span class="small text-muted" id="he-comment-charcount">0/1000</span>' +
@@ -300,7 +315,7 @@
               db.collection('he_comments').add({
                 articleId:   articleId,
                 userId:      user.uid,
-                displayName: user.displayName || user.email.split('@')[0] || 'משתמש',
+                displayName: user.displayName || 'קורא/ת',
                 photoURL:    user.photoURL || null,
                 text:        text,
                 createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
@@ -355,9 +370,9 @@
               dateStr = d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }) +
                 ' · ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
             }
-            var initials = (c.displayName || '?').charAt(0).toUpperCase();
+            var initials = escH((c.displayName || 'ק').charAt(0).toUpperCase());
             var avatarHtml = c.photoURL
-              ? '<img src="' + escH(c.photoURL) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />'
+              ? '<img src="' + escH(c.photoURL) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />'
               : initials;
 
             html += '<div class="he-comment d-flex gap-3 mb-3">' +

@@ -867,3 +867,14 @@
     loadMore(true);
   });
 })();
+
+// Keyboard accessibility for filter chips (WCAG 2.1.1)
+if (typeof document !== 'undefined' && !window.__dsChipKeyboardWired) {
+  window.__dsChipKeyboardWired = true;
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('ds-chip')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+}

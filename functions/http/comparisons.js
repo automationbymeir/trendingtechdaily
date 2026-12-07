@@ -24,24 +24,79 @@ function esc(str) {
 }
 function isValidSlug(s) { return typeof s === 'string' && /^[a-z0-9-]+$/i.test(s) && s.length >= 2 && s.length <= 100; }
 
-// ── GTM (Bot-Protected for Clean GA4) ──────────────────────────────────────────
-const GTM_HEAD = `<!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\\/admin(\\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+// ── Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC ──────
+const GTM_HEAD = `<!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\\/admin(\\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>`;
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>`;
 const GTM_NOSCRIPT = ``;
 
 // ── English chrome (matches routing.js) ────────────────────────────────────────
@@ -58,8 +113,7 @@ const EN_HEAD_ASSETS = `
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/css/cookie-consent.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>`;
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 
 const EN_FOOTER_SCRIPTS = `
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -83,8 +137,9 @@ const EN_SIDEBAR_HTML = `
         <li class="text-muted small">Loading...</li>
       </ul>
     </div>
-    <div class="sidebar-section automation-banner mb-4">
-      <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="automation-banner-link">
+    <div class="sidebar-section automation-banner mb-4 p-3 rounded" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
+      <span class="badge badge-ai mb-2">Sponsored · By Our Publisher</span>
+      <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener sponsored" class="automation-banner-link" style="text-decoration:none; color:inherit; display:block;">
         <h4 class="mb-2">Automation by Meir</h4>
         <p class="small mb-0">Transform your business with custom automation</p>
       </a>
@@ -106,22 +161,24 @@ const HE_HEAD_ASSETS = `
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 
 const HE_FOOTER_HTML = `
-  <footer class="footer">
+  <footer class="footer" dir="rtl" lang="he">
     <div class="container">
       <div class="row">
         <div class="col-md-4 mb-4 mb-md-0">
           <h5>TrendingTech Daily</h5>
-          <p class="small" style="color:#aaa;">הישארו מעודכנים עם חדשות הטכנולוגיה האחרונות בעברית.</p>
+          <p class="small" style="color:#aaa;">הישארו מעודכנים עם חדשות הטכנולוגיה האחרונות בעברית · מופעל על ידי Automation by Meir.</p>
         </div>
         <div class="col-md-4 mb-4 mb-md-0">
-          <h5>קישורים מהירים</h5>
+          <h5>קישורים ומשפטי</h5>
           <ul class="footer-links">
-            <li><a href="/he/">ראשי</a></li>
+            <li><a href="/he">ראשי</a></li>
             <li><a href="/he/compare">השוואות</a></li>
-            <li><a href="/he/podcasts">פודקאסטים</a></li>
-            <li><a href="/he/about">אודות</a></li>
-            <li><a href="/he/privacy">מדיניות פרטיות</a></li>
-            <li><a href="/">English Version</a></li>
+            <li><a href="/he/about">אודות ומדיניות AI</a></li>
+            <li><a href="/he/contact">יצירת קשר והסרת תוכן</a></li>
+            <li><a href="/he/privacy">פרטיות ואי-מכירת מידע</a></li>
+            <li><a href="/he/terms">תנאי שימוש וזכויות יוצרים</a></li>
+            <li><a href="/he/accessibility">הצהרת נגישות</a></li>
+            <li><a href="#cookie-settings" onclick="window.openCookieSettings && window.openCookieSettings(); return false;">הגדרות עוגיות</a></li>
           </ul>
         </div>
         <div class="col-md-4">
@@ -129,7 +186,7 @@ const HE_FOOTER_HTML = `
           <p class="small" style="color:#aaa;"><a href="/" style="color:#FFC107;">🌐 English Version</a></p>
         </div>
       </div>
-      <div class="copyright"><p style="margin:0;">© 2025 TrendingTech Daily. כל הזכויות שמורות.</p></div>
+      <div class="copyright"><p style="margin:0;">© 2026 TrendingTech Daily. כל הזכויות שמורות.</p></div>
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
@@ -150,10 +207,11 @@ const HE_SIDEBAR_HTML = `
         <li><a href="/he/compare">השוואות <span class="badge bg-primary rounded-pill">→</span></a></li>
       </ul>
     </div>
-    <div class="sidebar-section automation-banner mb-4">
-      <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
-        <h4 class="mb-2" style="color:#fff;">Automation by Meir</h4>
-        <p class="small mb-0" style="color:#aaa;">שדרגו את העסק שלכם עם אוטומציה מותאמת אישית</p>
+    <div class="sidebar-section automation-banner mb-4 p-3 rounded" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
+      <span class="badge badge-ai mb-2">בחסות · מבית המוציא לאור</span>
+      <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener sponsored" style="text-decoration:none;color:inherit;display:block;">
+        <h4 class="mb-2" style="color:var(--text-main);">Automation by Meir</h4>
+        <p class="small mb-0" style="color:var(--text-secondary);">שדרגו את העסק שלכם עם אוטומציה מותאמת אישית</p>
       </a>
     </div>
   </aside>`;
@@ -289,10 +347,20 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
 
     <article class="article-content comparison-article">
       <header class="mb-4">
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-2 small text-muted" style="font-family:var(--font-mono);">
+          <span>${t('By TrendingTech Editorial Desk', 'מאת דסק המערכת TrendingTech')}</span>
+          <span>·</span>
+          <a href="${isHebrew ? '/he/about#ai-transparency' : '/about#ai-transparency'}" class="text-muted text-decoration-underline">${t('AI-Assisted Editorial Dispatch', 'סינתזה מערכתית בסיוע AI')}</a>
+        </div>
         <h1 class="mb-3">${title}</h1>
         ${heroImg}
         <p class="lead">${esc(doc.introduction)}</p>
       </header>
+
+      <p class="small text-muted border-top pt-2 mt-2">${t(
+        'All third-party product names and logos are trademarks of their respective owners; TrendingTech Daily is not affiliated with or endorsed by listed vendors.',
+        'כל שמות המוצרים והלוגואים של צדדים שלישיים הם סימנים מסחריים של בעליהם בהתאמה; TrendingTech Daily אינו קשור לספקים המופיעים ואינו נתמך על ידם.'
+      )}</p>
 
       <div class="row g-4 mb-4">
         ${renderItemCard(doc.itemA, doc.itemASummary, doc.prosA, doc.consA, isHebrew)}
@@ -344,9 +412,10 @@ ${faqLd ? `<script type="application/ld+json">${JSON.stringify(faqLd)}</script>`
 </style>
 </head>
 <body>
+<a href="#main-content" class="skip-to-content">${t('Skip to main content', 'דלג לתוכן המרכזי')}</a>
 ${GTM_NOSCRIPT}
 <div id="navbar-placeholder"></div>
-<main class="container mt-4 mb-5">
+<main id="main-content" class="container mt-4 mb-5">
   <div class="row">
     <div class="col-lg-8">
       ${articleBody}
@@ -428,9 +497,10 @@ ${HEAD_ASSETS}
 <script type="application/ld+json">${JSON.stringify(collectionSchema)}</script>
 </head>
 <body>
+<a href="#main-content" class="skip-to-content">${t('Skip to main content', 'דלג לתוכן המרכזי')}</a>
 ${GTM_NOSCRIPT}
 <div id="navbar-placeholder"></div>
-<main class="container mt-4 mb-5">
+<main id="main-content" class="container mt-4 mb-5">
   <div class="row">
     <div class="col-lg-8">${body}</div>
     ${SIDEBAR}

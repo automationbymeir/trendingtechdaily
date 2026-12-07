@@ -27,14 +27,30 @@ const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequ
 const { resolveEditorialArticleImage } = require('./services/editorialImageService');
 const admin = require('firebase-admin');
 
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8777608982:AAFG-sJayjNKjygzu-GUEUbUmWtwQmzqbEY';
-const TELEGRAM_API_BASE = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
+const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+const BOT_USER_AGENT = 'TrendingTechDaily-Bot/1.0 (+https://www.trendingtechdaily.com/about)';
 
 const DEFAULT_HEBREW_CHANNEL = process.env.TELEGRAM_HEBREW_CHANNEL || '-1003974217518';
 const DEFAULT_ENGLISH_CHANNEL = process.env.TELEGRAM_ENGLISH_CHANNEL || '-1004492428380';
 const DEFAULT_ADMIN_CHAT_ID = process.env.TELEGRAM_ADMIN_CHAT_ID || '1041616345';
 const SITE_BASE_URL = 'https://trendingtechdaily.com';
 const VIDEO_THROTTLE_MS = 4 * 60 * 60 * 1000; // 4 hours cadence shield to prevent AWS Lambda rate limit
+
+function truncateWords(str, maxWords = 10) {
+  const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ') + '…';
+}
+
+function buildAnalystTakeaway(quote, isHe = false) {
+  const q = String(quote || '').trim();
+  if (!q) return null;
+  return {
+    author: isHe ? 'דסק האנליסטים של TrendingTech' : 'TrendingTech Analyst Desk',
+    role: isHe ? 'ניתוח השלכות לתעשייה' : 'Industry Impact Assessment',
+    quote: q,
+  };
+}
 
 /**
  * Fetch dynamic Telegram config from Firestore settings/telegram if exists
@@ -323,6 +339,10 @@ CRITICAL RULES FOR RELEVANCE & UNIQUENESS:
  * Send interactive Telegram poll
  */
 async function sendTelegramPoll(channelTarget, pollData, botToken = TELEGRAM_BOT_TOKEN) {
+  if (!botToken) {
+    logger.warn('[Telegram Poll] Missing TELEGRAM_BOT_TOKEN; skipping sendPoll.');
+    return { skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
   if (!pollData || !pollData.question || !Array.isArray(pollData.options) || pollData.options.length < 2) {
     return { skipped: true, reason: 'No poll data available' };
   }
@@ -359,6 +379,10 @@ async function sendTelegramPoll(channelTarget, pollData, botToken = TELEGRAM_BOT
 }
 
 async function postToTelegramApi(channelTarget, article, isHe, botToken = TELEGRAM_BOT_TOKEN) {
+  if (!botToken) {
+    logger.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN; skipping postToTelegramApi.');
+    return { success: false, skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
   const slug = article.slug || article.id;
   const articleUrl = article.url || article.externalUrl || (isHe 
     ? `${SITE_BASE_URL}/he/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(article.id || '')}`
@@ -494,6 +518,10 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
   if (!config.enabled) {
     return { skipped: true, reason: 'Telegram publishing disabled in config' };
   }
+  if (!config.botToken) {
+    logger.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN; skipping publishArticleToTelegram.');
+    return { skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
 
   const targetChannel = channelOverride || (isHe ? config.hebrewChannel : config.englishChannel);
 
@@ -553,6 +581,10 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
 async function publishMorningDigest(isHe = true, channelOverride = null) {
   const config = await getTelegramConfig();
   if (!config.enabled) return { skipped: true };
+  if (!config.botToken) {
+    logger.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN; skipping publishMorningDigest.');
+    return { skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
 
   const colName = isHe ? 'he_articles' : 'articles';
   const targetChannel = channelOverride || (isHe ? config.hebrewChannel : config.englishChannel);
@@ -634,6 +666,10 @@ async function publishMorningDigest(isHe = true, channelOverride = null) {
 async function publishDailyDigest(isHe = true, channelOverride = null) {
   const config = await getTelegramConfig();
   if (!config.enabled) return { skipped: true };
+  if (!config.botToken) {
+    logger.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN; skipping publishDailyDigest.');
+    return { skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
 
   const colName = isHe ? 'he_articles' : 'articles';
   const targetChannel = channelOverride || (isHe ? config.hebrewChannel : config.englishChannel);
@@ -710,35 +746,24 @@ async function publishDailyDigest(isHe = true, channelOverride = null) {
 }
 
 /**
- * Fetch OpenGraph details, image, description, and media links from article URL
+ * Fetch public meta description and title from article URL using transparent bot User-Agent.
+ * Never scrapes og:image/twitter:image/image_src or body <p> paragraphs.
  */
 async function fetchPageDetails(url) {
   if (!url || !url.startsWith('http')) {
-    return { summary: '', sourceImageUrl: '', videoUrl: '', publisherTitle: '' };
+    return { summary: '', videoUrl: '', publisherTitle: '' };
   }
   try {
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        'User-Agent': BOT_USER_AGENT
       },
       timeout: 5000
     });
-    if (!res.ok) return { summary: '', sourceImageUrl: '', videoUrl: '', publisherTitle: '' };
+    if (!res.ok) return { summary: '', videoUrl: '', publisherTitle: '' };
     const html = await res.text();
 
-    // 1. Extract source image (og:image / twitter:image)
-    let sourceImageUrl = '';
-    const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
-                  html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
-                  html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i) ||
-                  html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i) ||
-                  html.match(/<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i) ||
-                  html.match(/<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i);
-    if (ogImg && ogImg[1] && ogImg[1].startsWith('http')) {
-      sourceImageUrl = ogImg[1];
-    }
-
-    // 2. Extract summary description
+    // 1. Extract meta description only (no og:image or body paragraph scraping)
     let summary = '';
     const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i) ||
                    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i) ||
@@ -746,20 +771,9 @@ async function fetchPageDetails(url) {
                    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i);
     if (ogDesc && ogDesc[1]) {
       summary = cleanText(ogDesc[1]).slice(0, 600);
-    } else {
-      const pMatches = html.match(/<p[^>]*>([\s\S]*?)<\/p>/gi);
-      if (pMatches && pMatches.length > 0) {
-        for (const p of pMatches) {
-          const cleanedP = cleanText(p);
-          if (cleanedP.length > 60) {
-            summary = cleanedP.slice(0, 600);
-            break;
-          }
-        }
-      }
     }
 
-    // 3. Extract title
+    // 2. Extract title
     let publisherTitle = '';
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ||
                        html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
@@ -767,17 +781,17 @@ async function fetchPageDetails(url) {
       publisherTitle = cleanText(titleMatch[1]);
     }
 
-    // 4. Extract video link if present
+    // 3. Extract video link if present
     let videoUrl = '';
     const ytMatch = html.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
     if (ytMatch) {
       videoUrl = `https://www.youtube.com/watch?v=${ytMatch[1]}`;
     }
 
-    return { summary, sourceImageUrl, videoUrl, publisherTitle };
+    return { summary, videoUrl, publisherTitle };
   } catch (err) {
     logger.warn('[Page Details] fetch error for ' + url + ':', err.message);
-    return { summary: '', sourceImageUrl: '', videoUrl: '', publisherTitle: '' };
+    return { summary: '', videoUrl: '', publisherTitle: '' };
   }
 }
 
@@ -792,7 +806,7 @@ async function validateAndSanitizeUrl(url) {
     const res = await fetch(url, {
       method: 'HEAD',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        'User-Agent': BOT_USER_AGENT
       },
       signal: controller.signal
     });
@@ -850,7 +864,7 @@ async function generateAndSaveFullArticle(topicInfo, isHe = true) {
   let rawText = typeof topicInfo === 'object' ? (topicInfo.text || topicInfo.description || '') : '';
   const rawUrl = typeof topicInfo === 'object' ? (topicInfo.url || '') : '';
 
-  let pageDetails = { summary: '', sourceImageUrl: '', videoUrl: '', publisherTitle: '' };
+  let pageDetails = { summary: '', videoUrl: '', publisherTitle: '' };
   if (rawUrl) {
     pageDetails = await fetchPageDetails(rawUrl);
     if (!rawText && pageDetails.summary) {
@@ -860,25 +874,24 @@ async function generateAndSaveFullArticle(topicInfo, isHe = true) {
 
   let prompt = '';
   if (isHe) {
-    prompt = `אתה כתב ועורך טכנולוגי בכיר במגזין הטכנולוגיה והסייבר המוביל TrendingTech Daily (בעברית).
-עליך לכתוב כתבה עיתונאית מלאה, מעמיקה, סוחפת ומקצועית ביותר שתתפרסם באתר בעברית.
-נושא הידיעה / כותרת: "${rawTitle}"
-רקע / מקור מהאינטרנט: "${rawText.slice(0, 900)}" כתובת מקור: ${rawUrl}
+    prompt = `אתה כתב ועורך טכנולוגי בכיר במגזין הטכנולוגיה והסייבר TrendingTech Daily (בעברית).
+עליך לכתוב תקציר חדשותי וניתוח הקשר טכנולוגי מקורי ועצמאי לחלוטין שיתפרסם באתר בעברית.
+נושא הידיעה / כותרת מקור: "${rawTitle}"
+רקע / תקציר מטא-דאטה: "${rawText.slice(0, 900)}" כתובת מקור: ${rawUrl}
 
 דרישות קריטיות:
-1. כותרת (title): כותרת עיתונאית חדה, ברורה, מושכת ומדויקת בעברית (עד 75 תווים).
-2. סלאג (slug): סלאג באנגלית באותיות קטנות עם מקפים בלבד (למשל: polars-dataframe-performance-release או gemini-frontier-cyber-defense).
-3. תקציר (excerpt): תקציר אינפורמטיבי וממצה בן 2-3 משפטים המסביר את עיקרי הכתבה והמשמעויות (130-220 תווים). אסור להשתמש במשפטי מילוי גנריים כגון "התפתחות משמעותית בקהילה".
-4. גוף הכתבה (content): כתבה עיתונאית מלאה, עשירה ומעמיקה בת 450-650 מילים המחולקת לפסקאות HTML עם תגיות <p>. כלול רקע, ניתוח טכני של הארכיטקטורה או המוצר, השלכות על השוק ותובנות מומחים. שלב קישורים פנימיים וחיצוניים מקצועיים בתגיות <a href="..." target="_blank" rel="noopener noreferrer">...</a>.
+1. כותרת (title): כותרת עיתונאית חדה, מקורית ומדויקת בעברית (עד 75 תווים — אל תעתיק כותרת מקור מילה במילה).
+2. סלאג (slug): סלאג באנגלית באותיות קטנות עם מקפים בלבד.
+3. תקציר (excerpt): תקציר אינפורמטיבי וממצה בן 2-3 משפטים (130-220 תווים).
+4. גוף הכתבה (content): דיווח עובדתי וניתוח הקשר טכנולוגי במבנה עצמאי בתגיות <p> ו-<h3> (220-450 מילים). אם קיים מקור (${rawUrl || 'ללא'}), ציין בשקיפות בפסקת הפתיחה את שם המו"ל המדווח ("לפי דיווח ב-..."). שלב קישורים מקצועיים בתגיות <a href="..." target="_blank" rel="noopener noreferrer">...</a>.
 5. קטגוריה (category): בדיוק אחת מתוך: ai, dev, cyber-warfare, chips, computing, markets.
-6. תגיות (tags): מערך של 4-6 תגיות בעברית (למשל: ["קוד_פתוח", "ביצועים", "פיתוח_תוכנה", "טכנולוגיה"]).
-7. מחבר (author): שם הדסק המתאים (למשל: "דסק סייבר וביטחון", "דסק תוכנה וקוד פתוח", "דסק בינה מלאכותית", "דסק שוק ההון").
-8. מילות חיפוש לתמונה (imagePrompt): 3-5 מילים באנגלית מדויקות ללא זכויות יוצרים עבור Unsplash / Wikimedia (למשל: "audio recording studio mixing console software").
-9. אזכורים חברתיים וציטוטים (socialMentions): מערך של 1-2 פריטים אותנטיים בעיצוב X (Twitter) או YouTube:
-   - עבור X: {"platform": "X", "author": "שם הדובר או המפתח", "handle": "@handle", "quote": "ציטוט טכני ישיר או תגובה מהקהילה על ההכרזה", "link": "https://x.com/handle", "context": "הצהרה רשמית / תגובה מקהילת המפתחים"}
-   - עבור YouTube (אם יש סרטון/סקירה רלוונטית): {"platform": "YouTube", "author": "ערוץ הסקירה הרשמי", "quote": "סקירה מעמיקה וניתוח וידאו של הארכיטקטורה והביצועים", "link": "${pageDetails.videoUrl || 'https://www.youtube.com'}", "context": "ניתוח והדגמת וידאו"}
-10. מקורות וסימוכין (sources): מערך של 2-3 מקורות עמוקים ישירים:
-   [{"title": "הודעת שחרור רשמית ותיעוד טכני", "url": "${rawUrl || 'https://github.com'}", "publisher": "מקור רשמי"}]
+6. תגיות (tags): מערך של 4-6 תגיות בעברית.
+7. מחבר (author): שם הדסק המתאים (למשל: "דסק סייבר וביטחון", "דסק תוכנה וקוד פתוח", "דסק בינה מלאכותית").
+8. מילות חיפוש לתמונה (imagePrompt): 3-5 מילים באנגלית מדויקות לחיפוש צילום ב-Unsplash.
+9. ניתוח אנליסטים (analystTakeaway): אובייקט הערכת השפעה מקורי של מערכת TrendingTech בלבד — חל איסור מוחלט להמציא או לייחס ציטוטים לאנשים אמיתיים או בכירים בתעשייה!
+   {"author": "דסק האנליסטים של TrendingTech", "role": "ניתוח השלכות לתעשייה", "quote": "2 משפטים חדים המנתחים את ההשלכה הטכנית והעסקית"}
+10. מקורות וסימוכין (sources): מערך של 1-3 מקורות ישירים עם כותרת תמציתית (עד 10 מילים בלבד):
+   [{"title": "הודעת שחרור רשמית", "url": "${rawUrl || 'https://github.com'}", "publisher": "מקור רשמי"}]
 
 החזר אך ורק אובייקט JSON תקין במבנה הבא:
 {
@@ -891,26 +904,26 @@ async function generateAndSaveFullArticle(topicInfo, isHe = true) {
   "author": "דסק תוכנה וקוד פתוח",
   "imagePrompt": "audio studio mixing console software",
   "sources": [{"title": "Official Announcement", "url": "https://...", "publisher": "Official"}],
-  "socialMentions": [{"platform": "X", "author": "Tech Lead", "handle": "@lead", "quote": "Statement...", "link": "https://x.com/lead", "context": "Official Tweet"}],
-  "readingTimeMinutes": 4
+  "analystTakeaway": {"author": "דסק האנליסטים של TrendingTech", "role": "ניתוח השלכות לתעשייה", "quote": "ניתוח בן שני משפטים..."},
+  "readingTimeMinutes": 3
 }`;
   } else {
     prompt = `You are a senior technology and cybersecurity editor at TrendingTech Daily.
-Write a full-length, in-depth, highly engaging news analysis article to be published on the magazine.
-Topic / Headline: "${rawTitle}"
-Context / Source: "${rawText.slice(0, 900)}" Source URL: ${rawUrl}
+Write an original, independent news brief and technical context analysis to be published on the magazine.
+Topic / Source Headline: "${rawTitle}"
+Context / Metadata: "${rawText.slice(0, 900)}" Source URL: ${rawUrl}
 
 Requirements:
-1. Title: Authoritative, punchy, engaging headline (max 75 chars).
+1. Title: Original, authoritative headline (max 75 chars — never copy source headline verbatim).
 2. Slug: Lowercase hyphenated english slug.
 3. Excerpt: Informative 2-3 sentence overview (130-220 chars).
-4. Content: Full in-depth 450-650 word article in HTML with <p> tags and inline citations <a href="..." target="_blank" rel="noopener noreferrer">...</a>.
+4. Content: Original 250-500 word analytical article in HTML with <p> and <h3> tags and inline citations <a href="..." target="_blank" rel="noopener noreferrer">...</a>. If a source URL is provided, transparently credit the reporting publication in the opening paragraph.
 5. Category: Exactly one of: ai, dev, cyber-warfare, chips, computing, markets.
 6. Tags: Array of 4-6 relevant tags.
 7. Author: Editorial desk (e.g., "TrendingTech Cyber Desk", "TrendingTech AI Intelligence").
-8. imagePrompt: 3-5 precise english photography keywords for royalty-free matching.
-9. socialMentions: Array of 1-2 authentic X (Twitter) or YouTube quotes/discussion cards.
-10. sources: Array of 2-3 direct deep reference links.
+8. imagePrompt: 3-5 precise english photography keywords for Unsplash matching.
+9. analystTakeaway: Original 2-sentence industry impact assessment by the TrendingTech Analyst Desk. NEVER invent or attribute quotes to real named executives or individuals!
+10. sources: Array of 1-3 direct deep reference links (each title max 10 words).
 
 Return ONLY a valid JSON object:
 {
@@ -922,9 +935,9 @@ Return ONLY a valid JSON object:
   "tags": ["string"],
   "author": "string",
   "imagePrompt": "string",
-  "sources": [{"title": "string", "url": "string", "publisher": "string"}],
-  "socialMentions": [{"platform": "X", "author": "string", "handle": "@handle", "quote": "string", "link": "https://x.com/...", "context": "string"}],
-  "readingTimeMinutes": 4
+  "sources": [{"title": "string (max 10 words)", "url": "string", "publisher": "string"}],
+  "analystTakeaway": {"author": "TrendingTech Analyst Desk", "role": "Industry Impact Assessment", "quote": "2-sentence technical/market implication"},
+  "readingTimeMinutes": 3
 }`;
   }
 
@@ -934,21 +947,30 @@ Return ONLY a valid JSON object:
   if (!match) throw new Error('Failed to parse JSON from AI article generation');
   const parsed = JSON.parse(match[0]);
 
-  // High-precision royalty-free image resolution: prioritizes page og:image, then precision Unsplash/curated pool
+  // Licensed Unsplash editorial image resolution with mandatory download tracking & attribution
   let featuredImage = 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&auto=format&fit=crop&q=85';
+  let imageProvider = 'unsplash';
+  let imageCreditName = 'Unsplash Editorial';
+  let imageCreditUrl = 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral';
   try {
     const imgObj = await resolveEditorialArticleImage({
       topic: parsed.title,
       category: parsed.category,
-      sourceImageUrl: pageDetails.sourceImageUrl || '',
       imagePrompt: parsed.imagePrompt || parsed.title
     });
-    featuredImage = (typeof imgObj === 'object' ? imgObj?.imageUrl : imgObj) || featuredImage;
+    if (imgObj && typeof imgObj === 'object') {
+      featuredImage = imgObj.imageUrl || featuredImage;
+      imageProvider = imgObj.imageProvider || 'unsplash';
+      imageCreditName = imgObj.imageCreditName || imageCreditName;
+      imageCreditUrl = imgObj.imageCreditUrl || imageCreditUrl;
+    } else if (typeof imgObj === 'string' && imgObj) {
+      featuredImage = imgObj;
+    }
   } catch (err) {
     logger.warn('Image resolution error:', err.message);
   }
 
-  // 1. Strict Primary Source: Always the real scraped input URL
+  // 1. Strict Primary Source: Always the real input URL with <=10-word title (EU DSM Art. 15)
   const verifiedSources = [];
   if (rawUrl && rawUrl.startsWith('http')) {
     let domainName = '';
@@ -958,7 +980,7 @@ Return ONLY a valid JSON object:
       domainName = isHe ? 'מקור רשמי' : 'Official Source';
     }
     verifiedSources.push({
-      title: pageDetails.publisherTitle || rawTitle || (isHe ? 'דוח מחקר ומקור ראשוני' : 'Primary Research & Documentation'),
+      title: truncateWords(pageDetails.publisherTitle || rawTitle || domainName, 10),
       url: rawUrl,
       publisher: domainName
     });
@@ -977,7 +999,7 @@ Return ONLY a valid JSON object:
           pubName = isHe ? 'מקור נוסף' : 'Secondary Source';
         }
         verifiedSources.push({
-          title: src.title || (isHe ? 'סימוכין ותיעוד נוסף' : 'Secondary Reference'),
+          title: truncateWords(src.title || pubName, 10),
           url: validUrl,
           publisher: pubName
         });
@@ -985,83 +1007,10 @@ Return ONLY a valid JSON object:
     }
   }
 
-const VERIFIED_TECH_PROFILES = {
-  'aravsrinivas': { author: 'Aravind Srinivas', handle: '@AravSrinivas', context: 'CEO & Co-founder, Perplexity AI', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/AravSrinivas' },
-  'perplexity_ai': { author: 'Perplexity AI', handle: '@perplexity_ai', context: 'Official Perplexity Intelligence Desk', avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/perplexity_ai' },
-  'sama': { author: 'Sam Altman', handle: '@sama', context: 'CEO, OpenAI', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/sama' },
-  'openai': { author: 'OpenAI', handle: '@OpenAI', context: 'Official OpenAI Research', avatar: 'https://images.unsplash.com/photo-1677442136019-21780efad99a?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/OpenAI' },
-  'demishassabis': { author: 'Demis Hassabis', handle: '@demishassabis', context: 'CEO, Google DeepMind', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/demishassabis' },
-  'sundarpichai': { author: 'Sundar Pichai', handle: '@sundarpichai', context: 'CEO, Google & Alphabet', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/sundarpichai' },
-  'ylecun': { author: 'Yann LeCun', handle: '@ylecun', context: 'Chief AI Scientist, Meta AI', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/ylecun' },
-  'karpathy': { author: 'Andrej Karpathy', handle: '@karpathy', context: 'AI Researcher & Educator', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/karpathy' },
-  'anthropicai': { author: 'Anthropic', handle: '@AnthropicAI', context: 'Official Anthropic AI Safety & Research', avatar: 'https://images.unsplash.com/photo-1618172193763-c511deb635ca?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/AnthropicAI' },
-  'nvidia': { author: 'Jensen Huang', handle: '@nvidia', context: 'Founder & CEO, NVIDIA', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/nvidia' },
-  'ritchie46': { author: 'Ritchie Vink', handle: '@ritchie46', context: 'Creator of Polars & CEO, Polars Inc', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/ritchie46' },
-  'audacityteam': { author: 'Audacity Team', handle: '@audacityteam', context: 'Core Audio Engineering Team, Audacity', avatar: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/audacityteam' },
-  'gossithedog': { author: 'Kevin Beaumont', handle: '@GossiTheDog', context: 'Senior Cyber Threat Intelligence Specialist', avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/GossiTheDog' },
-  'briankrebs': { author: 'Brian Krebs', handle: '@briankrebs', context: 'Investigative Cyber Security Journalist', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/briankrebs' },
-  'linustorvalds': { author: 'Linus Torvalds', handle: '@LinusTorvalds', context: 'Creator of Linux & Git', avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&auto=format&fit=crop&q=80', link: 'https://x.com/linux' }
-};
-
-function resolveVerifiedProfile(handleOrName = '', textContext = '') {
-  const clean = String(handleOrName).toLowerCase().replace('@', '').trim();
-  if (VERIFIED_TECH_PROFILES[clean]) return VERIFIED_TECH_PROFILES[clean];
-
-  const fullSearch = `${clean} ${textContext}`.toLowerCase();
-  if (fullSearch.includes('perplexity')) return VERIFIED_TECH_PROFILES['aravsrinivas'];
-  if (fullSearch.includes('polars')) return VERIFIED_TECH_PROFILES['ritchie46'];
-  if (fullSearch.includes('audacity')) return VERIFIED_TECH_PROFILES['audacityteam'];
-  if (fullSearch.includes('openai') || fullSearch.includes('chatgpt') || fullSearch.includes('altman')) return VERIFIED_TECH_PROFILES['sama'];
-  if (fullSearch.includes('deepmind') || fullSearch.includes('gemini') || fullSearch.includes('hassabis')) return VERIFIED_TECH_PROFILES['demishassabis'];
-  if (fullSearch.includes('google') || fullSearch.includes('pichai')) return VERIFIED_TECH_PROFILES['sundarpichai'];
-  if (fullSearch.includes('anthropic') || fullSearch.includes('claude')) return VERIFIED_TECH_PROFILES['anthropicai'];
-  if (fullSearch.includes('nvidia') || fullSearch.includes('blackwell') || fullSearch.includes('jensen')) return VERIFIED_TECH_PROFILES['nvidia'];
-  if (fullSearch.includes('cyber') || fullSearch.includes('hacker') || fullSearch.includes('defense') || fullSearch.includes('malware') || fullSearch.includes('סייבר')) return VERIFIED_TECH_PROFILES['gossithedog'];
-  if (fullSearch.includes('meta') || fullSearch.includes('llama') || fullSearch.includes('lecun')) return VERIFIED_TECH_PROFILES['ylecun'];
-  if (fullSearch.includes('linux') || fullSearch.includes('kernel') || fullSearch.includes('torvalds')) return VERIFIED_TECH_PROFILES['linustorvalds'];
-
-  return null;
-}
-
-  // 3. Verified Social Mentions (100% Real Public Figures & Official Handles)
-  const verifiedSocialMentions = [];
-  if (Array.isArray(parsed.socialMentions)) {
-    for (const sm of parsed.socialMentions) {
-      if (!sm || !sm.quote) continue;
-      const platform = (sm.platform || 'X').toLowerCase();
-
-      if (platform === 'youtube' || platform === 'video') {
-        verifiedSocialMentions.push({
-          platform: 'YouTube',
-          author: sm.author || (isHe ? 'ערוץ סקירה טכנולוגי' : 'Tech Review Channel'),
-          handle: sm.handle || '@YouTubeTech',
-          quote: sm.quote,
-          link: pageDetails.videoUrl || (sm.link && sm.link.includes('youtube.com') ? sm.link : 'https://www.youtube.com'),
-          context: sm.context || (isHe ? 'ניתוח והדגמת וידאו' : 'Video Keynote Analysis'),
-          avatar: ''
-        });
-        continue;
-      }
-
-      // Match against real verified public tech leaders
-      const matchedProfile = resolveVerifiedProfile(sm.handle || sm.author, `${parsed.title} ${rawTitle} ${rawUrl}`);
-      const author = matchedProfile ? matchedProfile.author : (sm.author || 'Aravind Srinivas');
-      const handle = matchedProfile ? matchedProfile.handle : (sm.handle || '@AravSrinivas');
-      const context = matchedProfile ? matchedProfile.context : (sm.context || (isHe ? 'בכיר בתעשיית הטכנולוגיה' : 'Technology Leader'));
-      const avatar = matchedProfile ? matchedProfile.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80';
-      const cleanLink = matchedProfile ? matchedProfile.link : `https://x.com/${handle.replace('@', '')}`;
-
-      verifiedSocialMentions.push({
-        platform: 'X',
-        author,
-        handle,
-        quote: sm.quote,
-        link: cleanLink,
-        context,
-        avatar
-      });
-    }
-  }
+  const analystTakeaway = buildAnalystTakeaway(
+    parsed.analystTakeaway && parsed.analystTakeaway.quote ? parsed.analystTakeaway.quote : '',
+    isHe
+  );
 
   // Check video throttle to ensure videos render only once every 4 hours max per language
   let shouldGenerateVideo = false;
@@ -1094,9 +1043,15 @@ function resolveVerifiedProfile(handleOrName = '', textContext = '') {
     author: parsed.author || (isHe ? 'דסק טכנולוגיה וסייבר' : 'TrendingTech Editorial'),
     featuredImage,
     imageAltText: parsed.title,
+    imageProvider,
+    imageCreditName,
+    imageCreditUrl,
     sources: verifiedSources,
-    socialMentions: verifiedSocialMentions,
-    readingTimeMinutes: parsed.readingTimeMinutes || 4,
+    sourceUrl: rawUrl || (verifiedSources[0] && verifiedSources[0].url) || '',
+    socialMentions: [],
+    analystTakeaway,
+    aiAssisted: true,
+    readingTimeMinutes: parsed.readingTimeMinutes || 3,
     language: isHe ? 'he' : 'en',
     published: true,
     views: 0,
@@ -1272,7 +1227,7 @@ exports.onEnglishArticlePublishedToTelegram = onDocumentWritten(
  * Morning Intelligence Briefing: 08:00 AM Israel Time
  */
 exports.morningTelegramDigest = onSchedule(
-  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY'] },
+  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
   async () => {
     logger.info('[Telegram] Running morning digest scheduled task (08:00 IL)');
     await publishMorningDigest(true);
@@ -1284,7 +1239,7 @@ exports.morningTelegramDigest = onSchedule(
  * Evening Intelligence Digest: 20:00 PM Israel Time
  */
 exports.dailyTelegramDigest = onSchedule(
-  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY'] },
+  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
   async () => {
     logger.info('[Telegram] Running evening digest scheduled task (20:00 IL)');
     await publishDailyDigest(true);
@@ -1296,7 +1251,7 @@ exports.dailyTelegramDigest = onSchedule(
  * Hourly Intelligence Dispatcher: Every hour between 07:00 and 23:00 Israel Time
  */
 exports.hourlyTelegramDispatch = onSchedule(
-  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY'] },
+  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
   async () => {
     logger.info('[Telegram] Running hourly dispatch scheduled task');
     await dispatchHourlyTelegramNews(true);
@@ -1310,7 +1265,7 @@ exports.hourlyTelegramDispatch = onSchedule(
  * onCall: Test sending a custom message or existing article to Telegram
  */
 exports.testTelegramPost = onCall(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, secrets: ['GEMINI_API_KEY'] },
+  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
   async (request) => {
     if (!request.auth || !request.auth.token || request.auth.token.admin !== true) {
       throw new HttpsError('permission-denied', 'Admin authentication required');
@@ -1332,7 +1287,8 @@ exports.testTelegramPost = onCall(
     };
 
     try {
-      const result = await postToTelegramApi(channel, testArticle, isHe, TELEGRAM_BOT_TOKEN);
+      const config = await getTelegramConfig();
+      const result = await postToTelegramApi(channel, testArticle, isHe, config.botToken);
       return { success: true, channel, result };
     } catch (err) {
       logger.error('testTelegramPost error:', err);
@@ -1345,10 +1301,15 @@ exports.testTelegramPost = onCall(
  * onRequest: HTTP Test trigger with admin key (supports morning, evening, hourly, and post actions)
  */
 exports.triggerTelegramPostHttp = onRequest(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true, secrets: ['GEMINI_API_KEY'] },
+  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
-    if (adminKey !== process.env.CARTOON_TEST_ADMIN_KEY && adminKey !== 'trendingtech_admin_secret_2026') {
+    const expectedAdminKey = (process.env.CARTOON_TEST_ADMIN_KEY || '').trim();
+    if (!expectedAdminKey) {
+      logger.warn('[Telegram HTTP] CARTOON_TEST_ADMIN_KEY is not configured.');
+      return res.status(503).json({ error: 'Admin key not configured on server' });
+    }
+    if (adminKey !== expectedAdminKey) {
       return res.status(403).json({ error: 'Unauthorized: Invalid admin key' });
     }
 
@@ -1388,7 +1349,7 @@ exports.triggerTelegramPostHttp = onRequest(
     if (!resolvedImage) {
       try {
         const imgObj = await resolveEditorialArticleImage({
-          title,
+          topic: title,
           category,
           imagePrompt: title
         });
@@ -1410,11 +1371,12 @@ exports.triggerTelegramPostHttp = onRequest(
     };
 
     try {
-      const result = await postToTelegramApi(channel, testArticle, isHe, TELEGRAM_BOT_TOKEN);
+      const config = await getTelegramConfig();
+      const result = await postToTelegramApi(channel, testArticle, isHe, config.botToken);
       const pollData = await generateInteractivePoll(testArticle, isHe);
       let pollRes = null;
       if (pollData && pollData.question) {
-        pollRes = await sendTelegramPoll(channel, pollData, TELEGRAM_BOT_TOKEN);
+        pollRes = await sendTelegramPoll(channel, pollData, config.botToken);
       }
 
       // Record dispatch in telegram_dispatches for admin real-time visibility

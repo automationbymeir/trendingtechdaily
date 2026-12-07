@@ -176,6 +176,19 @@ function buildBaseAppHtml({ title, subtitle, viewKind, emptyHint }) {
       color: var(--muted);
       font-size: 0.85rem;
     }
+    .watchlist-disclaimer {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--badge-bg);
+      line-height: 1.45;
+      padding: 10px 12px;
+    }
+    .watchlist-disclaimer-he {
+      display: block;
+      margin-top: 4px;
+      direction: rtl;
+      text-align: right;
+    }
   </style>
 </head>
 <body>
@@ -215,17 +228,24 @@ function buildBaseAppHtml({ title, subtitle, viewKind, emptyHint }) {
         var q = String(filterText || "").trim().toLowerCase();
 
         if (viewKind === "market-watchlist" && Array.isArray(data.equities)) {
+          var disclaimerEn = data.disclaimer || "For informational purposes only. Does not constitute financial, investment, or trading advice.";
+          var disclaimerHe = data.disclaimerHe || "לצורכי מידע כללי בלבד ואינו מהווה ייעוץ או שיווק השקעות המתחשב בנתונים ובצרכים המיוחדים של כל אדם.";
           var rows = data.equities.filter(function (item) {
             return !q || (item.symbol + " " + item.name + " " + item.sector).toLowerCase().indexOf(q) !== -1;
           });
           if (!rows.length) {
-            resultsEl.innerHTML = '<div class="empty-state">No watchlist tickers match this filter.</div>';
+            resultsEl.innerHTML = '<div class="empty-state">No watchlist tickers match this filter.<div class="watchlist-disclaimer" style="margin-top:10px;border-radius:6px;">' +
+              esc(disclaimerEn) + '<span class="watchlist-disclaimer-he" lang="he">' + esc(disclaimerHe) + '</span></div></div>';
             return;
           }
           resultsEl.innerHTML = '<table><thead><tr><th>Ticker</th><th>Company</th><th>Sector</th><th>Exchange</th></tr></thead><tbody>' +
             rows.map(function (r) {
               return '<tr><td><strong>' + esc(r.symbol) + '</strong></td><td>' + esc(r.name) + '</td><td><span class="badge">' + esc(r.sector) + '</span></td><td>' + esc(r.exchange || "NASDAQ/NYSE") + '</td></tr>';
-            }).join("") + '</tbody></table>';
+            }).join("") +
+            '</tbody><tfoot><tr><td colspan="4" class="watchlist-disclaimer">' +
+            esc(disclaimerEn) +
+            '<span class="watchlist-disclaimer-he" lang="he">' + esc(disclaimerHe) + '</span>' +
+            '</td></tr></tfoot></table>';
           return;
         }
 

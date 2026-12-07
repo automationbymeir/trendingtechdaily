@@ -1,25 +1,80 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-mode="dark">
 <head>
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\/admin(\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
 
-  <meta charset="UTF-8" />
+<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact &amp; Editorial Desk — TrendingTech Daily</title>
   <meta name="description" content="Contact the TrendingTech Daily editorial desk, press inquiries, partnerships, AI tools submissions, and reader support." />
@@ -111,7 +166,7 @@
           <div class="p-3 h-100 rounded" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
             <h2 class="h6 fw-bold mb-2"><i class="bi bi-megaphone-fill text-warning me-2"></i>Partnerships &amp; Media</h2>
             <p class="small text-muted mb-2">Newsletter sponsorships, featured AI tool listings, and partner spotlights.</p>
-            <a href="mailto:info@trendingtechdaily.com" style="font-family:var(--font-mono); font-size:0.85rem;">partnerships@trendingtechdaily.com</a>
+            <a href="mailto:info@trendingtechdaily.com" style="font-family:var(--font-mono); font-size:0.85rem;">info@trendingtechdaily.com</a>
           </div>
         </div>
         <div class="col-md-4">
@@ -139,13 +194,17 @@
             <option value="editorial">Editorial Tip / Press Release</option>
             <option value="ai-tool">Submit an AI Tool</option>
             <option value="sponsorship">Newsletter / Site Sponsorship</option>
-            <option value="support">Reader Support / Correction</option>
+            <option value="support">Reader Support / Editorial Correction</option>
+            <option value="dmca">Copyright / DMCA Takedown / DSA Notice</option>
+            <option value="accessibility">Accessibility Assistance (IS 5568 / WCAG)</option>
+            <option value="privacy">Privacy &amp; Data Subject Rights (GDPR / Amendment 13)</option>
           </select>
         </div>
         <div class="mb-3">
           <label for="contact-message" class="form-label fw-semibold">Message</label>
           <textarea name="message" id="contact-message" class="form-control" rows="5" placeholder="Share details, links, or embargo timelines..." required aria-required="true"></textarea>
         </div>
+        <p class="small text-muted mb-3" style="font-size:0.78rem;">Submitting this form is voluntary and used solely to respond to your inquiry. Data Controller: TrendingTech Daily (Automation by Meir, Tel Aviv, Israel · <code>info@trendingtechdaily.com</code>), stored securely in Google Firebase (US) per our <a href="/privacy">Privacy Policy</a>.</p>
         <button type="submit" class="btn btn-subscribe" id="submitButton">Send Message</button>
         <div id="formStatus" class="mt-3" role="status" aria-live="polite"></div>
       </form>

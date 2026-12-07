@@ -2,7 +2,40 @@
 const functions = require("firebase-functions");
 const admin = require("./admin"); // Import the initialized admin SDK
 const db = require("./db"); // Import the initialized Firestore instance
-// Track email open via tracking pixel
+const ALLOWED_REDIRECT_HOSTS = new Set([
+  "www.trendingtechdaily.com",
+  "trendingtechdaily.com",
+]);
+
+function validateSafeRedirectUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  let candidate = rawUrl.trim();
+  try {
+    if (/^https?%3A%2F%2F/i.test(candidate) || /^%2F/i.test(candidate)) {
+      candidate = decodeURIComponent(candidate).trim();
+    }
+  } catch (_err) {
+    return null;
+  }
+  if (!candidate || /[\r\n\t\0]/.test(candidate)) return null;
+  if (candidate.startsWith("/")) {
+    if (candidate.startsWith("//") || candidate.startsWith("/\\")) {
+      return null;
+    }
+    return `https://www.trendingtechdaily.com${candidate}`;
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
+    if (!ALLOWED_REDIRECT_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+    return parsed.toString();
+  } catch (_err) {
+    return null;
+  }
+}
+
+// Track email open via tracking pixel (only logs open if subscriber granted tracking consent)
 exports.trackOpen = functions.https.onRequest(async (req, res) => {
   const trackingId = req.query.tid;
   
@@ -34,27 +67,28 @@ exports.trackOpen = functions.https.onRequest(async (req, res) => {
   }
 });
 
-// Track link click
+// Track link click (strictly restricted to trendingtechdaily.com destinations)
 exports.trackClick = functions.https.onRequest(async (req, res) => {
   const trackingId = req.query.tid;
-  const url = req.query.url;
-  
-  if (!trackingId || !url) {
-    res.status(400).send("Bad Request: Missing parameters");
+  const rawUrl = req.query.url;
+  const safeUrl = validateSafeRedirectUrl(rawUrl);
+
+  if (!safeUrl) {
+    res.status(400).send("Bad Request: Invalid or disallowed redirect URL");
     return;
   }
-  
+
+  if (!trackingId) {
+    res.redirect(302, safeUrl);
+    return;
+  }
+
   try {
-    // Log link click
-    await logLinkClick(trackingId, url);
-    
-    // Redirect to the target URL
-    res.redirect(decodeURIComponent(url));
+    await logLinkClick(trackingId, safeUrl);
+    res.redirect(302, safeUrl);
   } catch (error) {
     console.error("Error tracking link click:", error);
-    
-    // Still redirect even if there's an error
-    res.redirect(decodeURIComponent(url));
+    res.redirect(302, safeUrl);
   }
 });
 
@@ -323,6 +357,14 @@ async function logEmailOpen(trackingId) {
     }
     
     const trackingData = trackingDoc.data();
+
+    // Respect GDPR / ePrivacy: do not record per-subscriber open pixels without explicit consent
+    if (trackingData.subscriberId) {
+      const subDoc = await db.collection("subscribers").doc(trackingData.subscriberId).get();
+      if (!subDoc.exists || subDoc.data().trackingConsent !== true) {
+        return;
+      }
+    }
     
     // Check if already opened
     if (trackingData.openedAt) {

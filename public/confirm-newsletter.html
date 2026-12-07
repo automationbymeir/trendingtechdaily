@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Confirm Newsletter Subscription - TrendingTech Daily</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+</head>
+<body style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem;">
+  <main id="main-content" style="max-width:520px; width:100%; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:2.25rem; text-align:center;">
+    <div style="font-family:var(--font-display); font-size:1.7rem; font-weight:900; margin-bottom:0.75rem;">
+      TrendingTech<span style="color:var(--accent-red);">Daily</span>
+    </div>
+    <h1 id="confirm-heading" style="font-size:1.35rem; font-weight:800; margin-bottom:0.75rem;">Confirming your subscription…</h1>
+    <p id="confirm-message" class="text-secondary" style="line-height:1.6; margin-bottom:1.5rem;">
+      Verifying your Double Opt-In confirmation token.
+    </p>
+    <a id="confirm-home-btn" href="/" class="btn btn-subscribe">Return to Homepage</a>
+  </main>
+  <script>
+    (async function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token') || '';
+      var lang = (params.get('lang') || '').toLowerCase();
+      var isHe = lang === 'he';
+      if (isHe) {
+        document.documentElement.lang = 'he';
+        document.documentElement.dir = 'rtl';
+        document.title = 'אישור הרשמה לניוזלטר - TrendingTech Daily';
+        document.getElementById('confirm-heading').textContent = 'מאמתים את ההרשמה שלך...';
+        document.getElementById('confirm-message').textContent = 'נא להמתין רגע בזמן אימות הקישור.';
+        var hb = document.getElementById('confirm-home-btn');
+        hb.href = '/he';
+        hb.textContent = 'חזרה לדף הבית';
+      }
+      if (!token) {
+        document.getElementById('confirm-heading').textContent = isHe ? 'קישור אימות חסר' : 'Missing Confirmation Token';
+        document.getElementById('confirm-message').textContent = isHe
+          ? 'הקישור אינו שלם. אנא הירשמו מחדש מדף הניוזלטר.'
+          : 'The confirmation token is missing. Please submit the newsletter form again.';
+        return;
+      }
+      try {
+        var res = await fetch('/confirmNewsletter?format=json&token=' + encodeURIComponent(token));
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok && data.ok !== false) {
+          document.getElementById('confirm-heading').textContent = isHe ? 'ההרשמה אושרה בהצלחה!' : 'Subscription Confirmed!';
+          document.getElementById('confirm-message').textContent = isHe
+            ? 'תודה על האימות הכפול. המהדורה השבועית תישלח אליך מדי יום שישי, ותמיד תוכל/י להסיר עצמך בלחיצה אחת.'
+            : 'Your Double Opt-In confirmation is complete. You will receive the weekly Friday intelligence briefing, and you can unsubscribe in one click anytime.';
+        } else {
+          document.getElementById('confirm-heading').textContent = isHe ? 'הקישור פג תוקף או כבר נוצל' : 'Token Expired or Invalid';
+          document.getElementById('confirm-message').textContent = data.error || (isHe
+            ? 'לא הצלחנו לאמת את הקישור. ניתן להירשם מחדש בדף הניוזלטר.'
+            : 'We could not validate this confirmation link. Please request a fresh link on the Newsletter page.');
+        }
+      } catch (err) {
+        document.getElementById('confirm-heading').textContent = isHe ? 'שגיאת תקשורת' : 'Connection Error';
+        document.getElementById('confirm-message').textContent = isHe
+          ? 'אירעה שגיאה זמנית באימות. אנא נסו לרענן את העמוד.'
+          : 'A temporary network error occurred. Please refresh this page to try again.';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,163 +1,168 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-mode="dark">
 <head>
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\/admin(\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — TrendingTech Daily</title>
-  <meta name="description" content="Privacy Policy for TrendingTech Daily — how we collect, use, and safeguard your personal information."/>
-  <link rel="canonical" href="https://www.trendingtechdaily.com/privacy"/>
-  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/privacy"/>
-  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/privacy"/>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-  <!-- Master Unified Stylesheet -->
-  <link rel="stylesheet" href="/styles.css">
-
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-  <!-- Firebase Scripts -->
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy, Cookie Notice & Your Data Rights (GDPR / CCPA / Israel Amendment 13) — TrendingTech Daily</title>
+  <meta name="description" content="Comprehensive Privacy Policy for TrendingTech Daily covering GDPR, CCPA/CPRA (Do Not Sell or Share / GPC), and Israeli Privacy Protection Law Amendment 13." />
+  <link rel="canonical" href="https://www.trendingtechdaily.com/privacy" />
+  <link rel="alternate" hreflang="en" href="https://www.trendingtechdaily.com/privacy" />
+  <link rel="alternate" hreflang="he" href="https://www.trendingtechdaily.com/he/privacy" />
+  <link rel="alternate" type="text/markdown" href="/privacy.md" />
+  <link rel="ard" href="/.well-known/ard.json" />
+  <link rel="describedby" href="/llms.txt" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
-  <link rel="alternate" type="text/markdown" href="/privacy.md" />
-  <link rel="ard" href="/.well-known/ard.json" />
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <!-- End Google Tag Manager (noscript) -->
-
-
-  <!-- Navbar Placeholder -->
   <div id="navbar-placeholder"></div>
-
-  <!-- Page Content: Privacy Policy -->
-  <main class="container my-5" style="max-width: 860px;">
-    
-    <div class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
+  <main id="main-content" class="container my-5" style="max-width: 900px;">
+    <article class="card p-4 p-md-5" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); box-shadow:var(--shadow-md);">
       <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="badge badge-security">LEGAL & PRIVACY</span>
+        <span class="badge badge-dev">PRIVACY · GDPR · CPRA · AMENDMENT 13</span>
+        <span class="text-muted small" style="font-family:var(--font-mono);">Effective &amp; Last Updated: December 7, 2026</span>
       </div>
+      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.5rem;">Privacy Policy & Data Protection Notice</h1>
+      <div style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
+        
+    <p>This Privacy Policy explains how <strong>TrendingTech Daily</strong> collects, uses, transfers, and protects personal data in compliance with the <strong>EU/UK General Data Protection Regulation (GDPR)</strong>, the <strong>ePrivacy Directive</strong>, the <strong>California Consumer Privacy Act / California Privacy Rights Act (CCPA/CPRA)</strong>, and the <strong>Israeli Protection of Privacy Law, 5741-1981 (including Amendment 13, effective August 2025)</strong>.</p>
 
-      <h1 class="hero-main-title" style="font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.5rem;">Privacy Policy</h1>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">1. Data Controller Identity</h2>
+    <p><strong>Database Controller:</strong> TrendingTech Daily, operated by <strong>Meir Horwitz / Automation by Meir</strong>, Tel Aviv, Israel.<br />
+    <strong>Privacy &amp; Data Protection Contact:</strong> <a href="mailto:info@trendingtechdaily.com">info@trendingtechdaily.com</a> or <a href="/contact">trendingtechdaily.com/contact</a>.</p>
 
-      <div style="font-size: 1.025rem; line-height: 1.8; color: var(--text-secondary);" class="d-flex flex-column gap-3">
-        <p>
-          This Privacy Policy explains how <strong>TrendingTech Daily</strong> collects, uses, and safeguards your personal information. By using our website, you agree to the practices described below.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">2. Personal Data We Collect, Voluntariness &amp; Legal Bases (GDPR Art. 6 &amp; Israel § 11)</h2>
+    <p>Providing personal data is voluntary (not required by statute); if you decline optional data collection, you may still read all public editorial content freely, though personalized features (saved articles, comments, or email newsletters) will not be available.</p>
+    <ul>
+      <li><strong>Account &amp; Profile Data (Contract — GDPR Art. 6(1)(b)):</strong> Email address, optional display name, bio, profile image, saved articles, and reading history when you voluntarily register via Firebase Authentication.</li>
+      <li><strong>Newsletter Subscriptions (Explicit Consent / Double Opt-In — GDPR Art. 6(1)(a) &amp; Israel § 30A):</strong> Email address, selected topics, language preference, confirmation timestamp, and cryptographic unsubscribe token. You are added to recurring dispatches only after clicking the Double Opt-In confirmation link.</li>
+      <li><strong>Comments, Tool Reviews &amp; Contact Inquiries (Contract / Legitimate Interests — Art. 6(1)(b),(f)):</strong> Submitted comment text, review ratings, or contact/DMCA/accessibility messages.</li>
+      <li><strong>Analytics &amp; Advertising Cookies (Prior Opt-In Consent — GDPR Art. 6(1)(a) / ePrivacy Art. 5(3)):</strong> Google Tag Manager (Google Analytics 4) and Google AdSense load <strong>only after you click "Accept All"</strong> in our Cookie Banner and only when <code>Global Privacy Control (GPC)</code> is not active. Essential local-storage preferences (theme mode, consent choice, authentication session) operate on strict necessity.</li>
+      <li><strong>AI Copilot Prompts (User-Initiated Request — Art. 6(1)(b)):</strong> Questions typed into our on-page AI Copilot are sent transiently to Google Cloud Vertex AI / Gemini to generate an answer; do not enter sensitive personal data into chat prompts.</li>
+    </ul>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Information We Collect</h2>
-        <ul style="padding-left:1.25rem;">
-          <li>Personal identifiers (e.g., name, email address) you provide when you sign up or contact us.</li>
-          <li>Usage data, such as pages viewed, time spent on pages, and interaction with our YouTube-powered features.</li>
-          <li>Device and browser information via cookies and similar technologies.</li>
-        </ul>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">3. Sub-Processors &amp; International Transfers</h2>
+    <p>We do not sell subscriber lists to data brokers. We use the following infrastructure processors, primarily hosted in the United States (<code>us-central1</code>), safeguarded under the EU-U.S. Data Privacy Framework (DPF) and Standard Contractual Clauses (SCCs) as well as the Israeli Cross-Border Data Transfer Regulations:</p>
+    <ul>
+      <li><strong>Google Firebase &amp; Google Cloud Platform (USA):</strong> Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, and Vertex AI / Gemini inference.</li>
+      <li><strong>Cloudflare, Inc. (Global Edge):</strong> DNS, TLS encryption, DDoS mitigation, and spam-bot security filtering.</li>
+      <li><strong>Google Workspace / SMTP (USA/EU):</strong> Transactional Double Opt-In and weekly newsletter email delivery.</li>
+      <li><strong>Google Analytics 4 &amp; Google AdSense (USA — Opt-In Only):</strong> Aggregated audience measurement and ad serving when consented via Google Consent Mode v2.</li>
+      <li><strong>TradingView (Market Pages):</strong> Embedded interactive financial charts on <code>/stock-data</code> and <code>/he/shuk-hon</code>.</li>
+    </ul>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">How We Use Your Information</h2>
-        <p>Your information helps us:</p>
-        <ul style="padding-left:1.25rem;">
-          <li>Provide and personalize content, including YouTube-embedded videos.</li>
-          <li>Improve and troubleshoot our website and services.</li>
-          <li>Serve third-party content and advertisements through integrated API services.</li>
-          <li>Share aggregated analytics with our internal teams and external service providers.</li>
-        </ul>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">4. Data Retention</h2>
+    <ul>
+      <li><strong>User Accounts:</strong> Retained until you delete your account in <a href="/profile">your Profile</a> or request deletion.</li>
+      <li><strong>Newsletter Records:</strong> Unconfirmed Double Opt-In tokens expire after 48 hours; active subscriptions remain until you click one-click Unsubscribe.</li>
+      <li><strong>Cookie Consent Choice:</strong> Stored locally in your browser for 180 days (6 months) and revocable anytime via <em>Cookie Settings</em> in the footer.</li>
+    </ul>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Use of YouTube API Services</h2>
-        <p>
-          We use YouTube API Services to embed and recommend videos. Our use of YouTube API is governed by the <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener" style="color:var(--accent-red); font-weight:700;">YouTube API Services Terms</a>. By viewing videos on our site, you consent to this integration.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;" id="your-rights">5. Your Privacy Rights &amp; Self-Service Deletion (GDPR, Israel Amendment 13 &amp; CCPA/CPRA)</h2>
+    <ul>
+      <li><strong>Self-Service Export &amp; Account Deletion:</strong> Signed-in users can download a complete JSON archive of their data (<em>"Export My Data"</em>) or permanently erase their account and Firestore records (<em>"Delete Account &amp; Data"</em>) directly on <a href="/profile">trendingtechdaily.com/profile</a>.</li>
+      <li><strong>GDPR &amp; Israeli Statutory Rights (§§ 13–14):</strong> Right of access/inspection, rectification, erasure ("right to be forgotten"), restriction, data portability, objection, and withdrawal of consent at any time without affecting prior lawful processing. You also have the right to lodge a complaint with your local EU Data Protection Authority or the <strong>Israeli Privacy Protection Authority (הרשות להגנת הפרטיות)</strong>.</li>
+      <li><strong>California Residents (CCPA/CPRA — "Do Not Sell or Share My Personal Information"):</strong> Under CPRA, third-party personalized advertising cookies (Google AdSense) may constitute "sharing" for cross-context behavioral advertising. By default, ad personalization is <strong>denied</strong> unless you opt in, we automatically honor browser <strong>Global Privacy Control (<code>navigator.globalPrivacyControl</code>)</strong> signals, and you can opt out at any time by clicking <a href="#cookie-settings" onclick="window.openCookieSettings && window.openCookieSettings(); return false;">Cookie Settings</a> and selecting <em>"Reject Non-Essential"</em>. We do not discriminate against users exercising privacy rights.</li>
+    </ul>
 
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Third-Party Content and Advertising</h2>
-        <p>
-          We allow third parties (e.g., advertising networks) to serve content, including ads, on our site. These partners may use cookies or similar technologies to collect information about your usage of our site and other websites.
-        </p>
-
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Cookies and Similar Technologies</h2>
-        <p>
-          We and our third-party partners may store or access information on your device through cookies, web beacons, and similar technologies to provide, analyze, and improve our services. You can manage or disable cookies via your browser settings; however, some features may not function properly without cookies.
-        </p>
-
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Information Sharing</h2>
-        <p>We may share your information with:</p>
-        <ul style="padding-left:1.25rem;">
-          <li><strong>Internal teams:</strong> for analytics, support, and website maintenance.</li>
-          <li><strong>Service providers:</strong> such as hosting, analytics, and advertising partners.</li>
-          <li><strong>Legal authorities:</strong> if required by law or to protect our rights.</li>
-        </ul>
-
-        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:1rem;">Your Rights</h2>
-        <p>
-          You have the right to access, update, or delete your personal information at any time. To exercise these rights or for any questions, please contact us at <a href="mailto:info@trendingtechdaily.com" style="color:var(--accent-red); font-weight:700;">info@trendingtechdaily.com</a> or via our <a href="/contact.html" style="color:var(--accent-red); font-weight:700;">contact page</a>.
-        </p>
-
-        <p class="text-muted small mt-2">
-          For more information on how Google handles your data, please refer to the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:underline;">Google Privacy Policy</a>.
-        </p>
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--text-main); margin-top:1rem;">6. Children's Privacy</h2>
+    <p>TrendingTech Daily is intended for professional and general tech audiences and is not directed to children under 16 in the EEA/UK or under 13 elsewhere (COPPA). If we learn personal data of a minor was submitted without authorization, we delete it promptly upon notice to <a href="mailto:info@trendingtechdaily.com">info@trendingtechdaily.com</a>.</p>
+  
       </div>
-
-      <div class="mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="text-muted small" style="font-family:var(--font-mono);">
-            <i class="bi bi-shield-check me-1" style="color:#10B981;"></i> Last Updated: 2026
-          </div>
-          <a href="/" class="btn btn-secondary btn-sm">← Back to Homepage</a>
+      <div class="mt-4 pt-4 border-top d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color:var(--border-color) !important;">
+        <div class="text-muted small" style="font-family:var(--font-mono);">
+          TrendingTech Daily · Operated by Automation by Meir (Tel Aviv, Israel) · info@trendingtechdaily.com
         </div>
+        <a href="/" class="btn btn-secondary btn-sm">← Back to Homepage</a>
       </div>
-    </div>
-
+    </article>
   </main>
-
-  <!-- Persistent Audio Dock (Real Podcast) -->
-  <div class="podcast-dock" role="region" aria-label="Audio Player">
-    <div class="container dock-inner">
-      <div class="dock-track-info">
-        <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
-        <div class="dock-meta">
-          <div class="dock-title">Lex Fridman Podcast #419 — Sam Altman: OpenAI, GPT-5 & AGI</div>
-          <div class="dock-sub">Lex Fridman &amp; Sam Altman · 2 hr 18 min</div>
-        </div>
-      </div>
-      <div class="dock-controls">
-        <div class="dock-progress"><div class="dock-progress-bar" style="width:35%;"></div></div>
-        <a href="https://open.spotify.com/episode/5dKfZ1i9u9H9Gk5W0f1cQY" target="_blank" rel="noopener" class="dock-play-btn" aria-label="Play on Spotify"><i class="bi bi-play-fill"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer Placeholder -->
   <div id="footer-placeholder"></div>
-
-  <!-- Scripts -->
-  <script src="/js/config.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js"></script>
-  <script src="/js/app-base.js"></script>
-  <script src="/js/webmcp.js"></script>
+  <script src="/js/config.js?v=20261207_1"></script>
+  <script src="/js/auth.js?v=20261207_1"></script>
+  <script src="/js/nav-loader.js?v=20261207_1"></script>
+  <script src="/js/app-base.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261207_1"></script>
 </body>
 </html>

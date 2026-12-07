@@ -1,9 +1,13 @@
-// he-cookie-consent.js — Hebrew version
+// he-cookie-consent.js — Hebrew Google Consent Mode v2 + GPC + CNIL/EDPB Symmetric Controls
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'cookie_consent';
-  var EXPIRY_DAYS = 365;
+  var EXPIRY_DAYS = 180;
+
+  function isGpcEnabled() {
+    try { return !!(navigator && navigator.globalPrivacyControl); } catch (e) { return false; }
+  }
 
   function getConsent() {
     try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
@@ -19,62 +23,161 @@
   function isExpired() {
     try {
       var ts = parseInt(localStorage.getItem(STORAGE_KEY + '_ts') || '0', 10);
-      if (!ts) return false;
+      if (!ts) return true;
       return (Date.now() - ts) > EXPIRY_DAYS * 24 * 60 * 60 * 1000;
     } catch (e) { return false; }
   }
 
-  function removeBanner(banner) {
-    banner.style.animation = 'cookie-slide-down 0.3s ease-in forwards';
-    setTimeout(function () {
-      if (banner.parentNode) banner.parentNode.removeChild(banner);
-    }, 300);
+  function applyDeniedConsent() {
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        ad_storage: 'denied',
+        analytics_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+    }
+    if (window.dataLayer) {
+      window.dataLayer.push({ event: 'cookie_consent_updated', consent_type: 'necessary', gpc: isGpcEnabled() });
+    }
   }
 
-  function createBanner() {
+  function applyGrantedConsent() {
+    if (isGpcEnabled()) {
+      applyDeniedConsent();
+      return;
+    }
+    if (typeof window.__ttdLoadConsentedTags === 'function') {
+      window.__ttdLoadConsentedTags();
+    } else if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+    }
+    if (window.dataLayer) {
+      window.dataLayer.push({ event: 'cookie_consent_updated', consent_type: 'all', gpc: false });
+    }
+  }
+
+  function removeBanner(banner) {
+    if (!banner) return;
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+      return;
+    }
+    banner.style.animation = 'cookie-slide-down 0.25s ease-in forwards';
+    setTimeout(function () {
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+    }, 260);
+  }
+
+  function createBanner(forceOpen) {
+    var existing = document.getElementById('cookie-consent-banner');
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+
+    var gpcActive = isGpcEnabled();
     var banner = document.createElement('div');
     banner.id = 'cookie-consent-banner';
     banner.setAttribute('role', 'dialog');
-    banner.setAttribute('aria-live', 'polite');
-    banner.setAttribute('aria-label', 'הסכמה לעוגיות');
+    banner.setAttribute('aria-modal', 'false');
+    banner.setAttribute('dir', 'rtl');
+    banner.setAttribute('aria-label', 'העדפות עוגיות ופרטיות');
+
+    var gpcNotice = gpcActive
+      ? '<br><span class="cookie-gpc-badge">זוהה אות Global Privacy Control (GPC) בדפדפן — עוגיות אנליטיקה ופרסום כבויות כברירת מחדל.</span>'
+      : '';
 
     banner.innerHTML =
       '<p class="cookie-text">' +
-        'אנו משתמשים בעוגיות כדי לשפר את חוויית הגלישה שלכם ולנתח את תנועת האתר. ' +
-        'בלחיצה על "קבל הכל" אתם מסכימים לשימוש שלנו בעוגיות. ' +
-        '<a href="/he/privacy">מדיניות פרטיות</a>' +
+        'אנו משתמשים בעוגיות הכרחיות לתפעול האתר וכן, בכפוף להסכמתכם מראש בלבד, בעוגיות לא-הכרחיות לצורכי ' +
+        '<strong>ניתוח תנועה וסטטיסטיקה (Google Analytics)</strong> ו<strong>הצגת פרסומות ומדידתן (Google AdSense)</strong>. ' +
+        'ניתן לשנות את הבחירה בכל עת דרך "הגדרות עוגיות" בתחתית האתר. ' +
+        '<a href="/he/privacy">מדיניות פרטיות ואי-מכירת מידע</a>' +
+        gpcNotice +
       '</p>' +
       '<div class="cookie-actions">' +
+        '<button id="cookie-btn-necessary" type="button">דחה לא-הכרחיות</button>' +
         '<button id="cookie-btn-accept" type="button">קבל הכל</button>' +
-        '<button id="cookie-btn-necessary" type="button">הכרחיים בלבד</button>' +
       '</div>';
 
     document.body.appendChild(banner);
 
-    document.getElementById('cookie-btn-accept').addEventListener('click', function () {
-      setConsent('all');
-      removeBanner(banner);
-      if (window.dataLayer) {
-        window.dataLayer.push({ event: 'cookie_consent', consent_type: 'all' });
+    var acceptBtn = document.getElementById('cookie-btn-accept');
+    var rejectBtn = document.getElementById('cookie-btn-necessary');
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', function () {
+        if (isGpcEnabled()) {
+          setConsent('necessary');
+          applyDeniedConsent();
+        } else {
+          setConsent('all');
+          applyGrantedConsent();
+        }
+        removeBanner(banner);
+      });
+    }
+
+    if (rejectBtn) {
+      rejectBtn.addEventListener('click', function () {
+        setConsent('necessary');
+        applyDeniedConsent();
+        removeBanner(banner);
+      });
+    }
+
+    banner.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && forceOpen) {
+        removeBanner(banner);
       }
     });
 
-    document.getElementById('cookie-btn-necessary').addEventListener('click', function () {
-      setConsent('necessary');
-      removeBanner(banner);
-      if (window.dataLayer) {
-        window.dataLayer.push({ event: 'cookie_consent', consent_type: 'necessary' });
-      }
-    });
+    if (forceOpen && rejectBtn) {
+      rejectBtn.focus();
+    }
   }
 
+  window.openCookieSettings = function () {
+    createBanner(true);
+  };
+
   function init() {
+    var gpc = isGpcEnabled();
     var consent = getConsent();
-    if (consent && !isExpired()) return;
-    if (isExpired()) {
-      try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY + '_ts'); } catch (e) {}
+
+    if (consent && isExpired()) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY + '_ts');
+      } catch (e) {}
+      consent = null;
     }
-    createBanner();
+
+    if (gpc) {
+      if (consent !== 'necessary') {
+        setConsent('necessary');
+      }
+      applyDeniedConsent();
+      return;
+    }
+
+    if (consent === 'all') {
+      applyGrantedConsent();
+      return;
+    }
+
+    if (consent === 'necessary') {
+      applyDeniedConsent();
+      return;
+    }
+
+    createBanner(false);
   }
 
   if (document.readyState === 'loading') {

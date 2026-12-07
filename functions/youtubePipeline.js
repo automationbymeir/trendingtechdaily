@@ -27,11 +27,10 @@ const SERVE_URL = "https://remotionlambda-useast1-di0xuqpokc.s3.us-east-1.amazon
 const FUNCTION_NAME = "remotion-render-4-0-452-mem3008mb-disk2048mb-900sec";
 const REGION = "us-east-1";
 
-// Instagram Graph API Constants
-const IG_USER_ID = "17841427939019963";
-// This is the never-expiring Page Token generated via the Meta API
-const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN || "EAAXSLPA21hsBRRWf4ghtkTz0abnZB6udl8oYMt5NO2bai1ZC5w2YEBHMZCeaI2ZCn1FEuzsPEVfetoTuhxglj7lH546HgMaSvryvilWR3zu1nMCCGdFNX65PZBVg2yZCDEsA9pB9WoQzMtt3MaAUqJseJMT0lkvyAtflgjTjRC1AyWZBfeEao3rhGwJLzqdgAZDZD";
-const FB_ACCESS_TOKEN = process.env.FB_ACCESS_TOKEN || "EAAXSLPA21hsBRUr8IQQ4nZAf6UB8ZAKLZBvjcquADMp7CTWxSNvdwwxsPrtNpfVMI9Wxhr3j9DKJVh0dtmigHiiMLh4UBNOuSabzzp9080MyrNZCJcQF2vh8QhTr04PXvTITMcypn8HTIMxDmDvgMr3oZAk63Yk6b41Rusvr2ZB40KBaxjOnVzhV8EqahZBT0az2gZDZD";
+// Instagram & Facebook Graph API Constants (tokens strictly from environment variables)
+const IG_USER_ID = process.env.IG_USER_ID || "17841427939019963";
+const getIgAccessToken = () => (process.env.IG_ACCESS_TOKEN || "").trim();
+const getFbAccessToken = () => (process.env.FB_ACCESS_TOKEN || "").trim();
 
 
 // AWS credentials for Remotion Client
@@ -377,14 +376,17 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
       logger.warn(`Audio synthesis warning: ${ttsErr.message}`);
     }
 
-    // Dynamic scene 2 B-roll clip if available from Pexels
+    // Dynamic scene 2 & scene 3 visuals from Pexels b-roll or owned schematic illustration
     const scene2Media = (bRollClips && bRollClips.length > 0 && bRollClips[0].url)
       ? bRollClips[0].url
       : archetype.scene2Video;
+    const scene3Media = (bRollClips && bRollClips.length > 1 && bRollClips[1].url)
+      ? bRollClips[1].url
+      : 'generated_illustrations/omni_tpu_v6_schematic.jpg';
 
     // ── BUILD 4-SCENE VIRAL REEL PROPS ──────────────────────────────
     const scenes = [
-      // Scene 1: The Breaking Hook (Authentic Publisher Image)
+      // Scene 1: The Breaking Hook (Licensed Editorial Image)
       {
         videoSrc: imageUrl,
         audioSrc: audioScene1 || (isHe ? "he_scene1.mp3" : "en_scene1.mp3"),
@@ -406,15 +408,15 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
         mediaBadge: archetype.scene2Badge,
         highlightWords: isHe ? ['ביצועים', 'מערכת', 'פיתוח', 'נתונים'] : ['Architecture', 'System', 'Data', 'Security']
       },
-      // Scene 3: The 3D Technical Schematic
+      // Scene 3: Topic-Matched B-Roll or Owned Technical Schematic
       {
-        videoSrc: 'real_google_tpu_v6e.png',
+        videoSrc: scene3Media,
         audioSrc: audioScene3 || (isHe ? "he_scene3.mp3" : "en_scene3.mp3"),
         durationFrames: 280, // ~9.3s
         headline: isHe ? 'ארכיטקטורה ופירוט הנדסי' : 'Architecture & Blueprint',
         subtext: scene3Script,
         statBadge: isHe ? 'BLUEPRINT // שרטוט טכנולוגי' : 'BLUEPRINT // 3D SCHEMATIC',
-        mediaBadge: isHe ? 'סכמה הנדסית // GEMINI OMNI 1.1' : 'SCHEMATIC BLUEPRINT // GEMINI OMNI 1.1',
+        mediaBadge: isHe ? 'סכמה הנדסית // TRENDINGTECH LAB' : 'SCHEMATIC BLUEPRINT // TRENDINGTECH LAB',
         highlightWords: isHe ? ['ארכיטקטורה', 'מבנה', 'טכנולוגיה'] : ['Blueprint', 'Logic', 'Network']
       },
       // Scene 4: Global Deployment & Call-to-Action
@@ -519,7 +521,10 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
 
       logger.info("Uploading to YouTube Shorts...");
       const pexelsCredits = buildAttribution(bRollClips);
-      const ytDescription = `${summary}\n\nFull Article: ${articleUrl}\n\n📩 Subscribe to our Weekly Newsletter: https://www.trendingtechdaily.com/profile.html\n\nRead more at TrendingTechDaily.com!\n#TechNews #Shorts #TrendingTechDaily${pexelsCredits ? `\n\n${pexelsCredits}` : ''}`;
+      const syntheticDisclosure = isHe
+        ? "🤖 גילוי נאות: וידאו וקריינות בסיוע בינה מלאכותית (AI-assisted video & narration)"
+        : "🤖 Disclosure: AI-assisted video & narration";
+      const ytDescription = `${summary}\n\nFull Article: ${articleUrl}\n\n📩 Subscribe to our Weekly Newsletter: https://www.trendingtechdaily.com/profile.html\n\n${syntheticDisclosure}${pexelsCredits ? `\n\n${pexelsCredits}` : ''}\n\nRead more at TrendingTechDaily.com!\n#TechNews #Shorts #TrendingTechDaily`;
       const uploadRes = await youtube.videos.insert({
         part: ['snippet', 'status'],
         requestBody: {
@@ -532,6 +537,7 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
           status: {
             privacyStatus: 'public',
             selfDeclaredMadeForKids: false,
+            containsSyntheticMedia: true,
           },
         },
         media: {
@@ -581,159 +587,190 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
     let instagramHighlightId = null;
     let instagramHighlightUrl = null;
     
-    try {
-      const caption = `${title}\n\n${summary}\n\nRead more at: ${articleUrl}\n\n📩 Weekly Newsletter: https://www.trendingtechdaily.com/profile.html\n\n#TechNews #TrendingTechDaily`;
-      
-      const uploadToInstagram = async (mediaType, videoUrlToUpload, captionText, coverUrlArg) => {
-        logger.info(`Starting Instagram ${mediaType} Upload...`);
-        const payload = {
-          media_type: mediaType,
-          video_url: videoUrlToUpload,
-          access_token: IG_ACCESS_TOKEN
+    const igAccessToken = getIgAccessToken();
+    if (!igAccessToken) {
+      logger.warn("IG_ACCESS_TOKEN not configured in process.env; skipping Instagram upload.");
+    } else {
+      try {
+        const igPexelsCredits = buildAttribution(bRollClips);
+        const igSyntheticDisclosure = isHe
+          ? "🤖 גילוי נאות: וידאו וקריינות בסיוע בינה מלאכותית (AI-assisted video & narration)"
+          : "🤖 Disclosure: AI-assisted video & narration";
+        const caption = `${title}\n\n${summary}\n\nRead more at: ${articleUrl}\n\n📩 Weekly Newsletter: https://www.trendingtechdaily.com/profile.html${igPexelsCredits ? `\n\n${igPexelsCredits}` : ''}\n\n${igSyntheticDisclosure}\n\n#TechNews #TrendingTechDaily`;
+        
+        const uploadToInstagram = async (mediaType, videoUrlToUpload, captionText, coverUrlArg) => {
+          logger.info(`Starting Instagram ${mediaType} Upload...`);
+          const payload = {
+            media_type: mediaType,
+            video_url: videoUrlToUpload,
+            access_token: igAccessToken
+          };
+          if (captionText) payload.caption = captionText;
+          if (coverUrlArg && mediaType === 'REELS') {
+            payload.cover_url = coverUrlArg;
+          }
+          
+          const createContainerRes = await fetch(`https://graph.facebook.com/v20.0/${IG_USER_ID}/media`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const containerData = await createContainerRes.json();
+          if (containerData.error) throw new Error(`IG Container Error: ${JSON.stringify(containerData.error)}`);
+          
+          const creationId = containerData.id;
+          let igStatus = "IN_PROGRESS";
+          let igAttempts = 0;
+          while (igStatus === "IN_PROGRESS" && igAttempts < 30) {
+            igAttempts++;
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            const statusRes = await fetch(`https://graph.facebook.com/v20.0/${creationId}?fields=status_code&access_token=${igAccessToken}`);
+            const statusData = await statusRes.json();
+            if (statusData.error) throw new Error(`IG Status Error: ${JSON.stringify(statusData.error)}`);
+            igStatus = statusData.status_code;
+          }
+
+          if (igStatus !== "FINISHED") throw new Error(`IG Processing failed or timed out. Last status: ${igStatus}`);
+
+          const publishRes = await fetch(`https://graph.facebook.com/v20.0/${IG_USER_ID}/media_publish`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ creation_id: creationId, access_token: igAccessToken })
+          });
+          const publishData = await publishRes.json();
+          if (publishData.error) throw new Error(`IG Publish Error: ${JSON.stringify(publishData.error)}`);
+          
+          return publishData.id;
         };
-        if (captionText) payload.caption = captionText;
-        // IG Reels accept a custom `cover_url` (1080×1920 PNG). Stories
-        // ignore this field — covers are pulled from the video itself.
-        if (coverUrlArg && mediaType === 'REELS') {
-          payload.cover_url = coverUrlArg;
-        }
-        
-        const createContainerRes = await fetch(`https://graph.facebook.com/v20.0/${IG_USER_ID}/media`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+
+        // Upload Reel (with custom cover_url if available)
+        instagramPostId = await uploadToInstagram("REELS", videoUrl, caption, coverUrl);
+        instagramUrl = `https://www.instagram.com/reel/${instagramPostId}/`;
+        logger.info(`Successfully published Reel to Instagram! Post ID: ${instagramPostId}`);
+
+        // Upload Story (cover_url not supported for Stories)
+        instagramHighlightId = await uploadToInstagram("STORIES", highlightVideoUrl, null);
+        instagramHighlightUrl = `https://www.instagram.com/stories/${IG_USER_ID}/${instagramHighlightId}/`;
+        logger.info(`Successfully published Story to Instagram! Post ID: ${instagramHighlightId}`);
+
+        // Update Firestore with Instagram info
+        await after.ref.update({
+          instagramPostId,
+          instagramUrl,
+          instagramHighlightId,
+          instagramHighlightUrl
         });
-        const containerData = await createContainerRes.json();
-        if (containerData.error) throw new Error(`IG Container Error: ${JSON.stringify(containerData.error)}`);
-        
-        const creationId = containerData.id;
-        let igStatus = "IN_PROGRESS";
-        let igAttempts = 0;
-        while (igStatus === "IN_PROGRESS" && igAttempts < 30) {
-          igAttempts++;
-          await new Promise(resolve => setTimeout(resolve, 5000));
-          const statusRes = await fetch(`https://graph.facebook.com/v20.0/${creationId}?fields=status_code&access_token=${IG_ACCESS_TOKEN}`);
-          const statusData = await statusRes.json();
-          if (statusData.error) throw new Error(`IG Status Error: ${JSON.stringify(statusData.error)}`);
-          igStatus = statusData.status_code;
-        }
 
-        if (igStatus !== "FINISHED") throw new Error(`IG Processing failed or timed out. Last status: ${igStatus}`);
-
-        const publishRes = await fetch(`https://graph.facebook.com/v20.0/${IG_USER_ID}/media_publish`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ creation_id: creationId, access_token: IG_ACCESS_TOKEN })
-        });
-        const publishData = await publishRes.json();
-        if (publishData.error) throw new Error(`IG Publish Error: ${JSON.stringify(publishData.error)}`);
-        
-        return publishData.id;
-      };
-
-      // Upload Reel (with custom cover_url if available)
-      instagramPostId = await uploadToInstagram("REELS", videoUrl, caption, coverUrl);
-      instagramUrl = `https://www.instagram.com/reel/${instagramPostId}/`;
-      logger.info(`Successfully published Reel to Instagram! Post ID: ${instagramPostId}`);
-
-      // Upload Story (cover_url not supported for Stories)
-      instagramHighlightId = await uploadToInstagram("STORIES", highlightVideoUrl, null);
-      instagramHighlightUrl = `https://www.instagram.com/stories/${IG_USER_ID}/${instagramHighlightId}/`;
-      logger.info(`Successfully published Story to Instagram! Post ID: ${instagramHighlightId}`);
-
-      // Update Firestore with Instagram info
-      await after.ref.update({
-        instagramPostId,
-        instagramUrl,
-        instagramHighlightId,
-        instagramHighlightUrl
-      });
-
-    } catch (igError) {
-      logger.error("Failed to upload to Instagram (but YouTube succeeded):", igError);
+      } catch (igError) {
+        logger.error("Failed to upload to Instagram (but YouTube succeeded):", igError);
+      }
     }
     
+    // Unsplash attribution helper for Facebook & Twitter/X posts
+    const isUnsplashPhoto = article.imageProvider === 'unsplash' ||
+      (article.featuredImage && String(article.featuredImage).includes('unsplash.com'));
+    const unsplashCreditName = article.imageCreditName || 'Unsplash Contributor';
+    const unsplashCreditUrl = article.imageCreditUrl || 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral';
+
     // --- Facebook Upload Step ---
     let facebookPostId = null;
     let facebookUrl = null;
 
-    try {
-      logger.info(`Starting Facebook Page Upload...`);
-      // The caption for Facebook
-      const fbCaption = `${title}\n\n${summary}\n\nRead more at: ${articleUrl}\n\n📩 Subscribe to our Weekly Newsletter: https://www.trendingtechdaily.com/profile.html\n\n#TechNews #TrendingTechDaily`;
-      
-      const fbRes = await fetch(`https://graph.facebook.com/v20.0/1015383948335262/photos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          url: article.featuredImage, // Use the article's featured image
-          message: fbCaption,
-          // Using FB_ACCESS_TOKEN
-          access_token: FB_ACCESS_TOKEN
-        })
-      });
-      const fbData = await fbRes.json();
-      
-      if (fbData.error) {
-        throw new Error(`Facebook API Error: ${JSON.stringify(fbData.error)}`);
+    const fbAccessToken = getFbAccessToken();
+    if (!fbAccessToken) {
+      logger.warn("FB_ACCESS_TOKEN not configured in process.env; skipping Facebook Page upload.");
+    } else if (!article.featuredImage) {
+      logger.info("No featuredImage on article; skipping Facebook photo post.");
+    } else {
+      try {
+        logger.info(`Starting Facebook Page Upload...`);
+        const fbPhotoCredit = isUnsplashPhoto
+          ? `\n\n📷 Photo by ${unsplashCreditName} on Unsplash (${unsplashCreditUrl})`
+          : '';
+        const fbCaption = `${title}\n\n${summary}\n\nRead more at: ${articleUrl}\n\n📩 Subscribe to our Weekly Newsletter: https://www.trendingtechdaily.com/profile.html${fbPhotoCredit}\n\n#TechNews #TrendingTechDaily`;
+        
+        const fbRes = await fetch(`https://graph.facebook.com/v20.0/1015383948335262/photos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: article.featuredImage,
+            message: fbCaption,
+            access_token: fbAccessToken
+          })
+        });
+        const fbData = await fbRes.json();
+        
+        if (fbData.error) {
+          throw new Error(`Facebook API Error: ${JSON.stringify(fbData.error)}`);
+        }
+        
+        facebookPostId = fbData.post_id || fbData.id;
+        const actualPostId = facebookPostId.includes('_') ? facebookPostId.split('_')[1] : facebookPostId;
+        facebookUrl = `https://www.facebook.com/1015383948335262/posts/${actualPostId}`;
+        logger.info(`Successfully published to Facebook Page! Post ID: ${facebookPostId}`);
+
+        await after.ref.update({
+          facebookPostId,
+          facebookUrl
+        });
+
+      } catch (fbError) {
+        logger.error("Failed to upload to Facebook:", fbError);
       }
-      
-      facebookPostId = fbData.post_id || fbData.id;
-      // Extract the actual post ID if it's formatted as PAGEID_POSTID
-      const actualPostId = facebookPostId.includes('_') ? facebookPostId.split('_')[1] : facebookPostId;
-      facebookUrl = `https://www.facebook.com/1015383948335262/posts/${actualPostId}`;
-      logger.info(`Successfully published to Facebook Page! Post ID: ${facebookPostId}`);
-
-      await after.ref.update({
-        facebookPostId,
-        facebookUrl
-      });
-
-    } catch (fbError) {
-      logger.error("Failed to upload to Facebook:", fbError);
     }
 
     // --- Twitter/X Upload Step ---
     let twitterPostId = null;
     let twitterUrl = null;
 
-    try {
-      logger.info(`Starting Twitter/X Upload...`);
-      const { TwitterApi } = require('twitter-api-v2');
-      const twitterClient = new TwitterApi({
-        appKey: "3qpmck4wIjnMnoqLhOp9hkUNs",
-        appSecret: "CyfP96Ceqm93maueEIwyw2NPy5i1p4FwYZj3EaPJG8MNxlCM5I",
-        accessToken: "2050160798597517312-HbAYRFFAgqgJXN2rJfeBVRN8k3lOsQ",
-        accessSecret: "rJ4b8pDX1xt0KArDGvnGUJhIjsSuTLveZkYS45IYps3r8"
-      });
+    const twAppKey = (process.env.TWITTER_APP_KEY || process.env.TWITTER_API_KEY || '').trim();
+    const twAppSecret = (process.env.TWITTER_APP_SECRET || process.env.TWITTER_API_SECRET || '').trim();
+    const twAccessToken = (process.env.TWITTER_ACCESS_TOKEN || '').trim();
+    const twAccessSecret = (process.env.TWITTER_ACCESS_SECRET || '').trim();
 
-      // Twitter character limit is 280.
-      // We will create a short caption with the title and the link.
-      let twitterCaption = `${title}\n\nRead more at: ${articleUrl}\n\n📩 Newsletter: https://www.trendingtechdaily.com/profile.html\n\n#TechNews`;
-      
-      // Download image into a buffer
-      const imageRes = await fetch(article.featuredImage);
-      const imageBuffer = await imageRes.buffer();
+    if (!twAppKey || !twAppSecret || !twAccessToken || !twAccessSecret) {
+      logger.warn("Twitter/X OAuth credentials missing from process.env; skipping Twitter/X upload.");
+    } else {
+      try {
+        logger.info(`Starting Twitter/X Upload...`);
+        const { TwitterApi } = require('twitter-api-v2');
+        const twitterClient = new TwitterApi({
+          appKey: twAppKey,
+          appSecret: twAppSecret,
+          accessToken: twAccessToken,
+          accessSecret: twAccessSecret
+        });
 
-      // Upload media to Twitter via v1.1
-      const mediaId = await twitterClient.v1.uploadMedia(imageBuffer, { mimeType: 'image/jpeg' });
+        // Build tweet text within 280 chars; only attach raw Unsplash photo when photographer credit is included
+        const twCreditSuffix = isUnsplashPhoto ? `\n📷 Photo by ${unsplashCreditName} on Unsplash` : '';
+        const twBodySuffix = `\n\nRead more: ${articleUrl}${twCreditSuffix}\n#TechNews`;
+        const maxTitleLen = Math.max(40, 275 - twBodySuffix.length);
+        const safeTitle = title.length > maxTitleLen ? `${title.slice(0, maxTitleLen - 1)}…` : title;
+        const twitterCaption = `${safeTitle}${twBodySuffix}`;
 
-      // Post to Twitter with media
-      const { data: createdTweet } = await twitterClient.v2.tweet({
-        text: twitterCaption,
-        media: { media_ids: [mediaId] }
-      });
-      
-      twitterPostId = createdTweet.id;
-      twitterUrl = `https://twitter.com/TrendingTechD/status/${twitterPostId}`;
-      logger.info(`Successfully published to Twitter/X! Post ID: ${twitterPostId}`);
+        let tweetPayload = { text: twitterCaption };
+        if (article.featuredImage && (!isUnsplashPhoto || unsplashCreditName)) {
+          const imageRes = await fetch(article.featuredImage);
+          if (imageRes.ok) {
+            const imageBuffer = await imageRes.buffer();
+            const mediaId = await twitterClient.v1.uploadMedia(imageBuffer, { mimeType: 'image/jpeg' });
+            tweetPayload.media = { media_ids: [mediaId] };
+          }
+        }
 
-      await after.ref.update({
-        twitterPostId,
-        twitterUrl
-      });
-    } catch (twitterError) {
-      logger.error("Failed to upload to Twitter/X:", twitterError);
+        const { data: createdTweet } = await twitterClient.v2.tweet(tweetPayload);
+        
+        twitterPostId = createdTweet.id;
+        twitterUrl = `https://twitter.com/TrendingTechD/status/${twitterPostId}`;
+        logger.info(`Successfully published to Twitter/X! Post ID: ${twitterPostId}`);
+
+        await after.ref.update({
+          twitterPostId,
+          twitterUrl
+        });
+      } catch (twitterError) {
+        logger.error("Failed to upload to Twitter/X:", twitterError);
+      }
     }
 
     // --- Website Stories Upload Step ---

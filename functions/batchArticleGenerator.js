@@ -16,39 +16,82 @@ const GEMINI_PRIMARY_MODEL = 'gemini-3.8-flash';
 const BATCH_JOBS_COLLECTION = 'batchJobs';
 const BATCH_SIZE = 24; // one article per hour of the day
 
+function truncateWords(str, maxWords = 10) {
+  const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return words.slice(0, maxWords).join(' ') + '…';
+}
+
+function normalizeTopicEntry(entry, idx = 0) {
+  if (entry && typeof entry === 'object') {
+    return {
+      topic: String(entry.topic || entry.title || `trending technology topic ${idx + 1}`),
+      url: String(entry.url || ''),
+      publisher: String(entry.publisher || ''),
+      author: entry.author ? String(entry.author) : null,
+    };
+  }
+  return {
+    topic: String(entry || `trending technology topic ${idx + 1}`),
+    url: '',
+    publisher: '',
+    author: null,
+  };
+}
+
+function normalizeAnalystTakeaway(raw) {
+  const quote = raw && typeof raw === 'object' && typeof raw.quote === 'string'
+    ? raw.quote.trim()
+    : '';
+  if (!quote) return null;
+  return {
+    author: 'TrendingTech Analyst Desk',
+    role: 'Industry Impact Assessment',
+    quote,
+  };
+}
+
 // ---------------------------------------------------------------------------
-// Prompt builder — same structure as generateArticleContent
+// Prompt builder — transparent attribution + original analystTakeaway (no fabricated quotes)
 // ---------------------------------------------------------------------------
-function buildArticlePrompt(topic) {
-  return `Write an authoritative, high-impact tech/finance news article about "${topic}" in the style of Bloomberg, Reuters, or The Information.
+function buildArticlePrompt(topicEntry) {
+  const item = normalizeTopicEntry(topicEntry);
+  const attributionContext = item.publisher
+    ? `\nSource Context: Reported by ${item.publisher}${item.author ? ` (journalist: ${item.author})` : ''}${item.url ? ` (${item.url})` : ''}. Attribute factual reporting transparently to ${item.publisher}${item.author ? ` and ${item.author}` : ''} in your opening paragraph.`
+    : '';
+
+  return `Write an original, analytical tech/finance news report about "${item.topic}".${attributionContext}
 
 Requirements:
-- Write in a professional journalistic style with engaging, analytical paragraphs.
-- Include factual data, technical nuances, market trends, and industry implications.
-- Seamlessly integrate inline hyperlinks to authoritative sources (e.g. arXiv research papers, official corporate press releases, SEC filings, GitHub repositories, or Reuters/Bloomberg reports) using clean HTML anchor tags: <a href="URL" target="_blank" rel="noopener noreferrer">anchor text</a>.
-- Include 1-2 insightful quotes or social discussion mentions from industry leaders, engineers, or founders on X (Twitter), LinkedIn, or GitHub.
-- For all sources and social mentions, provide DIRECT DEEP LINKS (e.g. specific arXiv paper "https://arxiv.org/abs/...", specific blog post "https://.../blog/...", specific tweet/status "https://x.com/username/status/...", or specific GitHub release/PR "https://github.com/.../releases"). NEVER provide homepage or root domain links.
-- Length: 450-700 words.
+- Write in an independent, analytical journalistic structure — never copy or closely paraphrase another article 1:1, and write a fresh headline.
+- Transparently credit the reporting publication (and journalist if known) for factual reporting.
+- Include technical context, architectural nuances, and market implications.
+- Seamlessly integrate inline hyperlinks to verifiable primary references (e.g. arXiv papers, official corporate documentation, SEC filings, GitHub repositories) using clean HTML anchor tags: <a href="URL" target="_blank" rel="noopener noreferrer">anchor text</a>.
+- NEVER invent, fabricate, or attribute quotes or social media posts to real named executives, researchers, or individuals.
+- Generate an original 2-sentence "analystTakeaway" from the TrendingTech Analyst Desk assessing the industry impact.
+- Length: 350-600 words.
 
 Output MUST be ONLY a raw JSON object with these exact keys:
 {
-"title": "string, max 70 chars, professional headline",
+"title": "string, max 70 chars, original factual headline",
 "slug": "string, lowercase, hyphenated, based on title",
-"content": "string, rich HTML with <p> tags and inline <a href='...'> source links, 450-700 words",
+"content": "string, rich HTML with <p>, <h3>, <strong> tags and inline <a href='...'> links",
 "excerpt": "string, informative summary, max 160 chars",
 "tags": ["array", "of", "relevant", "tags"],
 "sources": [
-  { "title": "string, title of primary source or paper", "url": "string, specific canonical deep URL", "publisher": "string, e.g. arXiv, Reuters, OpenAI Blog, Bloomberg" }
+  { "title": "string, concise title max 10 words", "url": "string, specific canonical deep URL", "publisher": "string" }
 ],
-"socialMentions": [
-  { "platform": "X", "author": "string, full name", "handle": "@handle", "quote": "string, key quote or insight", "link": "string, specific direct post URL https://x.com/.../status/...", "context": "string, e.g. Lead AI Researcher" }
-],
-"imagePrompt": "string, professional image description for article illustration",
+"analystTakeaway": {
+  "author": "TrendingTech Analyst Desk",
+  "role": "Industry Impact Assessment",
+  "quote": "string, 2-sentence sharp technical/market implication assessment"
+},
+"imagePrompt": "string, 4-6 English photography keywords for editorial illustration",
 "mentionedCompanies": ["array", "of", "publicly traded company names mentioned (e.g., Apple, Microsoft, NVIDIA)"],
 "imageAltText": "string, descriptive alt text for the image"
 }
 
-Generate the article about: "${topic}". Output ONLY the JSON object.`;
+Generate the article now. Output ONLY the JSON object.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +110,7 @@ function parseArticleJson(rawText) {
 }
 
 // ---------------------------------------------------------------------------
-// Collect diverse topics for the batch including Iran Cyber Warfare, AI, Chips, and Dev
+// Collect diverse topics for the batch including Cyber Defense, AI, Chips, and Dev
 // ---------------------------------------------------------------------------
 async function collectTopics(newsApiKey, count) {
   const topics = [];
@@ -75,7 +118,7 @@ async function collectTopics(newsApiKey, count) {
 
   const topicPrompts = [
     'Middle East cyber warfare, Iranian hacker groups (MuddyWater, Charming Kitten, Handala), defense tech, drone electronic warfare or satellite GPS jamming',
-    'Frontier AI models, autonomous agents, Claude Anthropic, OpenAI, DeepSeek, Gemini, LLM software engineering',
+    'Frontier AI models, autonomous agents, Anthropic, OpenAI, DeepSeek, Gemini, LLM software engineering',
     'Semiconductor chip industry, NVIDIA Blackwell GPUs, TSMC fabrication, quantum computing, AI compute clusters',
     'Global cybersecurity incidents, infrastructure hacking, critical data encryption, enterprise security',
     'Tech market financial movements, Wall Street tech stocks, AI venture capital, major acquisitions'
@@ -91,7 +134,7 @@ async function collectTopics(newsApiKey, count) {
           data: { prompt: selectedPrompt },
         });
         if (suggestion && suggestion.topic) {
-          topics.push(suggestion.topic);
+          topics.push({ topic: suggestion.topic, url: '', publisher: '', author: null });
           continue;
         }
       }
@@ -99,7 +142,7 @@ async function collectTopics(newsApiKey, count) {
       logger.warn('collectTopics: Grok suggestion failed, falling back to NewsAPI', err.message);
     }
 
-    // Fallback: NewsAPI headline with query rotation
+    // Fallback: NewsAPI headline with query rotation and preserved source attribution
     try {
       const fetch = require('node-fetch');
       const isCyber = i % 3 === 0;
@@ -109,11 +152,19 @@ async function collectTopics(newsApiKey, count) {
       );
       const data = await res.json();
       const article = data?.articles?.[i % (data.articles?.length || 1)];
-      const headline = article?.title || `latest technology news ${i}`;
-      topics.push(headline);
+      if (article && article.title) {
+        topics.push({
+          topic: article.title,
+          url: article.url || '',
+          publisher: (article.source && article.source.name) ? article.source.name : 'NewsAPI',
+          author: article.author || null,
+        });
+      } else {
+        topics.push({ topic: `latest technology news ${i}`, url: '', publisher: '', author: null });
+      }
     } catch (err) {
       logger.error('collectTopics: NewsAPI fallback failed', err.message);
-      topics.push(`trending technology topic ${i + 1}`);
+      topics.push({ topic: `trending technology topic ${i + 1}`, url: '', publisher: '', author: null });
     }
   }
 
@@ -141,11 +192,11 @@ async function submitDailyArticleBatch(newsApiKey) {
   logger.info(`submitDailyArticleBatch: collected ${topics.length} topics`);
 
   // Build inline batch requests — one per topic
-  const inlineRequests = topics.map((topic, idx) => ({
+  const inlineRequests = topics.map((topicEntry, idx) => ({
     key: `article-${idx}`,
     request: {
       model: `models/${GEMINI_PRIMARY_MODEL}`,
-      contents: [{ role: 'user', parts: [{ text: buildArticlePrompt(topic) }] }],
+      contents: [{ role: 'user', parts: [{ text: buildArticlePrompt(topicEntry) }] }],
       safetySettings: getSafetySettings(),
     },
   }));
@@ -212,7 +263,7 @@ async function processPendingBatches(unsplashKey) {
 
     if (state === 'JOB_STATE_SUCCEEDED') {
       logger.info(`processPendingBatches: job ${jobData.jobName} succeeded, processing results`);
-      const created = await _createArticlesFromBatchResults(batchJob, jobData.topics, unsplashKey);
+      const created = await _createArticlesFromBatchResults(batchJob, jobData.topics || [], unsplashKey);
       await doc.ref.update({ status: 'completed', completedAt: new Date(), articlesCreated: created });
       totalArticlesCreated += created;
 
@@ -239,7 +290,7 @@ async function _createArticlesFromBatchResults(batchJob, topics, unsplashKey) {
 
   for (const item of responses) {
     const idx = parseInt((item.key || '').replace('article-', ''), 10);
-    const topic = topics[idx] || `topic-${idx}`;
+    const topicEntry = normalizeTopicEntry(topics[idx], idx);
 
     try {
       const rawText =
@@ -247,9 +298,12 @@ async function _createArticlesFromBatchResults(batchJob, topics, unsplashKey) {
 
       const parsed = parseArticleJson(rawText);
 
-      // Resolve authentic, high-relevance editorial image
+      // Resolve licensed editorial image + Unsplash photographer attribution
       let featuredImage = '';
       let imageAltText = parsed.imageAltText || parsed.title;
+      let imageProvider = '';
+      let imageCreditName = '';
+      let imageCreditUrl = '';
       try {
         const img = await resolveEditorialArticleImage({
           topic: parsed.title,
@@ -260,9 +314,34 @@ async function _createArticlesFromBatchResults(batchJob, topics, unsplashKey) {
         if (img?.imageUrl) {
           featuredImage = img.imageUrl;
           imageAltText = img.altText || imageAltText;
+          imageProvider = img.imageProvider || 'unsplash';
+          imageCreditName = img.imageCreditName || 'Unsplash Editorial';
+          imageCreditUrl = img.imageCreditUrl || 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral';
         }
       } catch (e) {
         logger.warn(`Image resolution note for "${parsed.title}"`, e.message);
+      }
+
+      const sources = [];
+      if (topicEntry.url) {
+        sources.push({
+          title: truncateWords(topicEntry.topic, 10),
+          url: topicEntry.url,
+          publisher: topicEntry.publisher || 'Source',
+          author: topicEntry.author || null,
+        });
+      }
+      if (Array.isArray(parsed.sources)) {
+        for (const s of parsed.sources) {
+          if (s && s.url && s.url !== topicEntry.url) {
+            sources.push({
+              title: truncateWords(s.title || s.publisher || 'Reference', 10),
+              url: s.url,
+              publisher: s.publisher || '',
+              author: s.author || null,
+            });
+          }
+        }
       }
 
       const wordCount = (parsed.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -274,20 +353,26 @@ async function _createArticlesFromBatchResults(batchJob, topics, unsplashKey) {
         excerpt: getSafe(() => parsed.excerpt),
         category: 'news',
         tags: getSafe(() => parsed.tags, []),
-        sources: getSafe(() => parsed.sources, []),
-        socialMentions: getSafe(() => parsed.socialMentions, []),
+        sources,
+        sourceUrl: topicEntry.url || (sources[0] && sources[0].url) || '',
+        socialMentions: [],
+        analystTakeaway: normalizeAnalystTakeaway(parsed.analystTakeaway),
+        aiAssisted: true,
         featuredImage,
         imageAltText,
+        imageProvider,
+        imageCreditName,
+        imageCreditUrl,
         content: parsed.content,
         published: true,
         readingTimeMinutes,
         source: 'batch',
       });
 
-      logger.info(`Created article with citations: "${parsed.title}"`);
+      logger.info(`Created batch article with attribution: "${parsed.title}"`);
       created++;
     } catch (err) {
-      logger.error(`Failed to create article for topic "${topic}"`, err.message);
+      logger.error(`Failed to create article for topic "${topicEntry.topic}"`, err.message);
     }
   }
 

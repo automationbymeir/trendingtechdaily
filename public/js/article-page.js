@@ -124,7 +124,7 @@ async function loadArticle(info) {
     try {
       const serverArticle = JSON.parse(serverDataEl.textContent);
       if (serverArticle && serverArticle.title) {
-        if (articleContainer.querySelector('.article-main-heading') && articleContainer.querySelector('.article-sources-card')) {
+        if (articleContainer.querySelector('.article-main-heading')) {
           setupReadAloud(serverArticle, isHe);
           setupShareButtons(serverArticle);
           setupCommentForm(serverArticle, isHe);
@@ -292,6 +292,31 @@ async function loadArticle(info) {
   }
 }
 
+const FICTIONAL_PERSONAS_AP_RE = /^(julianne reyes|marcus vance|elena rostova|david cohen|alex thorne|sarah vance|victor vance|יונתן גולדשטיין|אריאל שטרן|מיכל ברק|איתי לוין|ג'וליאן רייס|ג׳וליאן רייס|אלכס ת'ורן|אלכס ת׳ורן|שרה ואנס)$/i;
+
+function sanitizeEditorialAuthorAp(rawAuthor, isHe) {
+  const trimmed = String(rawAuthor || '').trim();
+  if (!trimmed || FICTIONAL_PERSONAS_AP_RE.test(trimmed)) {
+    return isHe ? 'דסק המערכת' : 'TrendingTech Editorial Desk';
+  }
+  return trimmed;
+}
+
+function renderUnsplashAttributionAp(rawImageUrl, article, isHe) {
+  const urlStr = String(rawImageUrl || '');
+  if (!urlStr.includes('images.unsplash.com')) return '';
+  const creditName = (article && (article.photographerName || article.unsplashAuthor || article.imageCredit)) || '';
+  let creditUrl = (article && (article.photographerUrl || article.unsplashAuthorUrl)) || 'https://unsplash.com/';
+  if (!creditUrl.includes('utm_source=')) {
+    creditUrl += (creditUrl.includes('?') ? '&' : '?') + 'utm_source=trendingtechdaily&utm_medium=referral';
+  }
+  const unsplashHome = 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral';
+  if (creditName) {
+    return `<figcaption class="px-3 py-2 small" style="background:var(--bg-surface-elevated); color:var(--text-muted); font-size:0.75rem; border-top:1px solid var(--border-color);">${isHe ? 'צילום:' : 'Photo by'} <a href="${escapeHtmlAp(creditUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); text-decoration:underline;">${escapeHtmlAp(creditName)}</a> ${isHe ? 'ב-' : 'on '}<a href="${unsplashHome}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); text-decoration:underline;">Unsplash</a></figcaption>`;
+  }
+  return `<figcaption class="px-3 py-2 small" style="background:var(--bg-surface-elevated); color:var(--text-muted); font-size:0.75rem; border-top:1px solid var(--border-color);">${isHe ? 'תמונה באמצעות' : 'Photo via'} <a href="${unsplashHome}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); text-decoration:underline;">Unsplash</a></figcaption>`;
+}
+
 // Render article HTML markup
 function renderArticle(article, isHe) {
   const articleContainer = document.getElementById('article-container');
@@ -299,12 +324,14 @@ function renderArticle(article, isHe) {
 
   const title = escapeHtmlAp(article.title) || (isHe ? 'ללא כותרת' : 'Untitled Article');
   const date = article.createdAt?.toDate ? article.createdAt.toDate().toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'August 2026';
-  const author = article.author || (isHe ? 'מערכת TrendingTech' : 'TrendingTech Staff');
+  const author = escapeHtmlAp(sanitizeEditorialAuthorAp(article.author, isHe));
   const readingTime = article.readingTimeMinutes || Math.max(3, Math.ceil((article.content || '').length / 1000)) || 5;
   const categoryName = resolveCategoryDisplayName(article.category, isHe, article);
   const categorySlug = (typeof article.category === 'string' && !/^[A-Za-z0-9_-]{16,}$/.test(article.category)) ? article.category.toLowerCase() : 'ai';
   const categoryUrl = isHe ? `/he/category.html?slug=${encodeURIComponent(categorySlug)}` : `/category.html?slug=${encodeURIComponent(categorySlug)}`;
-  const image = escapeHtmlAp(article.featuredImage) || 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80';
+  const rawImage = article.featuredImage || 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80';
+  const image = escapeHtmlAp(rawImage);
+  const unsplashCaption = renderUnsplashAttributionAp(rawImage, article, isHe);
 
   const html = `
     <article class="article-content-wrapper">
@@ -317,14 +344,16 @@ function renderArticle(article, isHe) {
           ${title}
         </h1>
         <div class="article-meta-row d-flex align-items-center justify-content-between flex-wrap gap-2 py-3 border-top border-bottom" style="border-color:var(--border-color) !important; font-family:var(--font-mono); font-size:0.8125rem; color:var(--text-secondary);">
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center flex-wrap gap-2">
             <span>${isHe ? 'מאת' : 'By'} <strong class="text-main">${author}</strong></span>
             <span>·</span>
             <span><i class="bi bi-clock me-1"></i>${readingTime} ${isHe ? 'דקות קריאה' : 'min read'}</span>
+            <span>·</span>
+            <a href="${isHe ? '/he/about#ai-transparency' : '/about#ai-transparency'}" style="color:var(--text-muted); text-decoration:underline; font-size:0.76rem;">${isHe ? 'סינתזה מערכתית בסיוע AI' : 'AI-Assisted Editorial Dispatch'}</a>
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" id="read-aloud-btn" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" style="font-family:var(--font-mono); font-size:0.8125rem;">
-              <i class="bi bi-volume-up"></i> <span>${isHe ? 'האזן לכתבה' : 'Listen to Article'}</span>
+              <i class="bi bi-volume-up"></i> <span>${isHe ? 'האזנה (קריינות AI)' : 'Listen (AI Voice)'}</span>
             </button>
           </div>
         </div>
@@ -333,9 +362,9 @@ function renderArticle(article, isHe) {
       <!-- Share Action Bar -->
       <div class="d-flex align-items-center gap-2 mb-4 p-2 rounded" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
         <span class="small fw-bold px-2" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${isHe ? 'שיתוף:' : 'SHARE:'}</span>
-        <a href="#" id="share-twitter" target="_blank" rel="noopener noreferrer" class="btn-icon btn-sm" title="X (Twitter)" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-twitter-x"></i></a>
-        <a href="#" id="share-linkedin" target="_blank" rel="noopener noreferrer" class="btn-icon btn-sm" title="LinkedIn" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-linkedin"></i></a>
-        <a href="#" id="share-facebook" target="_blank" rel="noopener noreferrer" class="btn-icon btn-sm" title="Facebook" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-facebook"></i></a>
+        <a href="#" id="share-twitter" target="_blank" rel="noopener noreferrer" aria-label="Share on X" class="btn-icon btn-sm" title="X (Twitter)" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-twitter-x"></i></a>
+        <a href="#" id="share-linkedin" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" class="btn-icon btn-sm" title="LinkedIn" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-linkedin"></i></a>
+        <a href="#" id="share-facebook" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" class="btn-icon btn-sm" title="Facebook" style="color:var(--text-main); font-size:0.9rem;"><i class="bi bi-facebook"></i></a>
         <button type="button" id="share-copy-link" class="btn btn-outline btn-sm d-inline-flex align-items-center gap-1 ms-auto" style="font-size:0.75rem;">
           <i class="bi bi-link-45deg"></i> <span>${isHe ? 'העתק קישור' : 'Copy Link'}</span>
         </button>
@@ -343,20 +372,21 @@ function renderArticle(article, isHe) {
       </div>
 
       <!-- Featured Image -->
-      <div class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
+      <figure class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
         <img src="${image}" alt="${title}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
-      </div>
+        ${unsplashCaption}
+      </figure>
 
       <!-- Standfirst / Excerpt -->
       ${article.excerpt ? `<p class="article-standfirst fs-5 fw-bold mb-4 pb-3 border-bottom" style="color:var(--text-main); line-height:1.6; border-color:var(--border-color) !important;">${escapeHtmlAp(article.excerpt)}</p>` : ''}
 
-      <!-- Main Body Content with In-Article Social Embeds & Ads -->
+      <!-- Main Body Content with Analyst Takeaways & Verified Embeds -->
       <div class="article-body-content mb-4" style="font-size:1.125rem; line-height:1.8; color:var(--text-main);">
-        ${formatArticleBody(article.content || '', isHe, article.socialMentions)}
+        ${formatArticleBody(article.content || '', isHe, article.socialMentions, article.analystTakeaway)}
       </div>
 
       <!-- Primary Sources & References Box -->
-      ${renderSourcesBox(article.sources, isHe, article)}
+      ${renderSourcesBox(article.sources, isHe)}
 
       <!-- Article Tags -->
       <div class="article-tags-section d-flex align-items-center flex-wrap gap-2 pt-4 border-top" style="border-color:var(--border-color) !important;">
@@ -365,9 +395,9 @@ function renderArticle(article, isHe) {
       </div>
 
       <!-- Telegram Channel CTA Banner -->
-      <div class="telegram-cta-card mt-4 p-4 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:linear-gradient(135deg, rgba(34, 158, 217, 0.14) 0%, rgba(14, 16, 22, 0.96) 100%); border:1px solid rgba(34, 158, 217, 0.4); box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+      <div class="telegram-cta-card mt-4 p-4 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:linear-gradient(135deg, rgba(11, 111, 164, 0.16) 0%, rgba(14, 16, 22, 0.96) 100%); border:1px solid rgba(11, 111, 164, 0.45); box-shadow:0 8px 24px rgba(0,0,0,0.35);">
         <div class="d-flex align-items-center gap-3">
-          <div style="width:50px; height:50px; border-radius:12px; background:#229ED9; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.75rem; flex-shrink:0; box-shadow:0 4px 14px rgba(34, 158, 217, 0.45);">
+          <div style="width:50px; height:50px; border-radius:12px; background:#0B6FA4; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.75rem; flex-shrink:0; box-shadow:0 4px 14px rgba(11, 111, 164, 0.45);">
             <i class="bi bi-telegram"></i>
           </div>
           <div>
@@ -379,7 +409,7 @@ function renderArticle(article, isHe) {
             </p>
           </div>
         </div>
-        <a href="${isHe ? 'https://t.me/+tXn569Iw7QpkNjlk' : 'https://t.me/+S6EM_ZmX9sAzNzU0'}" target="_blank" rel="noopener noreferrer" class="btn d-inline-flex align-items-center gap-2 px-3 py-2 fw-bold text-white" style="background:#229ED9; border-color:#229ED9; font-size:0.92rem; border-radius:8px; white-space:nowrap; box-shadow:0 4px 12px rgba(34, 158, 217, 0.35); text-decoration:none;">
+        <a href="${isHe ? 'https://t.me/+tXn569Iw7QpkNjlk' : 'https://t.me/+S6EM_ZmX9sAzNzU0'}" target="_blank" rel="noopener noreferrer" class="btn d-inline-flex align-items-center gap-2 px-3 py-2 fw-bold text-white" style="background:#0B6FA4; border-color:#0B6FA4; font-size:0.92rem; border-radius:8px; white-space:nowrap; box-shadow:0 4px 12px rgba(11, 111, 164, 0.35); text-decoration:none;">
           <i class="bi bi-telegram"></i> <span>${isHe ? 'הצטרפו לערוץ בטלגרם' : 'Join Telegram Channel'}</span>
         </a>
       </div>
@@ -397,37 +427,65 @@ function renderArticle(article, isHe) {
   } catch (e) {}
 }
 
-// Render Authentic Platform Embed Card (X, GitHub, LinkedIn)
+// Render Editorial Analyst Takeaway Card (zero individual person impersonation)
+function renderAnalystTakeawayCardAp(takeaway, isHe) {
+  if (!takeaway) return '';
+  const rawText = typeof takeaway === 'string'
+    ? takeaway
+    : (takeaway.text || takeaway.summary || takeaway.quote || takeaway.content || '');
+  const cleanText = escapeHtmlAp(String(rawText || '').trim());
+  if (!cleanText) return '';
+  const rawFocus = (typeof takeaway === 'object' && takeaway && (takeaway.focus || takeaway.topic)) ? escapeHtmlAp(takeaway.focus || takeaway.topic) : '';
+
+  return `
+    <aside class="article-analyst-takeaway my-4 p-4 rounded-3" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color); border-inline-start:4px solid var(--accent-red);" aria-label="${isHe ? 'זווית האנליסטים' : 'Analyst Takeaway'}">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-lightbulb-fill" style="color:var(--accent-red); font-size:1.1rem;" aria-hidden="true"></i>
+          <strong style="font-family:var(--font-display); font-size:0.95rem; color:var(--text-main); letter-spacing:0.01em;">
+            ${isHe ? 'זווית האנליסטים — דסק המערכת' : 'TrendingTech Analyst Takeaway'}
+          </strong>
+        </div>
+        <span class="badge" style="background:rgba(200,30,43,0.14); color:var(--accent-red); font-family:var(--font-mono); font-size:0.7rem;">
+          ${rawFocus || (isHe ? 'ניתוח מערכתי' : 'Editorial Analysis')}
+        </span>
+      </div>
+      <p class="mb-0" style="font-size:1rem; line-height:1.7; color:var(--text-secondary);">${cleanText}</p>
+    </aside>
+  `;
+}
+
+// Render Authentic Platform Embed Card ONLY for verifiable URLs; convert legacy unverified items to Analyst Takeaway
 function renderSingleSocialEmbed(item, isHe) {
   if (!item) return '';
-  const platform = (item.platform || 'X').toLowerCase();
-  const author = escapeHtmlAp(item.author) || (isHe ? 'מומחה טכנולוגיה' : 'Tech Analyst');
-  const handle = escapeHtmlAp(item.handle) || '@techdispatch';
-  const quote = escapeHtmlAp(item.quote);
-  let link = item.link || item.url || '';
-  if (platform === 'x' || platform === 'twitter') {
-    const cleanHandle = (handle || '').replace('@', '').trim();
-    if (!link || (!link.startsWith('https://x.com/') && !link.startsWith('https://twitter.com/')) || link.includes('/status/')) {
-      link = cleanHandle ? `https://x.com/${cleanHandle}` : 'https://x.com';
-    }
-  } else if (platform === 'github') {
-    if (!link || !link.startsWith('https://github.com/')) {
-      link = 'https://github.com';
-    }
-  } else if (platform === 'linkedin') {
-    if (!link || (!link.startsWith('https://www.linkedin.com/') && !link.startsWith('https://linkedin.com/'))) {
-      link = 'https://www.linkedin.com';
-    }
+  if (item.isAnalystTakeaway) {
+    return renderAnalystTakeawayCardAp(item, isHe);
   }
-  const context = escapeHtmlAp(item.context);
-  const avatar = escapeHtmlAp(item.avatar || item.avatarUrl);
-  const mediaUrl = escapeHtmlAp(item.mediaUrl || item.image);
+  const platform = (item.platform || 'X').toLowerCase();
+  const rawLink = String(item.link || item.url || '').trim();
+  const quote = escapeHtmlAp(item.quote || item.text || item.content || '');
+  if (!quote) return '';
 
-  if (platform === 'github') {
-    const repoMatch = link.match(/github\.com\/([^\/]+\/[^\/]+)/);
-    const repoName = repoMatch ? repoMatch[1] : (handle.startsWith('@') ? handle.replace('@', '') : 'open-source/repo');
-    const badgeLabel = context.toLowerCase().includes('release') ? 'Release' : (context.toLowerCase().includes('safety') ? 'Safety Benchmark' : 'Repository');
-    
+  const isRealXStatus = /^https:\/\/(www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,30}\/status\/\d+/i.test(rawLink);
+  const isRealGithubRepo = platform === 'github' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/i.test(rawLink);
+  const isRealYoutube = (platform === 'youtube' || platform === 'video') && /^https:\/\/(www\.)?(youtube\.com\/watch\?v=[A-Za-z0-9_-]{6,}|youtu\.be\/[A-Za-z0-9_-]{6,})/i.test(rawLink);
+  const isRealLinkedinPost = platform === 'linkedin' && /^https:\/\/(www\.)?linkedin\.com\/(posts|feed\/update)\//i.test(rawLink);
+
+  if (!isRealXStatus && !isRealGithubRepo && !isRealYoutube && !isRealLinkedinPost) {
+    return renderAnalystTakeawayCardAp({ text: item.quote || item.text || item.content }, isHe);
+  }
+
+  const author = escapeHtmlAp(item.author) || (isHe ? 'מקור חיצוני' : 'External Source');
+  const handle = escapeHtmlAp(item.handle) || '';
+  const safeLink = escapeHtmlAp(rawLink);
+  const context = escapeHtmlAp(item.context || '');
+  const mediaUrl = escapeHtmlAp(item.mediaUrl || item.image || '');
+
+  if (isRealGithubRepo) {
+    const repoMatch = rawLink.match(/github\.com\/([^\/]+\/[^\/?#]+)/);
+    const repoName = escapeHtmlAp(repoMatch ? repoMatch[1] : 'github/repository');
+    const badgeLabel = context.toLowerCase().includes('release') ? 'Release' : 'Repository';
+
     return `
       <div class="article-social-quote quote-github my-4">
         <div class="social-quote-header">
@@ -437,20 +495,11 @@ function renderSingleSocialEmbed(item, isHe) {
           </div>
           <span class="social-quote-badge">${badgeLabel}</span>
         </div>
-        <div class="social-quote-body">
-          ${quote}
-        </div>
-        ${mediaUrl ? `
-          <div class="social-quote-media">
-            <img src="${mediaUrl}" alt="${repoName}" loading="lazy" onerror="this.parentElement.style.display='none'">
-          </div>
-        ` : ''}
+        <div class="social-quote-body">${quote}</div>
+        ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${repoName}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ''}
         <div class="social-quote-footer">
-          <div class="d-flex align-items-center gap-3">
-            <span><i class="bi bi-git me-1"></i>main</span>
-            <span><i class="bi bi-star-fill text-warning me-1"></i>Verified</span>
-          </div>
-          <a href="${link}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+          <span class="text-muted small"><i class="bi bi-git me-1"></i>GitHub</span>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
             <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? 'צפה ב-GitHub' : 'View on GitHub'}</span>
           </a>
         </div>
@@ -458,14 +507,15 @@ function renderSingleSocialEmbed(item, isHe) {
     `;
   }
 
-  if (platform === 'youtube' || platform === 'video') {
+  if (isRealYoutube) {
     let videoId = '';
-    if (link.includes('v=')) {
-      videoId = link.split('v=')[1]?.split('&')[0];
-    } else if (link.includes('youtu.be/')) {
-      videoId = link.split('youtu.be/')[1]?.split('?')[0];
+    if (rawLink.includes('v=')) {
+      videoId = rawLink.split('v=')[1]?.split('&')[0] || '';
+    } else if (rawLink.includes('youtu.be/')) {
+      videoId = rawLink.split('youtu.be/')[1]?.split('?')[0] || '';
     }
-    const thumbUrl = mediaUrl || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80');
+    const cleanVid = videoId.replace(/[^A-Za-z0-9_-]/g, '');
+    const thumbUrl = mediaUrl || (cleanVid ? `https://img.youtube.com/vi/${cleanVid}/hqdefault.jpg` : '');
 
     return `
       <div class="article-social-quote quote-youtube my-4">
@@ -476,25 +526,22 @@ function renderSingleSocialEmbed(item, isHe) {
             </div>
             <div class="social-quote-author-info">
               <span class="social-quote-name">${author}</span>
-              <span class="social-quote-handle">${context || (isHe ? 'ערוץ וידאו רשמי' : 'Official Channel')}</span>
+              <span class="social-quote-handle">${context || 'YouTube'}</span>
             </div>
           </div>
           <i class="bi bi-youtube social-quote-platform-icon text-danger"></i>
         </div>
-        <div class="social-quote-body">
-          ${quote}
-        </div>
+        <div class="social-quote-body">${quote}</div>
+        ${thumbUrl ? `
         <div class="social-quote-video-wrapper">
-          <a href="${link}" target="_blank" rel="noopener noreferrer" style="display:block; position:relative;">
-            <img src="${thumbUrl}" alt="${author}" class="social-quote-video-thumb" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80'">
-            <div class="social-quote-play-overlay">
-              <i class="bi bi-play-fill"></i>
-            </div>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:block; position:relative;">
+            <img src="${thumbUrl}" alt="${author}" class="social-quote-video-thumb" loading="lazy" onerror="this.parentElement.style.display='none'">
+            <div class="social-quote-play-overlay"><i class="bi bi-play-fill"></i></div>
           </a>
-        </div>
+        </div>` : ''}
         <div class="social-quote-footer">
-          <span class="text-muted small">${isHe ? 'ניתוח והדגמת וידאו' : 'Video Analysis & Keynote'}</span>
-          <a href="${link}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+          <span class="text-muted small">${isHe ? 'וידאו מקושר' : 'Referenced Video'}</span>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
             <i class="bi bi-youtube"></i> <span>${isHe ? 'צפה ב-YouTube' : 'Watch on YouTube'}</span>
           </a>
         </div>
@@ -502,97 +549,69 @@ function renderSingleSocialEmbed(item, isHe) {
     `;
   }
 
-  if (platform === 'linkedin') {
+  if (isRealLinkedinPost) {
     return `
       <div class="article-social-quote quote-linkedin my-4">
         <div class="social-quote-header">
           <div class="social-quote-avatar-wrapper">
-            ${avatar ? `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.style.display='none'">` : `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold" style="background:#0a66c2; color:#fff;">${author.charAt(0)}</div>`}
+            <div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold" style="background:#0a66c2; color:#fff;">${author.charAt(0)}</div>
             <div class="social-quote-author-info">
               <span class="social-quote-name">${author}</span>
-              <span class="social-quote-handle">${context || (isHe ? 'מומחה בכיר בתעשייה' : 'Industry Leader')}</span>
+              ${context ? `<span class="social-quote-handle">${context}</span>` : ''}
             </div>
           </div>
           <i class="bi bi-linkedin social-quote-platform-icon"></i>
         </div>
-        <div class="social-quote-body">
-          "${quote}"
-        </div>
-        ${mediaUrl ? `
-          <div class="social-quote-media">
-            <img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'">
-          </div>
-        ` : ''}
+        <div class="social-quote-body">"${quote}"</div>
         <div class="social-quote-footer pt-2 d-flex align-items-center justify-content-between">
-          <span class="text-muted small">${isHe ? 'פורסם בלינקדאין' : 'Shared on LinkedIn'}</span>
-          <a href="${link}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
-            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? 'צפה בדיון המלא' : 'View on LinkedIn'}</span>
+          <span class="text-muted small">${isHe ? 'פוסט מקושר בלינקדאין' : 'Referenced LinkedIn Post'}</span>
+          <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? 'צפה בפוסט המקורי' : 'View Post'}</span>
           </a>
         </div>
       </div>
     `;
   }
 
-  // Default: X (Twitter) Authentic Embed Card
-  const avatarHtml = avatar ? 
-    `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'">` :
-    `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#1d9bf0;">${author.charAt(0)}</div>`;
-
+  // Verified real /status/\d+ X post (no fake blue check, no stock portrait)
   return `
     <div class="article-social-quote quote-x my-4">
       <div class="social-quote-header">
         <div class="social-quote-avatar-wrapper">
-          ${avatarHtml}
+          <div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#111827;"><i class="bi bi-twitter-x"></i></div>
           <div class="social-quote-author-info">
-            <div class="social-quote-name">
-              <span>${author}</span>
-              <i class="bi bi-patch-check-fill social-quote-badge-verified" title="Verified"></i>
-            </div>
-            <span class="social-quote-handle">${handle}</span>
+            <div class="social-quote-name"><span>${author}</span></div>
+            ${handle ? `<span class="social-quote-handle">${handle}</span>` : ''}
           </div>
         </div>
         <i class="bi bi-twitter-x social-quote-platform-icon"></i>
       </div>
       <div class="social-quote-body">${quote}</div>
-      ${mediaUrl ? `
-        <div class="social-quote-media">
-          <img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'">
-        </div>
-      ` : ''}
       <div class="social-quote-footer">
         <div class="social-quote-context">
-          <span>${context ? context : (isHe ? 'ציוץ רשמי' : 'Official Post')}</span>
+          <span>${context || (isHe ? 'פוסט מקושר ב-𝕏' : 'Referenced Post on 𝕏')}</span>
         </div>
-        <a href="${link}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
-          <i class="bi bi-twitter-x"></i> <span>${isHe ? 'צפה ב-𝕏' : 'Read on 𝕏'}</span>
+        <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
+          <i class="bi bi-twitter-x"></i> <span>${isHe ? 'צפה בפוסט המקורי' : 'View Original Post'}</span>
         </a>
       </div>
     </div>
   `;
 }
 
-// Render Primary Sources & References Card
-function renderSourcesBox(sources, isHe, article) {
-  let list = Array.isArray(sources) && sources.length > 0 ? sources : [];
-
-  if (list.length === 0 && article) {
-    const titleLower = String(article.title || '').toLowerCase();
-    if (titleLower.includes('anthropic') || titleLower.includes('claude')) {
-      list.push({ title: 'Constitutional AI: Harmlessness from AI Feedback (arXiv:2212.08073)', url: 'https://arxiv.org/abs/2212.08073', publisher: 'Cornell arXiv' });
-    } else if (titleLower.includes('nvidia') || titleLower.includes('dlss')) {
-      list.push({ title: isHe ? 'NVIDIA Developer: ארכיטקטורת Ray Reconstruction ו-DLSS 3.5' : 'NVIDIA Developer: Ray Reconstruction Architecture', url: 'https://developer.nvidia.com/blog/introducing-dlss-3-5/', publisher: 'NVIDIA Developer' });
-    } else {
-      list.push({ title: isHe ? 'מחקר וניתוח טכנולוגי ראשוני מבית TrendingTech' : 'Primary Technology Research & Architecture Dispatch', url: 'https://www.trendingtechdaily.com', publisher: 'TrendingTech Intelligence' });
-    }
-  }
+// Render Primary Sources & References Card (ONLY when real sources exist)
+function renderSourcesBox(sources, isHe) {
+  const list = Array.isArray(sources)
+    ? sources.filter(src => src && typeof src.url === 'string' && /^https?:\/\//i.test(src.url.trim()))
+    : [];
 
   if (list.length === 0) return '';
 
   let listHtml = '';
   list.forEach(src => {
-    const title = escapeHtmlAp(src.title) || (isHe ? 'מקור ראשוני ומסמך תיעוד' : 'Primary Research & Documentation');
-    const url = escapeHtmlAp(src.url) || '#';
-    const publisher = escapeHtmlAp(src.publisher || src.domain) || (isHe ? 'מקור רשמי' : 'Official Source');
+    const title = escapeHtmlAp(src.title || src.url);
+    const url = escapeHtmlAp(src.url.trim());
+    const publisher = escapeHtmlAp(src.publisher || src.domain || (isHe ? 'מקור חיצוני' : 'Primary Source'));
     listHtml += `
       <li class="article-source-item">
         <a href="${url}" target="_blank" rel="noopener noreferrer" class="article-source-link">
@@ -840,7 +859,7 @@ function setupReadAloud(article, isHe) {
       isSpeaking = false;
       readBtn.classList.remove('btn-danger');
       readBtn.classList.add('btn-outline-danger');
-      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזן לכתבה' : 'Listen to Article'}</span>`;
+      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזנה (קריינות AI)' : 'Listen (AI Voice)'}</span>`;
       return;
     }
 
@@ -866,14 +885,14 @@ function setupReadAloud(article, isHe) {
       isSpeaking = false;
       readBtn.classList.remove('btn-danger');
       readBtn.classList.add('btn-outline-danger');
-      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזן לכתבה' : 'Listen to Article'}</span>`;
+      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזנה (קריינות AI)' : 'Listen (AI Voice)'}</span>`;
     };
 
     utterance.onerror = () => {
       isSpeaking = false;
       readBtn.classList.remove('btn-danger');
       readBtn.classList.add('btn-outline-danger');
-      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזן לכתבה' : 'Listen to Article'}</span>`;
+      readBtn.innerHTML = `<i class="bi bi-volume-up"></i> <span>${isHe ? 'האזנה (קריינות AI)' : 'Listen (AI Voice)'}</span>`;
     };
 
     window.speechSynthesis.speak(utterance);
@@ -935,7 +954,7 @@ function setupCommentForm(article, isHe) {
       const commentData = {
         text: commentText,
         userId: user ? user.uid : 'reader_' + Date.now(),
-        displayName: user ? (user.displayName || user.email?.split('@')[0] || (isHe ? 'משתמש רשום' : 'Member')) : (isHe ? 'קורא TrendingTech' : 'Tech Reader'),
+        displayName: user ? (user.displayName || (isHe ? 'קורא/ת' : 'Reader')) : (isHe ? 'קורא/ת' : 'Reader'),
         timestamp: firebase.firestore.FieldValue ? firebase.firestore.FieldValue.serverTimestamp() : new Date(),
         articleId: article.id,
         articleSlug: article.slug || ''
@@ -995,9 +1014,9 @@ async function loadComments(articleId) {
     let html = '';
     snap.forEach(doc => {
       const data = doc.data();
-      const name = data.displayName || (isHe ? 'קורא' : 'Reader');
-      const text = data.text || '';
-      const date = data.timestamp?.toDate ? data.timestamp.toDate().toLocaleDateString(isHe ? 'he-IL' : 'en-US') : (isHe ? 'עכשיו' : 'Just now');
+      const name = escapeHtmlAp(data.displayName || (isHe ? 'קורא/ת' : 'Reader'));
+      const text = escapeHtmlAp(data.text || '');
+      const date = escapeHtmlAp(data.timestamp?.toDate ? data.timestamp.toDate().toLocaleDateString(isHe ? 'he-IL' : 'en-US') : (isHe ? 'עכשיו' : 'Just now'));
 
       html += `
         <div class="p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
@@ -1043,7 +1062,7 @@ async function loadRelatedArticles(category, currentArticleId, isHe) {
       if (doc.id === currentArticleId || count >= 3) return;
       const d = doc.data();
       const title = escapeHtmlAp(d.title) || (isHe ? 'כתבה קשורה' : 'Related Article');
-      const author = d.author || (isHe ? 'מערכת האתר' : 'TrendingTech');
+      const author = escapeHtmlAp(sanitizeEditorialAuthorAp(d.author, isHe));
       const image = escapeHtmlAp(d.featuredImage) || 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80';
       const link = getArticleCleanUrl({ id: doc.id, slug: d.slug, category: d.category }, isHe);
       const cat = resolveCategoryDisplayName(d.category, isHe, d);
@@ -1136,7 +1155,7 @@ function getFallbackArticle(slug, isHe) {
 - **יעילות חישובית ותשתיות**: אופטימיזציה של מעבדים גרפיים (GPUs) ושבבים ייעודיים להרצת מודלי היסק במהירות שיא.
 
 ההתקדמות הזו מסמנת את תחילתו של עידן חדש שבו סוכני בינה מלאכותית אינם רק עונים על שאלות, אלא מתכננים, כותבים קוד ומבצעים משימות שלמות באופן עצמאי.`,
-    author: 'מערכת TrendingTech Daily',
+    author: 'דסק המערכת',
     category: 'ai-models',
     tags: ['בינה מלאכותית', 'מודלי היסק', 'סוכנים אוטונומיים', 'MCP'],
     readingTimeMinutes: 6,
@@ -1153,7 +1172,7 @@ The artificial intelligence landscape is witnessing an architectural paradigm sh
 - **Autonomous Tool-Calling Swarms**: Multi-agent coordination mechanisms capable of breaking down complex engineering tasks into self-healing execution runs.
 - **Model Context Protocol (MCP)**: Open standardization for connecting foundation models to enterprise databases, internal tooling, and IDE environments.
 - **Silicon Acceleration**: Next-generation semiconductor packaging tailored for low-latency reasoning token throughput.`,
-    author: 'Julianne Reyes',
+    author: 'TrendingTech Editorial Desk',
     category: 'ai-models',
     tags: ['AI', 'Reasoning Models', 'Autonomous Agents', 'Silicon'],
     readingTimeMinutes: 6,

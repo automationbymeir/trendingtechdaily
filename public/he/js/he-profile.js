@@ -199,3 +199,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
   });
 });
+
+// ── GDPR / Israel Amendment 13 Self-Service Data Export & Account Deletion ──
+(function wireSelfServicePrivacyControls() {
+  if (typeof document === 'undefined' || window.__ttdPrivacyControlsWired) return;
+  window.__ttdPrivacyControlsWired = true;
+  document.addEventListener('DOMContentLoaded', function () {
+    var isHe = document.documentElement.lang === 'he' || document.documentElement.dir === 'rtl';
+    var exportBtn = document.getElementById('export-my-data-btn');
+    var deleteBtn = document.getElementById('delete-my-account-btn');
+    var fb = document.getElementById('privacy-actions-feedback');
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', async function () {
+        if (!firebase.functions) return;
+        exportBtn.disabled = true;
+        if (fb) fb.textContent = isHe ? 'מכין קובץ ייצוא...' : 'Preparing data export...';
+        try {
+          var fn = firebase.app().functions('us-central1').httpsCallable('exportMyAccountData');
+          var res = await fn({});
+          var blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'trendingtechdaily-my-data.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          if (fb) fb.textContent = isHe ? 'הקובץ ירד בהצלחה.' : 'Data export downloaded.';
+        } catch (err) {
+          if (fb) fb.textContent = (err && err.message) || (isHe ? 'ייצוא הנתונים נכשל.' : 'Export failed.');
+        } finally {
+          exportBtn.disabled = false;
+        }
+      });
+    }
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async function () {
+        var msg = isHe
+          ? 'האם למחוק לצמיתות את החשבון שלך, הכתבות השמורות, היסטוריית הקריאה ורישום הניוזלטר? פעולה זו אינה הפיכה.'
+          : 'Permanently delete your account, saved articles, reading history, and newsletter records? This action cannot be undone.';
+        if (!window.confirm(msg)) return;
+        deleteBtn.disabled = true;
+        if (fb) fb.textContent = isHe ? 'מוחק חשבון ונתונים...' : 'Deleting account and personal data...';
+        try {
+          var fn = firebase.app().functions('us-central1').httpsCallable('deleteMyAccount');
+          await fn({});
+          if (firebase.auth) await firebase.auth().signOut().catch(function () {});
+          window.location.href = isHe ? '/he' : '/';
+        } catch (err) {
+          deleteBtn.disabled = false;
+          if (fb) fb.textContent = (err && err.message) || (isHe ? 'מחיקת החשבון נכשלה. ייתכן שנדרשת התחברות מחדש.' : 'Account deletion failed. Please sign in again and retry.');
+        }
+      });
+    }
+  });
+})();

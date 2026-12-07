@@ -5,8 +5,10 @@
  * catalog entry:
  *   - description_en, description_he (60-120 words each)
  *   - shortDesc_en, shortDesc_he     (one-liner, <120 chars)
- *   - claudeTake                     (2-3 sentences, witty,
- *                                     MUST end with "— Claude's verdict")
+ *   - editorialVerdict               (2-3 sentences, sharp assessment,
+ *                                     MUST end with "— TrendingTech AI Lab")
+ *   - claudeTake                     (backward-compatible mirror of editorialVerdict
+ *                                     carrying the non-impersonating signature)
  *
  * One JSON-mode call per tool. Simple exponential backoff on 429/5xx.
  *
@@ -18,12 +20,13 @@
 const { logger } = require('../config');
 
 const MODEL = 'gemini-2.5-flash';
-const VERDICT_SUFFIX_EN = "— Claude's verdict";
+const VERDICT_SUFFIX_EN = '— TrendingTech AI Lab';
+const VERDICT_AUTHOR = 'TrendingTech AI Lab';
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 function buildPrompt(tool) {
-  return `You are writing catalog copy for a curated AI Tools Directory on a tech-news site.
+  return `You are an analyst at the TrendingTech AI Lab writing catalog copy for a curated AI Tools Directory on TrendingTech Daily.
 
 The tool:
 - name: ${tool.name}
@@ -36,16 +39,17 @@ The tool:
 - tags: ${(tool.tags || []).join(', ')}
 
 Write a JSON object with EXACTLY these keys (no others):
-  - description_en (string, 60-120 words, plain English, no markdown, no emoji, factual + useful, mentions what it is and who it's for)
-  - description_he (string, 60-120 words, Hebrew, same content as description_en but natural Hebrew — not literal translation)
-  - shortDesc_en   (string, ONE LINE, under 120 characters, no period at end)
-  - shortDesc_he   (string, ONE LINE in Hebrew, under 120 characters)
-  - claudeTake     (string, 2-3 sentences, witty + opinionated verdict from Claude, MUST end with the literal phrase: "${VERDICT_SUFFIX_EN}")
+  - description_en   (string, 60-120 words, plain English, no markdown, no emoji, factual + useful, mentions what it is and who it's for)
+  - description_he   (string, 60-120 words, Hebrew, same content as description_en but natural Hebrew — not literal translation)
+  - shortDesc_en     (string, ONE LINE, under 120 characters, no period at end)
+  - shortDesc_he     (string, ONE LINE in Hebrew, under 120 characters)
+  - editorialVerdict (string, 2-3 sentences, sharp + opinionated TrendingTech AI Lab Verdict, MUST end with the literal phrase: "${VERDICT_SUFFIX_EN}")
 
 Hard rules:
 - Output ONLY the JSON object. No markdown fences, no commentary.
 - Do not invent features. Stick to what's reasonable for this tool.
-- claudeTake must end with the exact phrase: ${VERDICT_SUFFIX_EN}
+- Never impersonate third-party AI brands or claim a review is written by Claude or Anthropic.
+- editorialVerdict must end with the exact phrase: ${VERDICT_SUFFIX_EN}
 - shortDesc fields are pithy hooks, not full sentences.`;
 }
 
@@ -69,14 +73,17 @@ function parseJsonLoose(text) {
 
 function ensureVerdict(take) {
   if (!take || typeof take !== 'string') return null;
-  const trimmed = take.trim();
+  // Strip any legacy impersonating suffix before normalizing
+  let trimmed = take
+    .trim()
+    .replace(/[\s—-]*Claude['’]s verdict\.?$/i, '')
+    .trim();
   if (trimmed.endsWith(VERDICT_SUFFIX_EN)) return trimmed;
-  // Strip any trailing punctuation then append.
-  return `${trimmed.replace(/[.!?\s—-]+$/, '')} ${VERDICT_SUFFIX_EN}`;
+  return `${trimmed.replace(/[.!?\s—-]+$/, '')}. ${VERDICT_SUFFIX_EN}`;
 }
 
 function isRetryable(err) {
-  const msg = String(err && err.message || '');
+  const msg = String((err && err.message) || '');
   if (/429|rate.?limit|RESOURCE_EXHAUSTED|quota/i.test(msg)) return true;
   if (/5\d\d|UNAVAILABLE|INTERNAL|DEADLINE_EXCEEDED|ECONNRESET|ETIMEDOUT/i.test(msg)) return true;
   return false;
@@ -113,13 +120,13 @@ async function enrichTool(tool, genAI, opts = {}) {
       const parsed = parseJsonLoose(text);
       if (!parsed) throw new Error('aiToolsEnrich: failed to parse JSON response');
 
-      const description_en = String(parsed.description_en || '').trim();
-      const description_he = String(parsed.description_he || '').trim();
-      const shortDesc_en   = String(parsed.shortDesc_en || '').trim();
-      const shortDesc_he   = String(parsed.shortDesc_he || '').trim();
-      const claudeTake     = ensureVerdict(parsed.claudeTake);
+      const description_en   = String(parsed.description_en || '').trim();
+      const description_he   = String(parsed.description_he || '').trim();
+      const shortDesc_en     = String(parsed.shortDesc_en || '').trim();
+      const shortDesc_he     = String(parsed.shortDesc_he || '').trim();
+      const editorialVerdict = ensureVerdict(parsed.editorialVerdict || parsed.claudeTake);
 
-      if (!description_en || !description_he || !shortDesc_en || !shortDesc_he || !claudeTake) {
+      if (!description_en || !description_he || !shortDesc_en || !shortDesc_he || !editorialVerdict) {
         throw new Error('aiToolsEnrich: missing required fields in model response');
       }
 
@@ -129,8 +136,11 @@ async function enrichTool(tool, genAI, opts = {}) {
         description_he,
         shortDesc_en,
         shortDesc_he,
-        claudeTake,
-        claudeTakeBy: MODEL,
+        editorialVerdict,
+        editorialVerdictBy: VERDICT_AUTHOR,
+        // Backward-compatible fields with non-impersonating TrendingTech AI Lab signature
+        claudeTake: editorialVerdict,
+        claudeTakeBy: VERDICT_AUTHOR,
       };
     } catch (err) {
       lastErr = err;
@@ -146,4 +156,4 @@ async function enrichTool(tool, genAI, opts = {}) {
   throw lastErr || new Error('aiToolsEnrich: unknown failure');
 }
 
-module.exports = { enrichTool };
+module.exports = { enrichTool, ensureVerdict, VERDICT_SUFFIX_EN, VERDICT_AUTHOR };

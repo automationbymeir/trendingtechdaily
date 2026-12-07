@@ -32,10 +32,8 @@ const { v4: uuidv4 } = require('uuid');
 const { logger, db } = require('./config');
 const { renderSlide } = require('./services/carouselGenerator');
 
-// ─── IG constants — mirror instagramCarousel.js ────────────────────────────
-const IG_USER_ID = '17841427939019963';
-const IG_TOKEN_FALLBACK =
-  'EAAXSLPA21hsBRRWf4ghtkTz0abnZB6udl8oYMt5NO2bai1ZC5w2YEBHMZCeaI2ZCn1FEuzsPEVfetoTuhxglj7lH546HgMaSvryvilWR3zu1nMCCGdFNX65PZBVg2yZCDEsA9pB9WoQzMtt3MaAUqJseJMT0lkvyAtflgjTjRC1AyWZBfeEao3rhGwJLzqdgAZDZD';
+// ─── IG constants — read strictly from process.env ────────────────────────
+const IG_USER_ID = process.env.IG_USER_ID || '17841427939019963';
 
 const TOOLS_PER_CAROUSEL = 5;
 const HISTORY_COLL = 'ai_tools_carousel_history';
@@ -44,7 +42,18 @@ const TOOLS_COLL = 'ai_tools';
 const BRAND_PRIMARY = '#2196F3';
 
 function getIgToken() {
-  return process.env.IG_ACCESS_TOKEN || IG_TOKEN_FALLBACK;
+  const token = (process.env.IG_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    logger.warn('[aiToolsCarousel] IG_ACCESS_TOKEN is not set in process.env.');
+  }
+  return token;
+}
+
+function sanitizeLabVerdict(raw) {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/—\s*Claude['’]s verdict/gi, '— TrendingTech AI Lab')
+    .replace(/\bClaude['’]s verdict\b/gi, 'TrendingTech AI Lab Verdict');
 }
 
 async function createIgChild(imageUrl) {
@@ -197,14 +206,6 @@ async function letterAvatar(name, size = 360) {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-const _anthropicFavCache = { buf: null, fetched: false };
-async function getAnthropicFavicon() {
-  if (_anthropicFavCache.fetched) return _anthropicFavCache.buf;
-  _anthropicFavCache.fetched = true;
-  _anthropicFavCache.buf = await fetchWithTimeout('https://www.anthropic.com/favicon.ico', 8000);
-  return _anthropicFavCache.buf;
-}
-
 /**
  * Returns a 360x360 PNG buffer normalized to a transparent square canvas.
  */
@@ -217,10 +218,7 @@ async function fetchToolLogo(tool) {
       if (buf) return await normalizeLogo(buf, tool.name);
     }
 
-    if (tool.type === 'claude-skill') {
-      buf = await getAnthropicFavicon();
-      if (buf) return await normalizeLogo(buf, tool.name);
-    } else if (tool.type === 'github-repo') {
+    if (tool.type === 'github-repo') {
       const owner = parseGithubOwner(tool.repoUrl || tool.homepage);
       if (owner) {
         buf = await fetchWithTimeout(`https://github.com/${owner}.png?size=400`, 8000);
@@ -228,7 +226,7 @@ async function fetchToolLogo(tool) {
       }
     }
 
-    // mcp-connector / llm-product / fallback
+    // Domain favicon / icon.horse / fallback
     const d = domainOf(tool.homepage || tool.repoUrl);
     if (d) {
       buf = await fetchWithTimeout(`https://icon.horse/icon/${d}`, 8000);
@@ -361,21 +359,25 @@ function buildCaption({ tools, language }) {
     return [
       `🔥 דרופ הכלים היומי — ${date}`,
       '',
-      `${names} — מדורגים לפי טרנדינג, נבחנו על־ידי Claude.`,
+      `${names} — מדורגים לפי טרנדינג, נבחנו במעבדת ה-AI של TrendingTech.`,
       '',
       'גללו, שמרו את המועדפים, וצללו פנימה ב־trendingtechdaily.com/he/ai-tools',
       '',
-      '#בינה_מלאכותית #AI #ClaudeAI #MCP #AITools #DeveloperTools #TechTools #פרודקטיביות #StartupTools #IndieDev #AIAgents',
+      '🤖 גילוי נאות: תוכן ועיצוב בסיוע AI (AI-assisted media)',
+      '',
+      '#בינה_מלאכותית #AI #MCP #AITools #DeveloperTools #TechTools #פרודקטיביות #StartupTools #IndieDev #AIAgents',
     ].join('\n');
   }
   return [
     `🔥 Today's AI Tools Drop — ${date}`,
     '',
-    `${names} — ranked by trending score, reviewed by Claude.`,
+    `${names} — ranked by trending score, reviewed by TrendingTech AI Lab.`,
     '',
     'Swipe through, save your favorites, then dive in at trendingtechdaily.com/ai-tools',
     '',
-    '#AI #ClaudeAI #MCP #AITools #DeveloperTools #TechTools #Productivity #StartupTools #IndieDev #AIAgents',
+    '🤖 Disclosure: AI-assisted media',
+    '',
+    '#AI #MCP #AITools #DeveloperTools #TechTools #Productivity #StartupTools #IndieDev #AIAgents',
   ].join('\n');
 }
 
@@ -455,6 +457,7 @@ async function postDailyAiToolsCarousel({
       const shortDesc = (hebrew ? t.shortDesc_he : t.shortDesc_en)
         || (hebrew ? t.description_he : t.description_en)
         || '';
+      const verdictText = sanitizeLabVerdict(t.editorialVerdict || t.claudeTake || '');
       slideJobs.push(renderSlide('AiToolsToolSlide', {
         index: i + 1,
         total: tools.length,
@@ -465,8 +468,9 @@ async function postDailyAiToolsCarousel({
           type: t.type,
           category: t.category || '',
           shortDesc,
-          claudeTake: t.claudeTake || '',
-          claudeTakeBy: t.claudeTakeBy || 'Claude',
+          editorialVerdict: verdictText,
+          claudeTake: verdictText,
+          claudeTakeBy: 'TrendingTech AI Lab',
           bestFor: Array.isArray(t.bestFor) ? t.bestFor : [],
           pricing: t.pricing || '',
           trendingScore: Number(t.trendingScore) || 0,
@@ -503,56 +507,60 @@ async function postDailyAiToolsCarousel({
     let storyMediaId = null;
 
     if (autoPublish) {
-      await logRef.update({ status: 'creating_containers' });
-      const childIds = [];
-      for (const url of slideUrls) {
-        childIds.push(await createIgChild(url));
-      }
-      await logRef.update({ status: 'publishing' });
-      const caption = buildCaption({ tools, language });
-      mediaId = await publishCarousel(childIds, caption);
-      instagramUrl = `https://www.instagram.com/p/${mediaId}/`;
-      logger.info(`[aiToolsCarousel] PUBLISHED ${mediaId}`);
+      if (!getIgToken()) {
+        logger.warn('[aiToolsCarousel] Skipping Instagram publish because IG_ACCESS_TOKEN is missing.');
+      } else {
+        await logRef.update({ status: 'creating_containers' });
+        const childIds = [];
+        for (const url of slideUrls) {
+          childIds.push(await createIgChild(url));
+        }
+        await logRef.update({ status: 'publishing' });
+        const caption = buildCaption({ tools, language });
+        mediaId = await publishCarousel(childIds, caption);
+        instagramUrl = `https://www.instagram.com/p/${mediaId}/`;
+        logger.info(`[aiToolsCarousel] PUBLISHED ${mediaId}`);
 
-      // ── Story: render a single 1080x1920 still and post to IG Stories ──
-      try {
-        await logRef.update({ status: 'rendering_story' });
-        const ctaUrl = hebrew
-          ? 'trendingtechdaily.com/he/ai-tools'
-          : 'trendingtechdaily.com/ai-tools';
-        const storyTools = tools.map((t) => {
-          const shortDesc = (hebrew ? t.shortDesc_he : t.shortDesc_en)
-            || (hebrew ? t.description_he : t.description_en)
-            || '';
-          return {
-            slug: t.slug,
-            name: t.name,
-            type: t.type,
-            shortDesc,
-            trendingScore: Number(t.trendingScore) || 0,
-            logoUrl: t._logoUrl || undefined,
-          };
-        });
-        storyUrl = await renderSlide('AiToolsStorySlide', {
-          date,
-          hebrew,
-          tools: storyTools,
-          ctaUrl,
-        });
-        logger.info(`[aiToolsCarousel] story rendered: ${storyUrl}`);
-        await logRef.update({ status: 'publishing_story', storyUrl });
+        // ── Story: render a single 1080x1920 still and post to IG Stories ──
         try {
-          storyMediaId = await publishStory(storyUrl);
-        } catch (e) {
-          logger.warn(`[aiToolsCarousel] story publish failed: ${e.message}`);
-          await logRef.update({ storyError: e.message });
-          storyMediaId = null;
+          await logRef.update({ status: 'rendering_story' });
+          const ctaUrl = hebrew
+            ? 'trendingtechdaily.com/he/ai-tools'
+            : 'trendingtechdaily.com/ai-tools';
+          const storyTools = tools.map((t) => {
+            const shortDesc = (hebrew ? t.shortDesc_he : t.shortDesc_en)
+              || (hebrew ? t.description_he : t.description_en)
+              || '';
+            return {
+              slug: t.slug,
+              name: t.name,
+              type: t.type,
+              shortDesc,
+              trendingScore: Number(t.trendingScore) || 0,
+              logoUrl: t._logoUrl || undefined,
+            };
+          });
+          storyUrl = await renderSlide('AiToolsStorySlide', {
+            date,
+            hebrew,
+            tools: storyTools,
+            ctaUrl,
+          });
+          logger.info(`[aiToolsCarousel] story rendered: ${storyUrl}`);
+          await logRef.update({ status: 'publishing_story', storyUrl });
+          try {
+            storyMediaId = await publishStory(storyUrl);
+          } catch (e) {
+            logger.warn(`[aiToolsCarousel] story publish failed: ${e.message}`);
+            await logRef.update({ storyError: e.message });
+            storyMediaId = null;
+          }
+          if (storyMediaId) {
+            logger.info(`[aiToolsCarousel] STORY PUBLISHED ${storyMediaId}`);
+          }
+        } catch (storyErr) {
+          logger.warn(`[aiToolsCarousel] story step failed (non-fatal): ${storyErr.message}`);
         }
-        if (storyMediaId) {
-          logger.info(`[aiToolsCarousel] STORY PUBLISHED ${storyMediaId}`);
-        }
-      } catch (storyErr) {
-        logger.warn(`[aiToolsCarousel] story step failed (non-fatal): ${storyErr.message}`);
       }
     }
 

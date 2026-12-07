@@ -1331,6 +1331,13 @@ const newsletters = require("./newsletters");
 exports.weeklyNewsletterSender = newsletters.weeklyNewsletterSender;
 exports.testSendNewsletter = newsletters.testSendNewsletter;
 exports.subscribeNewsletter = newsletters.subscribeNewsletter;
+exports.confirmNewsletter = newsletters.confirmNewsletter;
+exports.unsubscribeNewsletter = newsletters.unsubscribeNewsletter;
+
+// === Self-Service User Account Privacy (GDPR Art. 15/17/20 & Israel Amendment 13) ===
+const userAccountCallables = require("./callable/userAccount");
+exports.exportMyAccountData = userAccountCallables.exportMyAccountData;
+exports.deleteMyAccount = userAccountCallables.deleteMyAccount;
 
 // === AI Tools Directory ===
 const aiTools = require("./aiTools");

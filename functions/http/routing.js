@@ -181,135 +181,115 @@ function resolveCategoryName(catValue, isHe) {
   return catValue || (isHe ? "בינה מלאכותית" : "Artificial Intelligence");
 }
 
+function renderAnalystTakeawayCardHtml(takeaway, isHe) {
+  if (!takeaway) return "";
+  const rawQuote = takeaway.quote || takeaway.insight || takeaway.text || "";
+  const quote = esc(rawQuote);
+  if (!quote) return "";
+  const desk = esc(takeaway.author || takeaway.desk || (isHe ? "דסק האנליסטים של TrendingTech" : "TrendingTech Analyst Desk"));
+  const role = esc(takeaway.role || takeaway.context || (isHe ? "ניתוח השלכות לתעשייה" : "Industry Impact Assessment"));
+  return `
+    <aside class="article-social-quote my-4" aria-label="${desk}" style="border-inline-start:3px solid var(--accent-red);">
+      <div class="social-quote-header">
+        <div class="social-quote-avatar-wrapper">
+          <div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#C81E2B;" aria-hidden="true">TT</div>
+          <div class="social-quote-author-info">
+            <div class="social-quote-name"><span>${desk}</span></div>
+            <span class="social-quote-handle">${role}</span>
+          </div>
+        </div>
+        <i class="bi bi-cpu social-quote-platform-icon" aria-hidden="true"></i>
+      </div>
+      <div class="social-quote-body">${quote}</div>
+    </aside>`;
+}
+
 function renderSingleSocialEmbedHtml(item, isHe) {
   if (!item) return "";
   const platform = String(item.platform || "X").toLowerCase();
-  const author = esc(item.author || (isHe ? "מומחה טכנולוגיה" : "Tech Analyst"));
-  const handle = esc(item.handle || "@techdispatch");
   const quote = esc(item.quote || item.text || item.content || "");
   if (!quote) return "";
+  const link = String(item.link || item.url || "").trim();
 
-  let link = item.link || item.url || "";
-  if (platform === "x" || platform === "twitter") {
-    const cleanHandle = (item.handle || "").replace("@", "").trim();
-    if (!link || (!link.startsWith("https://x.com/") && !link.startsWith("https://twitter.com/")) || link.includes("/status/")) {
-      link = cleanHandle ? `https://x.com/${encodeURIComponent(cleanHandle)}` : "https://x.com";
-    }
-  } else if (platform === "github") {
-    if (!link || !link.startsWith("https://github.com/")) {
-      link = "https://github.com";
-    }
-  } else if (platform === "linkedin") {
-    if (!link || (!link.startsWith("https://www.linkedin.com/") && !link.startsWith("https://linkedin.com/"))) {
-      link = "https://www.linkedin.com";
-    }
-  }
-  const safeLink = esc(link);
-  const context = esc(item.context || "");
-  const avatar = esc(item.avatar || item.avatarUrl || "");
-  const mediaUrl = esc(item.mediaUrl || item.image || "");
-
-  if (platform === "github") {
+  if (platform === "github" && /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(link)) {
     const repoMatch = link.match(/github\.com\/([^/]+\/[^/]+)/);
-    const repoName = esc(repoMatch ? repoMatch[1] : (handle.startsWith("@") ? handle.replace("@", "") : "open-source/repo"));
-    const badgeLabel = context.toLowerCase().includes("release")
-      ? "Release"
-      : (context.toLowerCase().includes("safety") ? "Safety Benchmark" : "Repository");
-
+    const repoName = esc(repoMatch ? repoMatch[1] : "open-source/repo");
+    const safeLink = esc(link);
     return `
       <div class="article-social-quote quote-github my-4">
         <div class="social-quote-header">
           <div class="social-quote-repo">
-            <i class="bi bi-github" style="font-size:1.3rem; color:#e6edf3;"></i>
+            <i class="bi bi-github" style="font-size:1.3rem; color:#e6edf3;" aria-hidden="true"></i>
             <span>${repoName}</span>
           </div>
-          <span class="social-quote-badge">${badgeLabel}</span>
+          <span class="social-quote-badge">Repository</span>
         </div>
         <div class="social-quote-body">${quote}</div>
-        ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${repoName}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
         <div class="social-quote-footer">
-          <div class="d-flex align-items-center gap-3">
-            <span><i class="bi bi-git me-1"></i>main</span>
-            <span><i class="bi bi-star-fill text-warning me-1"></i>Verified</span>
-          </div>
           <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
-            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? "צפה ב-GitHub" : "View on GitHub"}</span>
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> <span>${isHe ? "צפה ב-GitHub" : "View on GitHub"}</span>
           </a>
         </div>
       </div>`;
   }
 
-  if (platform === "linkedin") {
+  // Only render a person-attributed X post if it links to an authentic numeric status ID and does NOT use a stock photo avatar
+  const hasAuthenticStatusUrl = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,30}\/status\/\d{15,25}/.test(link);
+  const hasStockAvatar = String(item.avatar || item.avatarUrl || "").includes("images.unsplash.com");
+  if ((platform === "x" || platform === "twitter") && hasAuthenticStatusUrl && !hasStockAvatar) {
+    const author = esc(item.author || item.handle || "X Post");
+    const handle = esc(item.handle || "");
+    const safeLink = esc(link);
     return `
-      <div class="article-social-quote quote-linkedin my-4">
+      <div class="article-social-quote quote-x my-4">
         <div class="social-quote-header">
           <div class="social-quote-avatar-wrapper">
-            ${avatar ? `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.style.display='none'">` : `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold" style="background:#0a66c2; color:#fff;">${author.charAt(0)}</div>`}
+            <div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#1d9bf0;" aria-hidden="true">${author.charAt(0)}</div>
             <div class="social-quote-author-info">
-              <span class="social-quote-name">${author}</span>
-              <span class="social-quote-handle">${context || (isHe ? "מומחה בכיר בתעשייה" : "Industry Leader")}</span>
+              <div class="social-quote-name"><span>${author}</span></div>
+              ${handle ? `<span class="social-quote-handle">${handle}</span>` : ""}
             </div>
           </div>
-          <i class="bi bi-linkedin social-quote-platform-icon"></i>
+          <i class="bi bi-twitter-x social-quote-platform-icon" aria-hidden="true"></i>
         </div>
-        <div class="social-quote-body">"${quote}"</div>
-        ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
-        <div class="social-quote-footer pt-2 d-flex align-items-center justify-content-between">
-          <span class="text-muted small">${isHe ? "פורסם בלינקדאין" : "Shared on LinkedIn"}</span>
+        <div class="social-quote-body">${quote}</div>
+        <div class="social-quote-footer">
           <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
-            <i class="bi bi-box-arrow-up-right"></i> <span>${isHe ? "צפה בדיון המלא" : "View on LinkedIn"}</span>
+            <i class="bi bi-twitter-x" aria-hidden="true"></i> <span>${isHe ? "למקור ב-𝕏" : "Source on 𝕏"}</span>
           </a>
         </div>
       </div>`;
   }
 
-  const avatarHtml = avatar
-    ? `<img src="${avatar}" alt="${author}" class="social-quote-avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'">`
-    : `<div class="social-quote-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:#1d9bf0;">${author.charAt(0)}</div>`;
-
-  return `
-    <div class="article-social-quote quote-x my-4">
-      <div class="social-quote-header">
-        <div class="social-quote-avatar-wrapper">
-          ${avatarHtml}
-          <div class="social-quote-author-info">
-            <div class="social-quote-name">
-              <span>${author}</span>
-              <i class="bi bi-patch-check-fill social-quote-badge-verified" title="Verified"></i>
-            </div>
-            <span class="social-quote-handle">${handle}</span>
-          </div>
-        </div>
-        <i class="bi bi-twitter-x social-quote-platform-icon"></i>
-      </div>
-      <div class="social-quote-body">${quote}</div>
-      ${mediaUrl ? `<div class="social-quote-media"><img src="${mediaUrl}" alt="${author}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
-      <div class="social-quote-footer">
-        <div class="social-quote-context">
-          <span>${context || (isHe ? "ציוץ רשמי" : "Official Post")}</span>
-        </div>
-        <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="social-quote-btn">
-          <i class="bi bi-twitter-x"></i> <span>${isHe ? "צפה ב-𝕏" : "Read on 𝕏"}</span>
-        </a>
-      </div>
-    </div>`;
+  // Fallback: render as an editorial Analyst Desk Takeaway without attributing unverified quotes to individuals
+  return renderAnalystTakeawayCardHtml({ quote: item.quote || item.text || item.content }, isHe);
 }
 
-function formatArticleBody(content, isHe, socialMentions = []) {
+function formatArticleBody(content, isHe, socialMentions = [], analystTakeaway = null) {
+  const embeds = [];
+  if (analystTakeaway && (analystTakeaway.quote || analystTakeaway.insight || analystTakeaway.text)) {
+    embeds.push({ __isTakeaway: true, data: analystTakeaway });
+  }
+  if (Array.isArray(socialMentions)) {
+    socialMentions.forEach((m) => embeds.push({ __isTakeaway: false, data: m }));
+  }
+  const renderEmbed = (entry) => entry.__isTakeaway
+    ? renderAnalystTakeawayCardHtml(entry.data, isHe)
+    : renderSingleSocialEmbedHtml(entry.data, isHe);
   if (!content) {
     return `<p>${isHe ? "תוכן הכתבה בטעינה..." : "Article content unavailable."}</p>`;
   }
 
   if (content.includes("<p>") || content.includes("<div>")) {
     const pTags = content.split(/<\/p>/i);
-    if (pTags.length >= 3 && Array.isArray(socialMentions) && socialMentions.length > 0) {
+    if (pTags.length >= 3 && embeds.length > 0) {
       let resultHtml = "";
       let embedIndex = 0;
       pTags.forEach((pPart, idx) => {
         if (!pPart.trim()) return;
         resultHtml += pPart + "</p>";
-        if (idx === 1 && socialMentions[embedIndex]) {
-          resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+        if (idx === 1 && embeds[embedIndex]) {
+          resultHtml += renderEmbed(embeds[embedIndex]);
           embedIndex++;
         }
         if (idx === 2 && pTags.length >= 5) {
@@ -324,13 +304,13 @@ function formatArticleBody(content, isHe, socialMentions = []) {
                    data-ad-slot="6948572103"></ins>
             </div>`;
         }
-        if (idx === 3 && socialMentions[embedIndex]) {
-          resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+        if (idx === 3 && embeds[embedIndex]) {
+          resultHtml += renderEmbed(embeds[embedIndex]);
           embedIndex++;
         }
       });
-      while (embedIndex < socialMentions.length) {
-        resultHtml += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+      while (embedIndex < embeds.length) {
+        resultHtml += renderEmbed(embeds[embedIndex]);
         embedIndex++;
       }
       return resultHtml;
@@ -364,8 +344,8 @@ function formatArticleBody(content, isHe, socialMentions = []) {
     pCount++;
     output += `<p class="mb-4" style="line-height:1.8;">${esc(trimmed)}</p>`;
 
-    if (pCount === 2 && Array.isArray(socialMentions) && socialMentions[embedIndex]) {
-      output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+    if (pCount === 2 && embeds[embedIndex]) {
+      output += renderEmbed(embeds[embedIndex]);
       embedIndex++;
     }
 
@@ -385,14 +365,14 @@ function formatArticleBody(content, isHe, socialMentions = []) {
         </div>`;
     }
 
-    if (pCount === 4 && Array.isArray(socialMentions) && socialMentions[embedIndex]) {
-      output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+    if (pCount === 4 && embeds[embedIndex]) {
+      output += renderEmbed(embeds[embedIndex]);
       embedIndex++;
     }
   });
 
-  while (Array.isArray(socialMentions) && embedIndex < socialMentions.length) {
-    output += renderSingleSocialEmbedHtml(socialMentions[embedIndex], isHe);
+  while (embedIndex < embeds.length) {
+    output += renderEmbed(embeds[embedIndex]);
     embedIndex++;
   }
   return output;
@@ -406,32 +386,28 @@ function renderTagsHtml(tags, isHe) {
   }).join(" ");
 }
 
-function renderSourcesBoxHtml(sources, isHe, article) {
-  const list = Array.isArray(sources) && sources.length > 0 ? [...sources] : [];
+function truncateSourceTitle(raw, maxWords = 10) {
+  if (!raw || typeof raw !== "string") return "";
+  const words = raw.trim().split(/\s+/);
+  return words.length > maxWords ? words.slice(0, maxWords).join(" ") + "…" : raw.trim();
+}
 
-  if (list.length === 0 && article) {
-    const titleLower = String(article.title || "").toLowerCase();
-    if (titleLower.includes("anthropic") || titleLower.includes("claude")) {
-      list.push({ title: "Constitutional AI: Harmlessness from AI Feedback (arXiv:2212.08073)", url: "https://arxiv.org/abs/2212.08073", publisher: "Cornell arXiv" });
-    } else if (titleLower.includes("nvidia") || titleLower.includes("dlss")) {
-      list.push({ title: isHe ? "NVIDIA Developer: ארכיטקטורת Ray Reconstruction ו-DLSS 3.5" : "NVIDIA Developer: Ray Reconstruction Architecture", url: "https://developer.nvidia.com/blog/introducing-dlss-3-5/", publisher: "NVIDIA Developer" });
-    } else {
-      list.push({ title: isHe ? "מחקר וניתוח טכנולוגי ראשוני מבית TrendingTech" : "Primary Technology Research & Architecture Dispatch", url: SITE_ORIGIN, publisher: "TrendingTech Intelligence" });
-    }
-  }
-
+function renderSourcesBoxHtml(sources, isHe) {
+  const list = Array.isArray(sources) ? sources.filter((s) => s && s.url) : [];
   if (list.length === 0) return "";
 
   const listHtml = list.map((src) => {
-    const title = esc(src.title || (isHe ? "מקור ראשוני ומסמך תיעוד" : "Primary Research & Documentation"));
+    const shortTitle = truncateSourceTitle(src.title || src.publisher || src.domain || (isHe ? "מקור ראשוני" : "Primary Source"), 10);
+    const title = esc(shortTitle);
     const url = esc(src.url || "#");
-    const publisher = esc(src.publisher || src.domain || (isHe ? "מקור רשמי" : "Official Source"));
+    const authorBy = src.author ? ` · ${esc(src.author)}` : "";
+    const publisher = esc(src.publisher || src.domain || (isHe ? "מקור רשמי" : "Official Source")) + authorBy;
     return `
       <li class="article-source-item">
         <a href="${url}" target="_blank" rel="noopener noreferrer" class="article-source-link">
-          <i class="bi bi-link-45deg"></i>
+          <i class="bi bi-link-45deg" aria-hidden="true"></i>
           <span>${title}</span>
-          <i class="bi bi-box-arrow-up-right small"></i>
+          <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i>
         </a>
         <span class="article-source-publisher">${publisher}</span>
       </li>`;
@@ -815,14 +791,18 @@ async function renderArticleSSR(req, res, isHe = false) {
             ${title}
           </h1>
           <div class="article-meta-row d-flex align-items-center justify-content-between flex-wrap gap-2 py-3 border-top border-bottom" style="border-color:var(--border-color) !important; font-family:var(--font-mono); font-size:0.8125rem; color:var(--text-secondary);">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
               <span>${isHe ? "מאת" : "By"} <strong class="text-main">${author}</strong></span>
               <span>·</span>
-              <span><i class="bi bi-clock me-1"></i>${readingTime} ${isHe ? "דקות קריאה" : "min read"}</span>
+              <span><i class="bi bi-clock me-1" aria-hidden="true"></i>${readingTime} ${isHe ? "דקות קריאה" : "min read"}</span>
+              <span>·</span>
+              <a href="${isHe ? "/he/about#ai-transparency" : "/about#ai-transparency"}" class="text-decoration-none" style="color:var(--text-muted);" title="${isHe ? "מדיניות עריכה ושקיפות בינה מלאכותית" : "Editorial Standards & AI Transparency"}">
+                <i class="bi bi-stars me-1" aria-hidden="true"></i>${isHe ? "סינתזה מערכתית בסיוע AI" : "AI-Assisted Editorial"}
+              </a>
             </div>
             <div class="d-flex align-items-center gap-2">
               <button type="button" id="read-aloud-btn" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" style="font-family:var(--font-mono); font-size:0.8125rem;">
-                <i class="bi bi-volume-up"></i> <span>${isHe ? "האזן לכתבה" : "Listen to Article"}</span>
+                <i class="bi bi-volume-up" aria-hidden="true"></i> <span>${isHe ? "האזנה (קריינות AI)" : "Listen (AI Voice)"}</span>
               </button>
             </div>
           </div>
@@ -839,17 +819,24 @@ async function renderArticleSSR(req, res, isHe = false) {
           <span id="copy-link-feedback" class="small text-success ms-2" style="display:none; font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "הקישור הועתק!" : "Copied!"}</span>
         </div>
 
-        <div class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
-          <img src="${esc(image)}" alt="${title}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
-        </div>
+        <figure class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
+          <img src="${esc(image)}" alt="${esc(articleData.imageAltText || rawTitle)}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
+          ${(articleData.imageProvider === "unsplash" || String(image).includes("images.unsplash.com")) ? `
+          <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
+            ${isHe ? "צילום:" : "Photo:"} <a href="${esc(articleData.imageCreditUrl || "https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Unsplash")}</a> · <a href="https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">Unsplash</a>
+          </figcaption>` : (String(image).includes("storage.googleapis.com") || String(image).includes("firebasestorage") ? `
+          <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
+            ${isHe ? "איור מערכת (נוצר בסיוע AI) · TrendingTech Daily" : "Editorial Illustration (AI-Generated) · TrendingTech Daily"}
+          </figcaption>` : "")}
+        </figure>
 
         ${articleData.excerpt ? `<p class="article-standfirst fs-5 fw-bold mb-4 pb-3 border-bottom" style="color:var(--text-main); line-height:1.6; border-color:var(--border-color) !important;">${esc(articleData.excerpt)}</p>` : ""}
 
         <div class="article-body-content mb-4" style="font-size:1.125rem; line-height:1.8; color:var(--text-main);">
-          ${formatArticleBody(articleData.content || "", isHe, articleData.socialMentions)}
+          ${formatArticleBody(articleData.content || "", isHe, articleData.socialMentions, articleData.analystTakeaway)}
         </div>
 
-        ${renderSourcesBoxHtml(articleData.sources, isHe, articleData)}
+        ${renderSourcesBoxHtml(articleData.sources, isHe)}
 
         <div class="article-tags-section d-flex align-items-center flex-wrap gap-2 pt-4 border-top" style="border-color:var(--border-color) !important;">
           <span class="small fw-bold text-muted me-2" style="font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "תגיות:" : "TAGS:"}</span>
@@ -870,12 +857,14 @@ async function renderArticleSSR(req, res, isHe = false) {
               </p>
             </div>
           </div>
-          <a href="${isHe ? "https://t.me/+tXn569Iw7QpkNjlk" : "https://t.me/+S6EM_ZmX9sAzNzU0"}" target="_blank" rel="noopener noreferrer" class="btn d-inline-flex align-items-center gap-2 px-3 py-2 fw-bold text-white" style="background:#229ED9; border-color:#229ED9; font-size:0.92rem; border-radius:8px; white-space:nowrap; box-shadow:0 4px 12px rgba(34, 158, 217, 0.35); text-decoration:none;">
-            <i class="bi bi-telegram"></i> <span>${isHe ? "הצטרפו לערוץ בטלגרם" : "Join Telegram Channel"}</span>
+          <a href="${isHe ? "https://t.me/+tXn569Iw7QpkNjlk" : "https://t.me/+S6EM_ZmX9sAzNzU0"}" target="_blank" rel="noopener noreferrer" class="btn d-inline-flex align-items-center gap-2 px-3 py-2 fw-bold text-white" style="background:#0B6FA4; border-color:#0B6FA4; font-size:0.92rem; border-radius:8px; white-space:nowrap; box-shadow:0 4px 12px rgba(11, 111, 164, 0.35); text-decoration:none;">
+            <i class="bi bi-telegram" aria-hidden="true"></i> <span>${isHe ? "הצטרפו לערוץ בטלגרם" : "Join Telegram Channel"}</span>
           </a>
         </div>
       </article>`;
 
+    const rawAuthorName = String(articleData.author || (isHe ? "מערכת TrendingTech" : "TrendingTech Editorial Desk"));
+    const isOrgAuthor = /trendingtech|staff|desk|editorial|team|מערכת|דסק/i.test(rawAuthorName);
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "NewsArticle",
@@ -889,8 +878,9 @@ async function renderArticleSSR(req, res, isHe = false) {
       "datePublished": datePublished,
       "dateModified": dateModified,
       "author": {
-        "@type": "Person",
-        "name": articleData.author || "TrendingTech Staff",
+        "@type": isOrgAuthor ? "Organization" : "Person",
+        "name": rawAuthorName,
+        ...(isOrgAuthor ? { "url": `${SITE_ORIGIN}${isHe ? "/he/about" : "/about"}` } : {}),
       },
       "publisher": {
         "@type": "NewsMediaOrganization",

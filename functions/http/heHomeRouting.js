@@ -246,11 +246,14 @@ async function handleHeHomepage(req, res) {
       }).join('');
       tickerHtml = `
       <div class="container mt-2 mb-1">
-        <div class="news-ticker-container container-boxed" dir="rtl">
+        <div class="news-ticker-container container-boxed" dir="rtl" role="region" aria-label="מבזקי חדשות">
           <div class="ticker-label"><div class="pulsing-dot"></div> <span class="ms-2">מבזקים</span></div>
           <div class="ticker-content" id="news-ticker-content">
             ${tickerItems}
           </div>
+          <button type="button" class="ticker-pause-btn ms-2" id="news-ticker-pause-btn" aria-label="השהה מבזק נע" aria-pressed="false" title="השהה מבזק נע">
+            <i class="bi bi-pause-fill" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
       `;
@@ -302,23 +305,78 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <!-- Google Tag Manager (Bot-Protected for Clean GA4) -->
-  <script>(function(w,d,s,l,i){
-    var n=w.navigator||{},ua=n.userAgent||'';
-    if(n.webdriver||w._phantom||w.__nightmare||w.callPhantom||w.Cypress||w.__playwright||w.domAutomation||
-       /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua)||
-       (w.screen&&(w.screen.width===0||w.screen.height===0))||
-       /^\\/admin(\\/|$)/i.test((w.location&&w.location.pathname)||''))return;
-    function loadGtm(){
-      if(w.__gtmLoaded)return;w.__gtmLoaded=true;
-      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  (function(w,d,s,l,i){
+    var n = w.navigator || {}, ua = n.userAgent || '';
+    var gpc = !!(n.globalPrivacyControl);
+    var c = '', ts = 0;
+    try {
+      c = localStorage.getItem('cookie_consent') || '';
+      ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
+      if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
+    } catch(e){}
+    var granted = (c === 'all' && !gpc);
+    gtag('consent', 'default', {
+      ad_storage: granted ? 'granted' : 'denied',
+      analytics_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    w.__ttdLoadConsentedTags = function() {
+      var curGpc = !!((w.navigator || {}).globalPrivacyControl);
+      var curC = '';
+      try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
+      if (curC !== 'all' || curGpc) return;
+      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+          /bot|crawl|spider|slurp|headless|phantom|puppeteer|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
+          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+          /^\\/admin(\\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
+      if (!w.__gtmLoaded) {
+        w.__gtmLoaded = true;
+        w[l] = w[l] || [];
+        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+      if (!w.__adsenseLoaded) {
+        w.__adsenseLoaded = true;
+        var a = d.createElement(s);
+        a.async = true;
+        a.crossOrigin = 'anonymous';
+        a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758';
+        a.onload = function() {
+          try {
+            var slots = d.querySelectorAll('.adsbygoogle:not([data-adsbygoogle-status])');
+            slots.forEach(function() { (w.adsbygoogle = w.adsbygoogle || []).push({}); });
+          } catch(e){}
+        };
+        d.head.appendChild(a);
+      }
+    };
+    if (granted) {
+      if (d.visibilityState === 'prerender') {
+        d.addEventListener('visibilitychange', function() {
+          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+        }, { once: true });
+      } else {
+        w.__ttdLoadConsentedTags();
+      }
     }
-    if(d.visibilityState==='prerender'){
-      d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible')loadGtm();},{once:true});
-    }else{loadGtm();}
-  })(window,document,'script','dataLayer','GTM-M68CNVMQ');</script>
+  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TrendingTech Daily - חדשות טכנולוגיה, קריפטו, AI וסטארטאפים</title>
@@ -337,6 +395,12 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
       try { localStorage.setItem('he_popup_seen', '1'); } catch(e) {}
       window._hePopupDismissed = true;
     };
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var overlay = document.getElementById('welcome-popup-overlay');
+        if (overlay && overlay.style.display !== 'none') window.closeHePopup();
+      }
+    });
     // Signal to he-app.js that articles are already server-rendered — skip Firestore fetch
     window.HE_SSR_READY = true;
   </script>
@@ -353,9 +417,9 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8142734137865758" crossorigin="anonymous"></script>
 </head>
 <body>
+  <a href="#main-content" class="skip-to-content">דלג לתוכן המרכזי</a>
   <div id="navbar-placeholder"></div>
 
   ${tickerHtml || ''}
@@ -363,12 +427,12 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   <h1 class="visually-hidden">TrendingTech Daily - חדשות הטכנולוגיה האחרונות</h1>
 
   <!-- Welcome Popup -->
-  <div id="welcome-popup-overlay" class="welcome-popup-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div id="welcome-popup-overlay" class="welcome-popup-overlay" role="dialog" aria-modal="true" aria-label="ברוכים הבאים ל-TrendingTech Daily" role="dialog" aria-modal="true" aria-labelledby="welcome-popup-title" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
     <div class="welcome-popup" style="background:#fff; border-radius:16px; max-width:520px; width:90%; padding:2rem; position:relative; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
-      <button id="popup-close-btn" type="button" onclick="window.closeHePopup()" style="position:absolute; top:1rem; left:1rem; background:none; border:none; font-size:1.5rem; cursor:pointer; z-index:10001;" aria-label="סגור"><i class="bi bi-x"></i></button>
+      <button id="popup-close-btn" type="button" onclick="window.closeHePopup()" style="position:absolute; top:1rem; left:1rem; background:none; border:none; font-size:1.5rem; cursor:pointer; z-index:10001;" aria-label="סגור חלון ברוכים הבאים"><i class="bi bi-x"></i></button>
       <div style="text-align:center; margin-bottom:1.5rem;">
         <div style="font-size:3rem; color:#2196F3; margin-bottom:1rem;"><i class="bi bi-hand-thumbs-up"></i></div>
-        <h2 style="font-family:'Heebo',sans-serif; font-weight:900; color:#1A1A2E;">ברוכים הבאים לTrendingTech Daily!</h2>
+        <h2 id="welcome-popup-title" style="font-family:'Heebo',sans-serif; font-weight:900; color:#1A1A2E;">ברוכים הבאים ל-TrendingTech Daily!</h2>
         <p style="color:#555;">הצטרפו לקהילה שלנו ופתחו תכונות בלעדיות לשיפור חוויית קריאת חדשות הטכנולוגיה שלכם.</p>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
@@ -393,8 +457,8 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   </section>
 
   <!-- Story Viewer Modal -->
-  <div class="story-viewer-modal" id="story-viewer-modal" dir="ltr">
-    <div class="story-viewer-close" id="story-viewer-close"><i class="bi bi-x"></i></div>
+  <div class="story-viewer-modal" id="story-viewer-modal" role="dialog" aria-modal="true" aria-label="צפייה בסטורי" dir="ltr">
+    <button type="button" class="story-viewer-close" id="story-viewer-close" aria-label="סגור סטורי"><i class="bi bi-x"></i></button>
     <div class="story-viewer-content">
         <div class="story-progress-container" id="story-progress-container"></div>
         <video id="story-video-player" playsinline autoplay></video>
@@ -407,7 +471,7 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   </section>
 
   <!-- Main Content -->
-  <main class="container">
+  <main id="main-content" class="container">
     <div class="row">
       <!-- Main Column -->
       <div class="col-lg-8">
@@ -436,14 +500,19 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
       <!-- Sidebar -->
       <aside class="col-lg-4">
 
-        <!-- Newsletter Subscription (HE) -->
+        <!-- Newsletter Subscription (HE) — Double Opt-In + Amendment 13 (§11) Notice -->
         <div class="sidebar-section mb-4" style="background:#0d1117;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.5rem;text-align:center;">
           <h4 class="mb-2" style="font-weight:700;font-size:1.1rem;"><i class="bi bi-envelope-paper ms-2" style="color:#2196F3;"></i>ניוזלטר שבועי</h4>
-          <p class="small mb-3" style="color: rgba(255,255,255,0.7);">קבלו את חדשות הטכנולוגיה המובילות ישירות למייל בכל יום שישי.</p>
-          <form class="d-flex flex-column gap-2" onsubmit="event.preventDefault(); const btn=this.querySelector('button'); btn.innerHTML='<span class=\\'spinner-border spinner-border-sm\\'></span>'; btn.disabled=true; fetch('https://subscribenewsletter-xa54maubsa-uc.a.run.app?lang=he&email='+encodeURIComponent(this.querySelector('input').value)).then(r=>r.json()).then(d=>{if(d.success){btn.innerHTML='נרשמת בהצלחה!';btn.classList.replace('btn-primary','btn-success');}else{btn.innerHTML='שגיאה';btn.disabled=false;}}); return false;">
-            <input type="email" class="form-control form-control-sm text-center" placeholder="הזינו את האימייל שלכם" required style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;">
-            <button type="submit" class="btn btn-sm btn-primary w-100" style="font-weight:bold;">הירשמו עכשיו</button>
+          <p class="small mb-3" style="color: rgba(255,255,255,0.7);">קבלו את הסיכום הטכנולוגי השבועי ישירות למייל בכל יום שישי (אימות כפול).</p>
+          <form class="d-flex flex-column gap-2" onsubmit="event.preventDefault(); const formEl=this; const emailEl=formEl.querySelector('input[type=email]'); const statusEl=formEl.querySelector('.he-nl-msg'); const btn=formEl.querySelector('button'); btn.innerHTML='<span class=\\'spinner-border spinner-border-sm\\'></span> שולח...'; btn.disabled=true; fetch('/api/v1/newsletter/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:emailEl.value.trim(),language:'he',source:'he-home-sidebar'})}).then(r=>r.json()).then(d=>{if(d&&d.ok!==false&&!d.error){statusEl.innerHTML='שלחנו אליך אימייל לאישור ההרשמה (אימות כפול). בדקו את תיבת הדואר.';statusEl.style.color='#10B981';emailEl.value='';btn.innerHTML='נשלח אימייל לאישור';}else{statusEl.innerHTML=d.error||'אירעה שגיאה, נסו שוב.';statusEl.style.color='#EF4444';btn.innerHTML='הרשמה לסיכום השבועי';btn.disabled=false;}}).catch(()=>{statusEl.innerHTML='שגיאת תקשורת, נסו שוב מאוחר יותר.';statusEl.style.color='#EF4444';btn.innerHTML='הרשמה לסיכום השבועי';btn.disabled=false;}); return false;">
+            <label for="he-sidebar-nl-email" class="visually-hidden">כתובת אימייל לניוזלטר</label>
+            <input id="he-sidebar-nl-email" type="email" class="form-control form-control-sm text-center" placeholder="הזינו את האימייל שלכם" aria-label="כתובת אימייל לניוזלטר" required style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;">
+            <button type="submit" class="btn btn-sm btn-primary w-100" style="font-weight:bold;">הרשמה לסיכום השבועי</button>
+            <div class="he-nl-msg small mt-1" role="status" aria-live="polite"></div>
           </form>
+          <p class="mt-2 mb-0 text-end" style="font-size:0.72rem; color:#94A3B8; line-height:1.45;">
+            מסירת האימייל היא מרצון לצורך משלוח הניוזלטר (בעל השליטה במאגר: TrendingTech Daily / מאיר הורביץ, <a href="mailto:info@trendingtechdaily.com" style="color:#93C5FD;">info@trendingtechdaily.com</a>). באפשרותך לבקש עיון, תיקון או מחיקה בכל עת. בכפוף ל<a href="/he/privacy" style="color:#93C5FD;">מדיניות הפרטיות</a> ו<a href="/he/terms" style="color:#93C5FD;">תנאי השימוש</a>.
+          </p>
         </div>
 
         <!-- Podcast Recommendations -->
@@ -458,10 +527,11 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
         </div>
 
         <!-- Automation Banner -->
-        <div class="sidebar-section automation-banner mb-5">
-          <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="automation-banner-link" style="text-decoration:none; color:inherit; display:block;">
+        <div class="sidebar-section automation-banner mb-5 p-3 rounded" style="background:#0d1117;border:1px solid rgba(255,255,255,0.12);">
+          <span class="badge badge-ai mb-2">בחסות · מבית המוציא לאור</span>
+          <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener sponsored" class="automation-banner-link" style="text-decoration:none; color:inherit; display:block;">
             <h4 class="mb-2" style="color:#fff;">Automation by Meir</h4>
-            <p class="small mb-0" style="color:#aaa;">שדרגו את העסק שלכם עם אוטומציה מותאמת אישית</p>
+            <p class="small mb-0" style="color:#CBD5E1;">שדרגו את העסק שלכם עם אוטומציה מותאמת אישית</p>
           </a>
         </div>
 
@@ -469,21 +539,24 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
     </div>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" dir="rtl" lang="he">
     <div class="container">
       <div class="row">
         <div class="col-md-3 mb-4 mb-md-0">
           <h5>TrendingTech Daily</h5>
-          <p class="small" style="color:#aaa;">הישארו מעודכנים עם חדשות הטכנולוגיה האחרונות, עדכוני בינה מלאכותית וניתוחי שוק.</p>
+          <p class="small" style="color:#aaa;">הישארו מעודכנים עם חדשות הטכנולוגיה האחרונות, עדכוני בינה מלאכותית וניתוחי שוק · מופעל על ידי Automation by Meir.</p>
         </div>
         <div class="col-md-3 mb-4 mb-md-0">
-          <h5>קישורים מהירים</h5>
+          <h5>קישורים ומשפטי</h5>
           <ul class="footer-links">
-            <li><a href="/he/">ראשי</a></li>
+            <li><a href="/he">ראשי</a></li>
             <li><a href="/he/podcasts">פודקאסטים</a></li>
-            <li><a href="/he/about">אודות</a></li>
-            <li><a href="/he/privacy">מדיניות פרטיות</a></li>
-            <li><a href="/he/terms">תנאי שימוש</a></li>
+            <li><a href="/he/about">אודות ומדיניות AI</a></li>
+            <li><a href="/he/contact">יצירת קשר והסרת תוכן</a></li>
+            <li><a href="/he/privacy">פרטיות ואי-מכירת מידע</a></li>
+            <li><a href="/he/terms">תנאי שימוש וזכויות יוצרים</a></li>
+            <li><a href="/he/accessibility">הצהרת נגישות</a></li>
+            <li><a href="#cookie-settings" onclick="window.openCookieSettings && window.openCookieSettings(); return false;">הגדרות עוגיות</a></li>
             <li><a href="/">גרסה אנגלית</a></li>
           </ul>
         </div>
@@ -504,7 +577,7 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
           <i class="bi bi-globe me-1"></i><a href="/" style="color:#aaa;">English Version</a></p>
         </div>
       </div>
-      <div class="copyright"><p style="margin:0;">© 2025 TrendingTech Daily. כל הזכויות שמורות.</p></div>
+      <div class="copyright"><p style="margin:0;">© 2026 TrendingTech Daily. כל הזכויות שמורות.</p></div>
     </div>
   </footer>
 

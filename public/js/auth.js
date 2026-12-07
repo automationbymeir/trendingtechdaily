@@ -68,10 +68,10 @@ function updateAuthUI(user) {
       drawerUserName.textContent = displayName;
     }
 
-    // 4. Admin check
+    // 4. Admin check (verified Firebase custom claim or primary owner email only)
     user.getIdTokenResult().then(idTokenResult => {
-      const isAdmin = !!(idTokenResult.claims && idTokenResult.claims.admin) || 
-                      (user.email && (user.email.includes('meir') || user.email.includes('admin')));
+      const isAdmin = !!(idTokenResult.claims && idTokenResult.claims.admin === true) ||
+                      user.email === 'meirho01@gmail.com';
       if (isAdmin) {
         if (navAdminBtn) {
           navAdminBtn.classList.remove('d-none');

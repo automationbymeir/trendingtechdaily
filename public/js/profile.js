@@ -103,11 +103,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // 4. Admin Role Check
+    // 4. Admin Role Check (verified Firebase custom claim or primary owner email only)
     user.getIdTokenResult().then(tokenRes => {
-      const isAdmin = !!(tokenRes.claims && tokenRes.claims.admin) || 
-                      (user.email && (user.email.includes('meir') || user.email.includes('admin'))) ||
-                      userData.role === 'admin' || userData.isAdmin === true;
+      const isAdmin = !!(tokenRes.claims && tokenRes.claims.admin === true) ||
+                      user.email === 'meirho01@gmail.com';
       if (isAdmin) {
         if (roleBadgeEl) {
           roleBadgeEl.textContent = isHe ? 'מנהל מערכת' : 'ADMINISTRATOR';
@@ -400,13 +399,9 @@ document.addEventListener('DOMContentLoaded', () => {
               newsletterEmail: user.email
             }, { merge: true });
 
-            await db.collection('subscribers').doc(user.uid).set({
-              email: user.email,
-              name: user.displayName || '',
-              subscribedEn: enVal,
-              subscribedHe: heVal,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
+            if (enSub && user.email) { await fetch('/api/v1/newsletter/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: user.email, language: 'en', source: 'profile' }) }); }
+     if (heSub && user.email) { await fetch('/api/v1/newsletter/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: user.email, language: 'he', source: 'profile' }) }); }
+     if (!enSub && !heSub && user.email) { await fetch('/unsubscribeNewsletter?format=json&email=' + encodeURIComponent(user.email), { method: 'POST' }); }
           }
 
           if (feedback) {
@@ -426,3 +421,61 @@ document.addEventListener('DOMContentLoaded', () => {
   // Start initialization
   initProfilePage();
 });
+
+// ── GDPR / Israel Amendment 13 Self-Service Data Export & Account Deletion ──
+(function wireSelfServicePrivacyControls() {
+  if (typeof document === 'undefined' || window.__ttdPrivacyControlsWired) return;
+  window.__ttdPrivacyControlsWired = true;
+  document.addEventListener('DOMContentLoaded', function () {
+    var isHe = document.documentElement.lang === 'he' || document.documentElement.dir === 'rtl';
+    var exportBtn = document.getElementById('export-my-data-btn');
+    var deleteBtn = document.getElementById('delete-my-account-btn');
+    var fb = document.getElementById('privacy-actions-feedback');
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', async function () {
+        if (!firebase.functions) return;
+        exportBtn.disabled = true;
+        if (fb) fb.textContent = isHe ? 'מכין קובץ ייצוא...' : 'Preparing data export...';
+        try {
+          var fn = firebase.app().functions('us-central1').httpsCallable('exportMyAccountData');
+          var res = await fn({});
+          var blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'trendingtechdaily-my-data.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          if (fb) fb.textContent = isHe ? 'הקובץ ירד בהצלחה.' : 'Data export downloaded.';
+        } catch (err) {
+          if (fb) fb.textContent = (err && err.message) || (isHe ? 'ייצוא הנתונים נכשל.' : 'Export failed.');
+        } finally {
+          exportBtn.disabled = false;
+        }
+      });
+    }
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async function () {
+        var msg = isHe
+          ? 'האם למחוק לצמיתות את החשבון שלך, הכתבות השמורות, היסטוריית הקריאה ורישום הניוזלטר? פעולה זו אינה הפיכה.'
+          : 'Permanently delete your account, saved articles, reading history, and newsletter records? This action cannot be undone.';
+        if (!window.confirm(msg)) return;
+        deleteBtn.disabled = true;
+        if (fb) fb.textContent = isHe ? 'מוחק חשבון ונתונים...' : 'Deleting account and personal data...';
+        try {
+          var fn = firebase.app().functions('us-central1').httpsCallable('deleteMyAccount');
+          await fn({});
+          if (firebase.auth) await firebase.auth().signOut().catch(function () {});
+          window.location.href = isHe ? '/he' : '/';
+        } catch (err) {
+          deleteBtn.disabled = false;
+          if (fb) fb.textContent = (err && err.message) || (isHe ? 'מחיקת החשבון נכשלה. ייתכן שנדרשת התחברות מחדש.' : 'Account deletion failed. Please sign in again and retry.');
+        }
+      });
+    }
+  });
+})();

@@ -193,6 +193,27 @@ async function getGenAIClients() {
   return { apiKeyClient, vertexClient, primaryTextClient: apiKeyClient || vertexClient };
 }
 
+const VISUAL_DIRECTOR_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+
+async function generateJsonWithFlash(genAI, prompt, temperature = 0.25) {
+  let lastErr = null;
+  for (const model of VISUAL_DIRECTOR_MODELS) {
+    try {
+      const res = await genAI.models.generateContent({
+        model,
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        config: { temperature, responseMimeType: 'application/json' },
+      });
+      const raw = (res && res.text) || (res?.candidates?.[0]?.content?.parts?.[0]?.text) || '';
+      if (raw) return raw;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return '';
+}
+
 /**
  * Step 1: Gemini Flash Visual Director
  * Understands both English and Hebrew headlines/excerpts and decides between tangible
@@ -230,12 +251,7 @@ Return ONLY valid JSON:
 {"visualMode":"stock_photo","searchQueries":["query one","query two"],"aiIllustrationPrompt":"..."}`;
 
   try {
-    const res = await genAI.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      config: { temperature: 0.35, responseMimeType: 'application/json' },
-    });
-    const raw = (res && res.text) || (res?.candidates?.[0]?.content?.parts?.[0]?.text) || '';
+    const raw = await generateJsonWithFlash(genAI, prompt, 0.35);
     const m = raw.match(/\{[\s\S]*\}/);
     if (m) {
       const parsed = JSON.parse(m[0]);
@@ -377,12 +393,7 @@ SCORING GUIDE:
 Return ONLY valid JSON: {"bestIndex": 0, "relevanceScore": 8}`;
 
   try {
-    const res = await genAI.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      config: { temperature: 0.1, responseMimeType: 'application/json' },
-    });
-    const raw = (res && res.text) || (res?.candidates?.[0]?.content?.parts?.[0]?.text) || '';
+    const raw = await generateJsonWithFlash(genAI, prompt, 0.1);
     const m = raw.match(/\{[\s\S]*\}/);
     if (m) {
       const parsed = JSON.parse(m[0]);

@@ -532,3 +532,61 @@
   background-color: var(--accent-red);
   color: #fff;
 }
+
+/* ── 8. Footer Badge, Verdict Card & Inline SVG Sizing Guards ────────────── */
+.aip-poweredby svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.aip-footer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  max-width: 100%;
+}
+
+.aip-footer-badge svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.aip-claude-take {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-inline-start: 4px solid var(--accent-red);
+  background: var(--bg-surface-subtle);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 1.25rem 1.5rem;
+  margin-block: 1.5rem;
+  position: relative;
+}
+
+.aip-claude-logo {
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.aip-signoff {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.aip-chart {
+  width: 100%;
+  max-height: 180px;
+}

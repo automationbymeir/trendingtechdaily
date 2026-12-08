@@ -43,6 +43,18 @@ img, picture, video, canvas, svg {
   height: auto;
 }
 
+/* Defensive guard: prevent square icon SVGs without explicit width/height attributes from stretching to 100% container width */
+svg[viewBox="0 0 24 24"]:not([width]),
+svg[viewBox="0 0 20 20"]:not([width]),
+svg[viewBox="0 0 16 16"]:not([width]),
+svg[viewBox="0 0 10 10"]:not([width]) {
+  width: 1.25em;
+  height: 1.25em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
 /* Links */
 a {
   color: inherit;

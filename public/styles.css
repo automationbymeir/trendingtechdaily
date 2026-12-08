@@ -3,19 +3,19 @@
    ========================================================================== */
 
 /* 1. Design System Tokens */
-@import url('/css/tokens.css?v=20260820_2');
+@import url('/css/tokens.css?v=20261208_2');
 
 /* 2. Base Reset & Typographic Scale */
-@import url('/css/base.css?v=20260820_2');
+@import url('/css/base.css?v=20261208_2');
 
 /* 3. Global Responsive Chrome & Layout */
-@import url('/css/layout.css?v=20260820_2');
+@import url('/css/layout.css?v=20261208_2');
 
 /* 4. Core Editorial Components (Hero 68/32 Grid, 3-Col Cards, Stories) */
-@import url('/css/components.css?v=20260820_2');
+@import url('/css/components.css?v=20261208_2');
 
 /* 5. Intelligence Hubs & Specialized Features (AI Tools, Stocks, Podcasts, AI Copilot) */
-@import url('/css/features.css?v=20260820_2');
+@import url('/css/features.css?v=20261208_2');
 
 /* ==========================================================================
    BACKWARD COMPATIBILITY ALIASES

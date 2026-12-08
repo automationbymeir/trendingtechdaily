@@ -107,7 +107,7 @@ const { getTechPodcastsHandler } = require("./services/spotifyService");
 exports.generateArticleContent = onCall({ secrets: ["GEMINI_API_KEY"], timeoutSeconds: 180, region: "us-central1" }, aiCallables.generateArticleContent);
 exports.rephraseText = onCall({ secrets: ["GEMINI_API_KEY"], region: "us-central1" }, aiCallables.rephraseText);
 exports.suggestArticleTopic = onCall({ secrets: ["GROK_API_KEY", "GEMINI_API_KEY"], region: "us-central1" }, aiCallables.suggestArticleTopic);
-exports.generateArticleImage = onCall({ secrets: ["UNSPLASH_ACCESS_KEY", "GEMINI_API_KEY"], region: "us-central1", timeoutSeconds: 60 }, aiCallables.generateArticleImage);
+exports.generateArticleImage = onCall({ secrets: ["UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "GEMINI_API_KEY"], region: "us-central1", timeoutSeconds: 90 }, aiCallables.generateArticleImage);
 
 exports.generateTopTenArticle = onRequest({
   secrets: ["UNSPLASH_ACCESS_KEY", "GEMINI_API_KEY"],
@@ -198,7 +198,7 @@ exports.scheduledNewsFetch = onSchedule({ schedule: "every 4 hours", region: "us
   }
 });
 
-exports.autoGenerateArticle = onSchedule({ schedule: "every 1 hours", region: "us-central1", timeoutSeconds: 300, memory: "1GiB", secrets: ["NEWS_API_KEY", "GROK_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"] }, async () => {
+exports.autoGenerateArticle = onSchedule({ schedule: "every 1 hours", region: "us-central1", timeoutSeconds: 300, memory: "1GiB", secrets: ["NEWS_API_KEY", "GROK_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"] }, async () => {
   try {
     const freqEnv = parseInt(process.env.AUTO_ARTICLE_FREQUENCY, 10);
     const frequency = isNaN(freqEnv) ? 3 : Math.min(Math.max(freqEnv, 1), 3);
@@ -213,7 +213,7 @@ exports.autoGenerateArticle = onSchedule({ schedule: "every 1 hours", region: "u
   }
 });
 
-exports.testGenerateArticle = onCall({ secrets: ["NEWS_API_KEY", "GROK_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY"], region: "us-central1", memory: "1GiB" }, async (request) => {
+exports.testGenerateArticle = onCall({ secrets: ["NEWS_API_KEY", "GROK_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY"], region: "us-central1", memory: "1GiB" }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {
     throw new HttpsError('permission-denied', 'Admin privileges required');
   }
@@ -226,7 +226,7 @@ exports.testGenerateArticle = onCall({ secrets: ["NEWS_API_KEY", "GROK_API_KEY",
   }
 });
 
-exports.dailyTrendingArticles = onSchedule({ schedule: "0 8,20 * * *", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["NEWS_API_KEY", "GNEWS_API_KEY", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"] }, async () => {
+exports.dailyTrendingArticles = onSchedule({ schedule: "0 8,20 * * *", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["NEWS_API_KEY", "GNEWS_API_KEY", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"] }, async () => {
   logger.info("Scheduled trending articles fetch triggered (Twice daily).");
   try {
     await generateTrendingArticles(2, 'scheduled');
@@ -236,7 +236,7 @@ exports.dailyTrendingArticles = onSchedule({ schedule: "0 8,20 * * *", region: "
   }
 });
 
-exports.triggerTrendingArticles = onCall({ secrets: ["NEWS_API_KEY", "GNEWS_API_KEY", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"], region: "us-central1", timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
+exports.triggerTrendingArticles = onCall({ secrets: ["NEWS_API_KEY", "GNEWS_API_KEY", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "ARTICLE_NOTIFY_EMAIL", "TWITTER_BEARER_TOKEN", "YOUTUBE_API_KEY"], region: "us-central1", timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {
     throw new HttpsError('permission-denied', 'Admin privileges required');
   }
@@ -785,7 +785,7 @@ exports.dailyHebrewArticles = onSchedule({
   timeZone: 'UTC',
   region: 'us-central1',
   timeoutSeconds: 540,
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
 }, async () => {
   logger.info('Scheduled Hebrew articles generation triggered.');
   try {
@@ -798,7 +798,7 @@ exports.dailyHebrewArticles = onSchedule({
 });
 
 exports.triggerHebrewArticles = onCall({
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
   region: 'us-central1',
   timeoutSeconds: 540,
 }, async (request) => {
@@ -1038,7 +1038,7 @@ Return JSON only (no markdown, no explanation) in exactly this shape:
  * Processes both `articles` and `he_articles`. Returns counts per collection.
  */
 exports.backfillMissingImages = onCall({
-  secrets: ['UNSPLASH_ACCESS_KEY', 'GEMINI_API_KEY'],
+  secrets: ['UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY', 'GEMINI_API_KEY'],
   region: 'us-central1',
   timeoutSeconds: 540,
   memory: '512MiB',

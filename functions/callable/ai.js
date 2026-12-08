@@ -374,7 +374,7 @@ async function generateArticleImage(request) {
         throw new HttpsError("unauthenticated", "Authentication required.");
     }
     
-    const { prompt, articleTitle = '', style = 'tech_illustration' } = request.data;
+    const { prompt, articleTitle = '', excerpt = '', category = 'tech', tags = [], sourceUrl = '', style = 'tech_illustration' } = request.data;
     
     if (!prompt || typeof prompt !== 'string' || prompt.trim() === '') {
         throw new HttpsError("invalid-argument", "A non-empty 'prompt' string is required.");
@@ -388,11 +388,15 @@ async function generateArticleImage(request) {
     let message = '';
 
     try {
-        // High-precision editorial image resolution
+        // Smart Hybrid Editorial Image Resolution (Unsplash + Pexels + Bespoke AI + Firestore Dedup)
         const editorialImage = await resolveEditorialArticleImage({
+          title: articleTitle || prompt,
           topic: articleTitle || prompt,
+          excerpt,
           imagePrompt: prompt,
-          category: 'tech'
+          category,
+          tags,
+          sourceUrl
         }, process.env.UNSPLASH_ACCESS_KEY);
 
         if (editorialImage && editorialImage.imageUrl) {

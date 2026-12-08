@@ -304,9 +304,20 @@ function sanitizeEditorialAuthorAp(rawAuthor, isHe) {
 
 function renderUnsplashAttributionAp(rawImageUrl, article, isHe) {
   const urlStr = String(rawImageUrl || '');
-  if (!urlStr.includes('images.unsplash.com')) return '';
-  const creditName = (article && (article.photographerName || article.unsplashAuthor || article.imageCredit)) || '';
-  let creditUrl = (article && (article.photographerUrl || article.unsplashAuthorUrl)) || 'https://unsplash.com/';
+  const provider = String((article && article.imageProvider) || '').toLowerCase();
+  const creditName = (article && (article.imageCreditName || article.photographerName || article.unsplashAuthor || article.imageCredit)) || '';
+  let creditUrl = (article && (article.imageCreditUrl || article.photographerUrl || article.unsplashAuthorUrl)) || '';
+
+  if (provider === 'pexels' || urlStr.includes('images.pexels.com')) {
+    const pUrl = creditUrl || 'https://www.pexels.com/';
+    return `<figcaption class="px-3 py-2 small" style="background:var(--bg-surface-elevated); color:var(--text-muted); font-size:0.75rem; border-top:1px solid var(--border-color);">${isHe ? 'צילום:' : 'Photo by'} <a href="${escapeHtmlAp(pUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); text-decoration:underline;">${escapeHtmlAp(creditName || 'Pexels')}</a> ${isHe ? 'ב-' : 'on '}<a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); text-decoration:underline;">Pexels</a></figcaption>`;
+  }
+  if (provider === 'ai' || urlStr.includes('storage.googleapis.com') || urlStr.includes('firebasestorage')) {
+    const aiPolicyUrl = isHe ? '/he/about#ai-transparency' : '/about#ai-transparency';
+    return `<figcaption class="px-3 py-2 small" style="background:var(--bg-surface-elevated); color:var(--text-muted); font-size:0.75rem; border-top:1px solid var(--border-color);"><a href="${aiPolicyUrl}" style="color:var(--text-secondary); text-decoration:underline;">${isHe ? 'איור מערכת מקורי (נוצר בסיוע AI)' : 'Editorial Illustration (AI-Generated)'}</a> · TrendingTech Daily</figcaption>`;
+  }
+  if (!urlStr.includes('images.unsplash.com') && provider !== 'unsplash') return '';
+  if (!creditUrl) creditUrl = 'https://unsplash.com/';
   if (!creditUrl.includes('utm_source=')) {
     creditUrl += (creditUrl.includes('?') ? '&' : '?') + 'utm_source=trendingtechdaily&utm_medium=referral';
   }

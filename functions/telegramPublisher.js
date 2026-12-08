@@ -954,9 +954,13 @@ Return ONLY a valid JSON object:
   let imageCreditUrl = 'https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral';
   try {
     const imgObj = await resolveEditorialArticleImage({
+      title: parsed.title,
       topic: parsed.title,
+      excerpt: parsed.excerpt || '',
       category: parsed.category,
-      imagePrompt: parsed.imagePrompt || parsed.title
+      tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+      imagePrompt: parsed.imagePrompt || parsed.title,
+      sourceUrl: rawUrl || ''
     });
     if (imgObj && typeof imgObj === 'object') {
       featuredImage = imgObj.imageUrl || featuredImage;
@@ -1227,7 +1231,7 @@ exports.onEnglishArticlePublishedToTelegram = onDocumentWritten(
  * Morning Intelligence Briefing: 08:00 AM Israel Time
  */
 exports.morningTelegramDigest = onSchedule(
-  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
+  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running morning digest scheduled task (08:00 IL)');
     await publishMorningDigest(true);
@@ -1239,7 +1243,7 @@ exports.morningTelegramDigest = onSchedule(
  * Evening Intelligence Digest: 20:00 PM Israel Time
  */
 exports.dailyTelegramDigest = onSchedule(
-  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
+  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running evening digest scheduled task (20:00 IL)');
     await publishDailyDigest(true);
@@ -1251,7 +1255,7 @@ exports.dailyTelegramDigest = onSchedule(
  * Hourly Intelligence Dispatcher: Every hour between 07:00 and 23:00 Israel Time
  */
 exports.hourlyTelegramDispatch = onSchedule(
-  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
+  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running hourly dispatch scheduled task');
     await dispatchHourlyTelegramNews(true);
@@ -1265,7 +1269,7 @@ exports.hourlyTelegramDispatch = onSchedule(
  * onCall: Test sending a custom message or existing article to Telegram
  */
 exports.testTelegramPost = onCall(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
+  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async (request) => {
     if (!request.auth || !request.auth.token || request.auth.token.admin !== true) {
       throw new HttpsError('permission-denied', 'Admin authentication required');
@@ -1301,7 +1305,7 @@ exports.testTelegramPost = onCall(
  * onRequest: HTTP Test trigger with admin key (supports morning, evening, hourly, and post actions)
  */
 exports.triggerTelegramPostHttp = onRequest(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'] },
+  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
     const expectedAdminKey = (process.env.CARTOON_TEST_ADMIN_KEY || '').trim();

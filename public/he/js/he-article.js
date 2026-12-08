@@ -98,14 +98,22 @@
       var html = '';
 
       if (article.featuredImage) {
-        var isUnsplash = String(article.featuredImage).indexOf('images.unsplash.com') !== -1;
-        var creditName = article.photographerName || article.unsplashAuthor || article.imageCredit || '';
-        var creditUrl = article.photographerUrl || article.unsplashAuthorUrl || 'https://unsplash.com/';
-        if (creditUrl.indexOf('utm_source=') === -1) {
+        var imgStr = String(article.featuredImage);
+        var provider = String(article.imageProvider || '').toLowerCase();
+        var isUnsplash = provider === 'unsplash' || imgStr.indexOf('images.unsplash.com') !== -1;
+        var isPexels = provider === 'pexels' || imgStr.indexOf('images.pexels.com') !== -1;
+        var isAi = provider === 'ai' || imgStr.indexOf('storage.googleapis.com') !== -1 || imgStr.indexOf('firebasestorage') !== -1;
+        var creditName = article.imageCreditName || article.photographerName || article.unsplashAuthor || article.imageCredit || '';
+        var creditUrl = article.imageCreditUrl || article.photographerUrl || article.unsplashAuthorUrl || (isPexels ? 'https://www.pexels.com/' : 'https://unsplash.com/');
+        if (isUnsplash && creditUrl.indexOf('utm_source=') === -1) {
           creditUrl += (creditUrl.indexOf('?') === -1 ? '?' : '&') + 'utm_source=trendingtechdaily&utm_medium=referral';
         }
         var captionHtml = '';
-        if (isUnsplash) {
+        if (isPexels) {
+          captionHtml = '<figcaption class="mt-2 small text-muted" style="font-size:0.78rem;">צילום: <a href="' + heEsc(creditUrl) + '" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">' + heEsc(creditName || 'Pexels') + '</a> ב-<a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">Pexels</a></figcaption>';
+        } else if (isAi) {
+          captionHtml = '<figcaption class="mt-2 small text-muted" style="font-size:0.78rem;"><a href="/he/about#ai-transparency" class="text-muted text-decoration-underline">איור מערכת מקורי (נוצר בסיוע AI)</a> · TrendingTech Daily</figcaption>';
+        } else if (isUnsplash) {
           captionHtml = '<figcaption class="mt-2 small text-muted" style="font-size:0.78rem;">' +
             (creditName
               ? 'צילום: <a href="' + heEsc(creditUrl) + '" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">' + heEsc(creditName) + '</a> ב-<a href="https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-underline">Unsplash</a>'

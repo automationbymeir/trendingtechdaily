@@ -821,13 +821,16 @@ async function renderArticleSSR(req, res, isHe = false) {
 
         <figure class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
           <img src="${esc(image)}" alt="${esc(articleData.imageAltText || rawTitle)}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
-          ${(articleData.imageProvider === "unsplash" || String(image).includes("images.unsplash.com")) ? `
+          ${(articleData.imageProvider === "pexels" || String(image).includes("images.pexels.com")) ? `
+          <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
+            ${isHe ? "צילום:" : "Photo:"} <a href="${esc(articleData.imageCreditUrl || "https://www.pexels.com/")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Pexels")}</a> · <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">Pexels</a>
+          </figcaption>` : (articleData.imageProvider === "unsplash" || String(image).includes("images.unsplash.com")) ? `
           <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
             ${isHe ? "צילום:" : "Photo:"} <a href="${esc(articleData.imageCreditUrl || "https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Unsplash")}</a> · <a href="https://unsplash.com/?utm_source=trendingtechdaily&utm_medium=referral" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">Unsplash</a>
-          </figcaption>` : (String(image).includes("storage.googleapis.com") || String(image).includes("firebasestorage") ? `
+          </figcaption>` : (articleData.imageProvider === "ai" || String(image).includes("storage.googleapis.com") || String(image).includes("firebasestorage")) ? `
           <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
-            ${isHe ? "איור מערכת (נוצר בסיוע AI) · TrendingTech Daily" : "Editorial Illustration (AI-Generated) · TrendingTech Daily"}
-          </figcaption>` : "")}
+            ${isHe ? "איור מערכת מקורי (נוצר בסיוע AI) · TrendingTech Daily" : "Editorial Illustration (AI-Generated) · TrendingTech Daily"}
+          </figcaption>` : ""}
         </figure>
 
         ${articleData.excerpt ? `<p class="article-standfirst fs-5 fw-bold mb-4 pb-3 border-bottom" style="color:var(--text-main); line-height:1.6; border-color:var(--border-color) !important;">${esc(articleData.excerpt)}</p>` : ""}

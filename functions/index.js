@@ -45,6 +45,12 @@ const {
   handleAiToolsGuide,
   handleHeAiToolsGuide,
 } = require("./http/aiTools");
+const {
+  handleDesignSystemsLanding,
+  handleHeDesignSystemsLanding,
+  handleDesignSystemDetail,
+  handleHeDesignSystemDetail,
+} = require("./http/designSystems");
 //const { debugRouting } = require("./debug-routing");
 
 // Routing functions
@@ -83,6 +89,12 @@ exports.aiToolsGlossary   = onRequest({ region: "us-central1", memory: "256MiB" 
 exports.heAiToolsGlossary = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsGlossary);
 exports.aiToolsGuide      = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolsGuide);
 exports.heAiToolsGuide    = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsGuide);
+
+// Design Systems Decoded SSR routes (/design-systems, /design-systems/:slug, plus HE mirrors)
+exports.designSystemsLanding   = onRequest({ region: "us-central1", memory: "256MiB" }, handleDesignSystemsLanding);
+exports.designSystemDetail     = onRequest({ region: "us-central1", memory: "256MiB" }, handleDesignSystemDetail);
+exports.heDesignSystemsLanding = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeDesignSystemsLanding);
+exports.heDesignSystemDetail   = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeDesignSystemDetail);
 
 // Comparison admin callables
 exports.generateComparison = comparisonCallables.generateComparison;

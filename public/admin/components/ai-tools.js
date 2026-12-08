@@ -488,7 +488,7 @@
                   <textarea id="ai-edit-description_he" class="form-control text-end" dir="rtl" rows="4">${escapeHtml(tool.description_he || '')}</textarea>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Claude's Take <small class="text-muted">(override Gemini-generated text)</small></label>
+                  <label class="form-label">Editorial Take <small class="text-muted">(override Gemini-generated text)</small></label>
                   <textarea id="ai-edit-claudeTake" class="form-control" rows="3">${escapeHtml(tool.claudeTake || '')}</textarea>
                   <div class="form-text">By: ${escapeHtml(tool.claudeTakeBy || '—')}</div>
                 </div>

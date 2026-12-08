@@ -239,7 +239,7 @@
     const bcType = $('#ds-breadcrumb-type');
     if (bcType) {
       bcType.textContent = TYPE_LABELS[system.type] || system.type;
-      bcType.href = `${isHebrew ? '/he/design-systems.html' : '/design-systems.html'}?type=${encodeURIComponent(system.type || '')}`;
+      bcType.href = `${isHebrew ? '/he/design-systems' : '/design-systems'}?type=${encodeURIComponent(system.type || '')}`;
     }
     const bcName = $('#ds-breadcrumb-name');
     if (bcName) bcName.textContent = system.name;
@@ -269,10 +269,13 @@
       `;
     }
 
-    // Claude's Take
+    // Editorial Architectural Critique
     const claudeTake = $('#ds-claude-take');
     if (claudeTake) {
-      claudeTake.textContent = isHebrew ? (system.take_he || system.take_en) : (system.take_en || system.take_he);
+      const rawTake = isHebrew
+        ? (system.take_he || system.claudeTake_he || system.take_en || system.claudeTake || '')
+        : (system.take_en || system.claudeTake || system.take_he || system.claudeTake_he || '');
+      claudeTake.textContent = String(rawTake).replace(/\s*[—–-]\s*(Claude'?s?\s*(verdict|take|analysis)|Anthropic.*)\s*$/i, '').trim();
     }
 
     // Philosophy
@@ -355,7 +358,7 @@
       <div class="row g-3">
         ${others.map(s => `
           <div class="col-md-4">
-            <a class="card h-100 p-3 text-decoration-none" href="${isHebrew ? '/he/design-systems-detail.html?slug=' : '/design-systems-detail.html?slug='}${encodeURIComponent(s.slug)}" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); color:inherit; transition:transform 0.2s;">
+            <a class="card h-100 p-3 text-decoration-none" href="${isHebrew ? '/he/design-systems/' : '/design-systems/'}${encodeURIComponent(s.slug)}" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); color:inherit; transition:transform 0.2s;">
               <div class="d-flex align-items-center gap-2 mb-2">
                 <div style="width:28px; height:28px; border-radius:6px; background:${esc(s.primaryColor)}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.75rem; font-weight:800;">${getInitials(s.name)}</div>
                 <div class="fw-bold text-truncate">${esc(s.name)}</div>
@@ -419,9 +422,36 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);
-    const slug = urlParams.get('slug') || urlParams.get('id') || 'airbnb-dls';
+    const pathMatch = window.location.pathname.match(/\/design-systems\/([^/?#]+)/i);
+    const pathSlug = pathMatch && pathMatch[1] && !/\.html$/i.test(pathMatch[1]) ? decodeURIComponent(pathMatch[1]) : '';
+    const slug = urlParams.get('slug') || urlParams.get('id') || pathSlug || 'airbnb-dls';
 
-    const system = getSystemFromCatalogOrFirestore(slug);
+    let serverSystem = null;
+    const serverEl = document.getElementById('server-design-system-data');
+    if (serverEl && serverEl.textContent) {
+      try { serverSystem = JSON.parse(serverEl.textContent); } catch (_e) {}
+    }
+
+    if (!serverSystem && window.firebase && typeof window.firebase.firestore === 'function') {
+      try {
+        const snap = await window.firebase.firestore().collection('design_systems').doc(slug).get();
+        if (snap.exists) serverSystem = { slug: snap.id, ...snap.data() };
+      } catch (_e) {}
+    }
+
+    const baseCatalog = MASTER_CATALOG[slug] || null;
+    const system = serverSystem
+      ? Object.assign({}, getSystemFromCatalogOrFirestore(slug), baseCatalog || {}, serverSystem, {
+          links: (serverSystem.links && serverSystem.links.length)
+            ? serverSystem.links
+            : [
+                serverSystem.homepage ? { title: isHebrew ? 'אתר ותיעוד רשמי' : 'Official Documentation', url: serverSystem.homepage } : null,
+                serverSystem.figmaUrl ? { title: 'Figma UI Kit', url: serverSystem.figmaUrl } : null,
+                serverSystem.repoUrl ? { title: 'GitHub Repository', url: serverSystem.repoUrl } : null,
+              ].filter(Boolean).concat((baseCatalog && baseCatalog.links) || []),
+        })
+      : getSystemFromCatalogOrFirestore(slug);
+
     hydrateDetailPage(system);
     renderReviews([]);
     wireReviewForm(slug);

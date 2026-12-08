@@ -42,7 +42,7 @@ function loadAutomationPanel() {
                     <td><span id="next-carousel-run" class="badge bg-info text-dark">Calculating…</span></td>
                   </tr>
                   <tr>
-                    <td><strong>AI Tools Daily Carousel (EN)</strong><br><small class="text-muted">5 trending AI tools with real logos, Claude's Take, posted to IG</small></td>
+                    <td><strong>AI Tools Daily Carousel (EN)</strong><br><small class="text-muted">5 trending AI tools with real logos, Editorial Take, posted to IG</small></td>
                     <td><code>0 9 * * *</code><br><small class="text-muted">Daily 09:00 Asia/Jerusalem</small></td>
                     <td><span class="badge bg-info text-dark">Daily</span></td>
                   </tr>

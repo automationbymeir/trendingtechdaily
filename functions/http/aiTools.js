@@ -134,7 +134,7 @@ function buildDetailPage(tool, reviews, isHebrew) {
   const typeLabel = labels[tool.type] || tool.type || '';
   const description = (isHebrew ? tool.description_he : tool.description_en) || tool.description_en || '';
   const shortDesc = (isHebrew ? tool.shortDesc_he : tool.shortDesc_en) || tool.shortDesc_en || '';
-  const claudeTake = tool.claudeTake || (isHebrew ? 'הניתוח של Claude יופיע כאן בקרוב.' : 'Claude\'s analysis will appear here shortly.');
+  const claudeTake = tool.claudeTake || (isHebrew ? 'הניתוח המערכתי יופיע כאן בקרוב.' : 'Editorial analysis will appear here shortly.');
   const trendingScore = Math.max(0, Math.min(100, Number(tool.trendingScore) || 0));
   const avgRating = averageRating(reviews) || '—';
   const canonical = `${BASE_URL}${isHebrew ? '/he' : ''}/ai-tools/${tool.slug}`;

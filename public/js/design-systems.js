@@ -527,7 +527,7 @@
     if (!systems || !systems.length) { wrap.innerHTML = ''; return; }
 
     wrap.innerHTML = systems.slice(0, 5).map(s => `
-      <a class="ds-trending-card" href="${isHebrew ? '/he/design-systems-detail.html?slug=' : '/design-systems-detail.html?slug='}${encodeURIComponent(s.slug)}">
+      <a class="ds-trending-card" href="${isHebrew ? '/he/design-systems/' : '/design-systems/'}${encodeURIComponent(s.slug)}">
         <div class="ds-swatch" style="background: ${esc(s.primaryColor || '#2196F3')};"></div>
         <div>
           <div style="font-weight:700;">${esc(s.name)}</div>
@@ -563,7 +563,7 @@
 
   function renderCard(s) {
     const inStack = state.stack.some(x => x.slug === s.slug);
-    const href = `${isHebrew ? '/he/design-systems-detail.html?slug=' : '/design-systems-detail.html?slug='}${encodeURIComponent(s.slug)}`;
+    const href = `${isHebrew ? '/he/design-systems/' : '/design-systems/'}${encodeURIComponent(s.slug)}`;
     const primary = s.primaryColor || '#2196F3';
     const palette = buildMiniPalette(primary, s.secondaryColor);
     const initials = getInitials(s.name);

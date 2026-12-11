@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl" data-mode="dark">
 <head>
-  <!-- Google Consent Mode v2 + Prior Consent Blocking (GTM & AdSense) + GPC -->
+  <!-- Google Consent Mode v2 (Advanced Region-Aware) + Clean GA4 Bot Shield + AdSense Consent Gate -->
   <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  (function(w,d,s,l,i){
+  (function(w,d,s){
     var n = w.navigator || {}, ua = n.userAgent || '';
     var gpc = !!(n.globalPrivacyControl);
     var c = '', ts = 0;
@@ -14,39 +14,58 @@
       ts = parseInt(localStorage.getItem('cookie_consent_ts') || '0', 10);
       if (ts && (Date.now() - ts) > 15552000000) { c = ''; }
     } catch(e){}
-    var granted = (c === 'all' && !gpc);
+    var isBot = !!(
+      n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
+      /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic-ai|perplexity|ccbot|amazonbot|facebookexternalhit|facebot|twitterbot|telegrambot|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java\/|okhttp|scrapy|node-fetch|undici|^whatsapp\//i.test(ua) ||
+      (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
+      /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')
+    );
+    var grantedAll = (c === 'all' && !gpc);
+    var rejected = (c === 'necessary');
     gtag('consent', 'default', {
-      ad_storage: granted ? 'granted' : 'denied',
-      analytics_storage: granted ? 'granted' : 'denied',
-      ad_user_data: granted ? 'granted' : 'denied',
-      ad_personalization: granted ? 'granted' : 'denied',
+      ad_storage: grantedAll ? 'granted' : 'denied',
+      analytics_storage: grantedAll ? 'granted' : 'denied',
+      ad_user_data: grantedAll ? 'granted' : 'denied',
+      ad_personalization: grantedAll ? 'granted' : 'denied',
+      region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],
       wait_for_update: 500
     });
-    if (gpc) { gtag('set', 'ads_data_redaction', true); }
+    gtag('consent', 'default', {
+      ad_storage: grantedAll ? 'granted' : 'denied',
+      analytics_storage: (rejected || gpc) ? 'denied' : 'granted',
+      ad_user_data: grantedAll ? 'granted' : 'denied',
+      ad_personalization: grantedAll ? 'granted' : 'denied',
+      wait_for_update: 500
+    });
+    gtag('set', 'ads_data_redaction', !grantedAll);
+    gtag('set', 'url_passthrough', false);
+
+    function loadGa4() {
+      if (isBot || w.__ga4Loaded) return;
+      w.__ga4Loaded = true;
+      gtag('js', new Date());
+      gtag('config', 'G-5VF5QF9ZCJ', { anonymize_ip: true });
+      var g = d.createElement(s);
+      g.async = true;
+      g.src = 'https://www.googletagmanager.com/gtag/js?id=G-5VF5QF9ZCJ';
+      var f = d.getElementsByTagName(s)[0];
+      if (f && f.parentNode) f.parentNode.insertBefore(g, f);
+      else d.head.appendChild(g);
+    }
+
     w.__ttdLoadConsentedTags = function() {
       var curGpc = !!((w.navigator || {}).globalPrivacyControl);
       var curC = '';
       try { curC = localStorage.getItem('cookie_consent') || ''; } catch(e){}
-      if (curC !== 'all' || curGpc) return;
-      if (n.webdriver || w._phantom || w.__nightmare || w.callPhantom || w.Cypress || w.__playwright || w.domAutomation ||
-          /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|cypress|lighthouse|pagespeed|ptst|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelic|bytespider|gptbot|claudebot|anthropic|perplexity|ccbot|amazonbot|facebookexternalhit|twitterbot|telegrambot|whatsapp|discordbot|slackbot|linkedinbot|applebot|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baiduspider|sogou|python|curl|wget|axios|go-http|java|okhttp|scrapy|node-fetch|undici/i.test(ua) ||
-          (w.screen && (w.screen.width === 0 || w.screen.height === 0)) ||
-          /^\/admin(\/|$)/i.test((w.location && w.location.pathname) || '')) return;
+      if (curC !== 'all' || curGpc || isBot) return;
+      gtag('set', 'ads_data_redaction', false);
       gtag('consent', 'update', {
         ad_storage: 'granted',
         analytics_storage: 'granted',
         ad_user_data: 'granted',
         ad_personalization: 'granted'
       });
-      if (!w.__gtmLoaded) {
-        w.__gtmLoaded = true;
-        w[l] = w[l] || [];
-        w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-        var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
-      }
+      loadGa4();
       if (!w.__adsenseLoaded) {
         w.__adsenseLoaded = true;
         var a = d.createElement(s);
@@ -62,16 +81,21 @@
         d.head.appendChild(a);
       }
     };
-    if (granted) {
+
+    if (!isBot) {
       if (d.visibilityState === 'prerender') {
         d.addEventListener('visibilitychange', function() {
-          if (d.visibilityState === 'visible') w.__ttdLoadConsentedTags();
+          if (d.visibilityState === 'visible') {
+            loadGa4();
+            if (grantedAll) w.__ttdLoadConsentedTags();
+          }
         }, { once: true });
       } else {
-        w.__ttdLoadConsentedTags();
+        loadGa4();
+        if (grantedAll) w.__ttdLoadConsentedTags();
       }
     }
-  })(window, document, 'script', 'dataLayer', 'GTM-M68CNVMQ');
+  })(window, document, 'script');
   </script>
 
 <meta charset="UTF-8">

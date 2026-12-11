@@ -23,13 +23,32 @@
   function isExpired() {
     try {
       var ts = parseInt(localStorage.getItem(STORAGE_KEY + '_ts') || '0', 10);
-      if (!ts) return true;
+      if (!ts) {
+        localStorage.setItem(STORAGE_KEY + '_ts', Date.now().toString());
+        return false;
+      }
       return (Date.now() - ts) > EXPIRY_DAYS * 24 * 60 * 60 * 1000;
     } catch (e) { return false; }
   }
 
+  function clearAnalyticsCookies() {
+    try {
+      var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); });
+      var host = window.location.hostname;
+      var rootDomain = host.indexOf('trendingtechdaily.com') !== -1 ? '.trendingtechdaily.com' : host;
+      names.forEach(function (name) {
+        if (/^(_ga|_gid|_gat)/.test(name)) {
+          document.cookie = name + '=; Max-Age=0; path=/;';
+          document.cookie = name + '=; Max-Age=0; path=/; domain=' + host + ';';
+          document.cookie = name + '=; Max-Age=0; path=/; domain=' + rootDomain + ';';
+        }
+      });
+    } catch (e) {}
+  }
+
   function applyDeniedConsent() {
     if (typeof window.gtag === 'function') {
+      window.gtag('set', 'ads_data_redaction', true);
       window.gtag('consent', 'update', {
         ad_storage: 'denied',
         analytics_storage: 'denied',
@@ -37,6 +56,7 @@
         ad_personalization: 'denied'
       });
     }
+    clearAnalyticsCookies();
     if (window.dataLayer) {
       window.dataLayer.push({ event: 'cookie_consent_updated', consent_type: 'necessary', gpc: isGpcEnabled() });
     }
@@ -160,9 +180,6 @@
     }
 
     if (gpc) {
-      if (consent !== 'necessary') {
-        setConsent('necessary');
-      }
       applyDeniedConsent();
       return;
     }

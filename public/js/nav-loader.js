@@ -135,11 +135,11 @@ function initializeCookieConsent(isHebrew) {
     const link = document.createElement('link');
     link.id = 'cookie-consent-css';
     link.rel = 'stylesheet';
-    link.href = '/css/cookie-consent.css?v=20261207_1';
+    link.href = '/css/cookie-consent.css?v=20261211_1';
     document.head.appendChild(link);
   }
 
-  const scriptSrc = isHebrew ? '/he/js/he-cookie-consent.js?v=20261207_1' : '/js/cookie-consent.js?v=20261207_1';
+  const scriptSrc = isHebrew ? '/he/js/he-cookie-consent.js?v=20261211_1' : '/js/cookie-consent.js?v=20261211_1';
   if (!document.querySelector('script[src*="cookie-consent.js"]')) {
     const script = document.createElement('script');
     script.src = scriptSrc;

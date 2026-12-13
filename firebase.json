@@ -537,6 +537,13 @@
         }
       },
       {
+        "source": "/ai-tools/guide.md",
+        "run": {
+          "serviceId": "aitoolsguide",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/ai-tools/guide",
         "run": {
           "serviceId": "aitoolsguide",
@@ -547,6 +554,13 @@
         "source": "/he/ai-tools/glossary",
         "run": {
           "serviceId": "heaitoolsglossary",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/ai-tools/guide.md",
+        "run": {
+          "serviceId": "heaitoolsguide",
           "region": "us-central1"
         }
       },

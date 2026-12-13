@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { db, logger } = require('../config');
+const { serveAiToolsGuidePage } = require('./aiToolsGuidePage');
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
 const GLOSSARY_COLL = 'ai_glossary';
@@ -450,11 +451,7 @@ async function handleHeAiToolsGlossary(req, res) {
 }
 async function handleAiToolsGuide(req, res) {
   try {
-    res.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    let html = buildGuidePage(false);
-    html = await injectExplainer(html, 'guide', false);
-    return res.status(200).send(html);
+    return await serveAiToolsGuidePage(req, res, false);
   } catch (e) {
     logger.error('handleAiToolsGuide error', e);
     return res.status(500).send('Internal error');
@@ -462,11 +459,7 @@ async function handleAiToolsGuide(req, res) {
 }
 async function handleHeAiToolsGuide(req, res) {
   try {
-    res.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    let html = buildGuidePage(true);
-    html = await injectExplainer(html, 'guide', true);
-    return res.status(200).send(html);
+    return await serveAiToolsGuidePage(req, res, true);
   } catch (e) {
     logger.error('handleHeAiToolsGuide error', e);
     return res.status(500).send('Internal error');

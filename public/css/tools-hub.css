@@ -977,3 +977,133 @@
   background: rgba(34, 197, 94, 0.16);
   color: #4ade80;
 }
+
+
+/* ==========================================================================
+   AI Tools & Stack Blueprint Guide (/he/ai-tools/guide & /ai-tools/guide)
+   ========================================================================== */
+
+.ttd-guide-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.85rem;
+}
+
+@media (min-width: 768px) {
+  .ttd-guide-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .ttd-guide-hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ttd-hub-card {
+  background: var(--ttd-tool-card);
+  border: 1px solid var(--ttd-tool-border);
+  border-radius: 15px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--ttd-tool-text);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  min-width: 0;
+}
+
+.ttd-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 9, 20, 0.55);
+  background: var(--ttd-tool-card-alt);
+  color: #fff;
+}
+
+.ttd-hub-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  background: var(--ttd-tool-accent-soft);
+  color: #ff6b72;
+  border: 1px solid rgba(229, 9, 20, 0.3);
+}
+
+.ttd-hub-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.ttd-wizard-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ttd-wizard-chip {
+  background: var(--ttd-tool-card-alt);
+  border: 1px solid var(--ttd-tool-border-strong);
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ttd-wizard-chip.active,
+.ttd-wizard-chip[aria-pressed="true"] {
+  background: var(--ttd-tool-accent);
+  border-color: var(--ttd-tool-accent);
+  color: #fff;
+}
+
+.ttd-wizard-result {
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 60%),
+              var(--ttd-tool-card-alt);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: 1.15rem;
+}
+
+.ttd-layers-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .ttd-layers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ttd-rule-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.ttd-rule-card {
+  background: var(--ttd-tool-card);
+  border: 1px solid var(--ttd-tool-border);
+  border-inline-start: 3px solid #38bdf8;
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}

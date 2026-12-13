@@ -87,8 +87,8 @@ exports.heAiToolDetail   = onRequest({ region: "us-central1", memory: "256MiB" }
 // AI Tools Pulse glossary + guide SSR
 exports.aiToolsGlossary   = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolsGlossary);
 exports.heAiToolsGlossary = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsGlossary);
-exports.aiToolsGuide      = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolsGuide);
-exports.heAiToolsGuide    = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsGuide);
+exports.aiToolsGuide      = onRequest({ region: "us-central1", memory: "512MiB" }, handleAiToolsGuide);
+exports.heAiToolsGuide    = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeAiToolsGuide);
 
 // Design Systems Decoded SSR routes (/design-systems, /design-systems/:slug, plus HE mirrors)
 exports.designSystemsLanding   = onRequest({ region: "us-central1", memory: "256MiB" }, handleDesignSystemsLanding);

@@ -614,6 +614,90 @@
         }
       },
       {
+        "source": "/he/tools/llm-pricing-calculator/**",
+        "run": {
+          "serviceId": "hellmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/tools/llm-pricing-calculator.md",
+        "run": {
+          "serviceId": "hellmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/tools/llm-pricing-calculator",
+        "run": {
+          "serviceId": "hellmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/tools/llm-pricing-calculator/**",
+        "run": {
+          "serviceId": "llmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/tools/llm-pricing-calculator.md",
+        "run": {
+          "serviceId": "llmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/tools/llm-pricing-calculator",
+        "run": {
+          "serviceId": "llmpricingtool",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/status/**",
+        "run": {
+          "serviceId": "heaistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/status.md",
+        "run": {
+          "serviceId": "heaistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/status",
+        "run": {
+          "serviceId": "heaistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/status/**",
+        "run": {
+          "serviceId": "aistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/status.md",
+        "run": {
+          "serviceId": "aistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/status",
+        "run": {
+          "serviceId": "aistatushub",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/blog",
         "run": {
           "serviceId": "serveblog",

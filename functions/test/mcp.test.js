@@ -79,14 +79,14 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
     expect(res.text).toBe("");
   });
 
-  test("Product MCP tools/list exposes 8 fully-typed tools with outputSchema, annotations, and 4 MCP App UI links", async () => {
+  test("Product MCP tools/list exposes 10 fully-typed tools with outputSchema, annotations, and 4 MCP App UI links", async () => {
     const res = await request(app)
       .post("/api/mcp")
       .send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 
     expect(res.status).toBe(200);
     const tools = res.body.result.tools;
-    expect(tools).toHaveLength(8);
+    expect(tools).toHaveLength(10);
 
     const uiTools = tools.filter((t) => t._meta && t._meta.ui && t._meta.ui.resourceUri);
     expect(uiTools).toHaveLength(4);
@@ -150,6 +150,33 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
     expect(subRes.body.result.structuredContent.status).toBe("pending_confirmation");
     expect(subRes.body.result.structuredContent.ok).toBe(true);
     expect(dbMock.__setMock).toHaveBeenCalled();
+
+    const calcRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 61,
+        method: "tools/call",
+        params: {
+          name: "calculate_llm_cost",
+          arguments: { requestsPerDay: 500, inputTokensPerReq: 1500, outputTokensPerReq: 500, isHebrewText: true, promptSample: "שלום עולם בדיקת טוקנים" },
+        },
+      });
+    expect(calcRes.status).toBe(200);
+    expect(calcRes.body.result.structuredContent.models.length).toBeGreaterThanOrEqual(10);
+    expect(calcRes.body.result.structuredContent.promptEstimate.estimatedTokens).toBeGreaterThan(0);
+
+    const statusRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 62,
+        method: "tools/call",
+        params: { name: "get_ai_services_status", arguments: { serviceSlug: "chatgpt" } },
+      });
+    expect(statusRes.status).toBe(200);
+    expect(statusRes.body.result.structuredContent.services).toHaveLength(1);
+    expect(statusRes.body.result.structuredContent.services[0].slug).toBe("chatgpt");
   });
 
   test("Product MCP resources/list and resources/read serve valid self-contained MCP App HTML5 views", async () => {

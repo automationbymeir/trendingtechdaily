@@ -1560,3 +1560,31 @@ exports.scheduledSocialRadar = socialRadarCallables.scheduledSocialRadar;
 // === Opinly-powered blog (SSR) - restored from repo main; absent from Sep-12 backup ===
 const { serveBlog } = require('./http/blog');
 exports.serveBlog = onRequest({ secrets: ["OPINLY_API_KEY"], region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' }, serveBlog);
+
+// === Phase 1 SEO & GEO Interactive Tools: LLM Pricing Calculator & Live AI Status Radar ===
+const { handleLlmPricingTool, handleHeLlmPricingTool } = require('./http/llmPricingTool');
+const { handleAiStatus, handleHeAiStatus } = require('./http/aiStatus');
+const { refreshAiServicesStatus } = require('./services/aiStatusService');
+
+exports.llmPricingTool = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  handleLlmPricingTool
+);
+exports.heLlmPricingTool = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  handleHeLlmPricingTool
+);
+exports.aiStatusHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  handleAiStatus
+);
+exports.heAiStatusHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  handleHeAiStatus
+);
+exports.pollAiServicesStatus = onSchedule(
+  { schedule: 'every 5 minutes', region: 'us-central1', timeoutSeconds: 60, memory: '256MiB' },
+  async () => {
+    await refreshAiServicesStatus({ force: true });
+  }
+);

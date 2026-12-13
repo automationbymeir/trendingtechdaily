@@ -2,6 +2,8 @@
 
 const { db, logger } = require("../config");
 const { getSafe } = require("../utils");
+const { LLM_PRICING_MODELS } = require("../services/llmPricingCatalog");
+const { MONITORED_AI_SERVICES } = require("../services/aiStatusService");
 
 function xmlEscape(s) {
   return String(s || "")
@@ -101,20 +103,26 @@ async function serveSitemap(_req, res) {
       ["/ai-tools", "daily", "0.9"],
       ["/ai-tools/glossary", "weekly", "0.7"],
       ["/ai-tools/guide", "weekly", "0.7"],
-      ["/design-systems", "weekly", "0.8"],
+      ["/design-systems", "weekly", "0.85"],
       ["/compare", "weekly", "0.8"],
+      ["/tools/llm-pricing-calculator", "daily", "0.95"],
+      ["/status", "hourly", "0.95"],
+      ["/accessibility", "yearly", "0.5"],
       ["/he/about", "monthly", "0.7"],
       ["/he/contact", "monthly", "0.7"],
       ["/he/privacy", "yearly", "0.5"],
       ["/he/terms", "yearly", "0.5"],
+      ["/he/accessibility", "yearly", "0.5"],
       ["/he/shuk-hon", "daily", "0.8"],
       ["/he/podcasts", "weekly", "0.7"],
       ["/he/newsletter", "weekly", "0.7"],
-      ["/he/ai-tools", "daily", "0.8"],
+      ["/he/ai-tools", "daily", "0.85"],
       ["/he/ai-tools/glossary", "weekly", "0.7"],
       ["/he/ai-tools/guide", "weekly", "0.7"],
-      ["/he/design-systems", "weekly", "0.7"],
-      ["/he/compare", "weekly", "0.7"],
+      ["/he/design-systems", "weekly", "0.85"],
+      ["/he/compare", "weekly", "0.75"],
+      ["/he/tools/llm-pricing-calculator", "daily", "0.95"],
+      ["/he/status", "hourly", "0.95"],
     ];
     for (const [p, freq, prio] of staticPages) {
       addUrl(`${baseUrl}${p}`, `<changefreq>${freq}</changefreq><priority>${prio}</priority>`);
@@ -134,6 +142,7 @@ async function serveSitemap(_req, res) {
       comparisonsSnap,
       heComparisonsSnap,
       aiToolsSnap,
+      designSystemsSnap,
     ] = await Promise.all([
       db.collection("sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
       db.collection("he_sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
@@ -142,6 +151,7 @@ async function serveSitemap(_req, res) {
       db.collection("comparisons").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
       db.collection("he_comparisons").where("published", "==", true).orderBy("createdAt", "desc").select("slug", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
       db.collection("ai_tools").where("published", "==", true).orderBy("updatedAt", "desc").select("slug", "updatedAt", "createdAt").limit(1000).get().catch(() => ({ forEach: () => {} })),
+      db.collection("design_systems").select("slug", "published", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
     ]);
 
     const sectionMap = {};
@@ -199,8 +209,51 @@ async function serveSitemap(_req, res) {
       const t = doc.data();
       const slug = t.slug || doc.id;
       const lastmod = toIsoDate(t.updatedAt) || toIsoDate(t.createdAt);
-      addUrl(`${baseUrl}/ai-tools/${slug}`, `${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority>`);
+      const alts = [
+        { lang: "en", href: `${baseUrl}/ai-tools/${slug}` },
+        { lang: "he", href: `${baseUrl}/he/ai-tools/${slug}` },
+        { lang: "x-default", href: `${baseUrl}/ai-tools/${slug}` },
+      ];
+      addUrl(`${baseUrl}/ai-tools/${slug}`, `${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority>`, alts);
+      addUrl(`${baseUrl}/he/ai-tools/${slug}`, `${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority>`, alts);
     });
+
+    designSystemsSnap.forEach((doc) => {
+      const d = doc.data() || {};
+      if (d.published === false) return;
+      const slug = d.slug || doc.id;
+      if (!slug) return;
+      const lastmod = toIsoDate(d.updatedAt) || toIsoDate(d.createdAt);
+      const alts = [
+        { lang: "en", href: `${baseUrl}/design-systems/${slug}` },
+        { lang: "he", href: `${baseUrl}/he/design-systems/${slug}` },
+        { lang: "x-default", href: `${baseUrl}/design-systems/${slug}` },
+      ];
+      addUrl(`${baseUrl}/design-systems/${slug}`, `${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority>`, alts);
+      addUrl(`${baseUrl}/he/design-systems/${slug}`, `${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority>`, alts);
+    });
+
+    // Programmatic LLM Pricing Calculator pages (EN + HE)
+    for (const m of LLM_PRICING_MODELS) {
+      const alts = [
+        { lang: "en", href: `${baseUrl}/tools/llm-pricing-calculator/${m.slug}` },
+        { lang: "he", href: `${baseUrl}/he/tools/llm-pricing-calculator/${m.slug}` },
+        { lang: "x-default", href: `${baseUrl}/tools/llm-pricing-calculator/${m.slug}` },
+      ];
+      addUrl(`${baseUrl}/tools/llm-pricing-calculator/${m.slug}`, "<changefreq>weekly</changefreq><priority>0.85</priority>", alts);
+      addUrl(`${baseUrl}/he/tools/llm-pricing-calculator/${m.slug}`, "<changefreq>weekly</changefreq><priority>0.85</priority>", alts);
+    }
+
+    // Programmatic AI Service Live Status pages (EN + HE)
+    for (const svc of MONITORED_AI_SERVICES) {
+      const alts = [
+        { lang: "en", href: `${baseUrl}/status/${svc.slug}` },
+        { lang: "he", href: `${baseUrl}/he/status/${svc.slug}` },
+        { lang: "x-default", href: `${baseUrl}/status/${svc.slug}` },
+      ];
+      addUrl(`${baseUrl}/status/${svc.slug}`, "<changefreq>hourly</changefreq><priority>0.9</priority>", alts);
+      addUrl(`${baseUrl}/he/status/${svc.slug}`, "<changefreq>hourly</changefreq><priority>0.9</priority>", alts);
+    }
 
     xml += "</urlset>";
 

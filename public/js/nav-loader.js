@@ -27,7 +27,7 @@ function initializeNavigation() {
 
   const path = window.location.pathname;
   const isHebrew = path.startsWith('/he') || path.includes('/he/') || document.documentElement.getAttribute('dir') === 'rtl' || document.documentElement.getAttribute('lang') === 'he';
-  const navFile = isHebrew ? '/he/nav.html?v=20261207_1' : '/nav.html?v=20261207_1';
+  const navFile = isHebrew ? '/he/nav.html?v=20261213_2' : '/nav.html?v=20261213_2';
 
   // Ensure WCAG 2.4.1 Skip-to-Content link & #main-content landmark exist on every page
   ensureAccessibilityLandmarks(isHebrew);

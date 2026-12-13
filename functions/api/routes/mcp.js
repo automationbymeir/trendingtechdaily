@@ -12,6 +12,8 @@ const { CATALOG: AI_TOOLS_CATALOG } = require("../../services/aiToolsCatalog");
 const { MCP_UI_RESOURCES } = require("../mcpUiViews");
 const { SITE_ORIGIN, DOCS_CATALOG, EDITORIAL_SECTIONS, FALLBACK_LLMS_TXT } = require("../mcpDocsData");
 const { requestNewsletterDoubleOptIn } = require("../../newsletters");
+const { calculateLlmApiCosts, estimatePromptTokens } = require("../../services/llmPricingCatalog");
+const { refreshAiServicesStatus } = require("../../services/aiStatusService");
 
 const FINANCIAL_DISCLAIMER_EN =
   "For informational purposes only. Does not constitute financial, investment, or trading advice.";
@@ -1035,6 +1037,157 @@ const PRODUCT_TOOLS = [
         language,
         frequency: "weekly-friday",
         unsubscribeUrl,
+      };
+    },
+  },
+  {
+    name: "calculate_llm_cost",
+    title: "Calculate LLM API Token Cost & Hebrew Overhead",
+    description: "Calculate monthly and per-1,000-request API token costs in USD and ILS across 12 frontier and open-weights LLMs (Gemini 3.8/3.5, Claude 4.5, GPT-4.1/o3, DeepSeek, Grok 4, Llama 4), including Prompt Caching discounts, Batch API 50% savings, and optional Hebrew BPE subword overhead.",
+    annotations: {
+      title: "Calculate LLM API Token Cost & Hebrew Overhead",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        requestsPerDay: {
+          type: "integer",
+          minimum: 1,
+          maximum: 5000000,
+          description: "Estimated number of API requests executed per day (defaults to 1,000 requests/day).",
+        },
+        inputTokensPerReq: {
+          type: "integer",
+          minimum: 1,
+          maximum: 2000000,
+          description: "Average input prompt and RAG context tokens per request (defaults to 2,000 tokens).",
+        },
+        outputTokensPerReq: {
+          type: "integer",
+          minimum: 0,
+          maximum: 200000,
+          description: "Average generated completion tokens per request (defaults to 600 output tokens).",
+        },
+        cacheHitRatio: {
+          type: "number",
+          minimum: 0,
+          maximum: 0.95,
+          description: "Fraction of input tokens served from Prompt Cache between 0.0 and 0.95 (defaults to 0.3).",
+        },
+        useBatchApi: {
+          type: "boolean",
+          description: "Set true to apply the 50% asynchronous Batch API discount across supported providers.",
+        },
+        isHebrewText: {
+          type: "boolean",
+          description: "Set true to apply each model's Hebrew/non-Latin BPE subword token overhead multiplier.",
+        },
+        modelSlug: {
+          type: "string",
+          description: "Optional model slug filter such as 'gemini-3-8-flash', 'claude-sonnet-4-5', or 'gpt-4-1'.",
+        },
+        promptSample: {
+          type: "string",
+          description: "Optional sample prompt text in English or Hebrew to estimate exact subword token overhead.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        calculatorUrl: { type: "string", description: "Canonical URL of the interactive LLM API Cost Calculator." },
+        updatedAt: { type: "string", description: "ISO date when the LLM token rate catalog was last verified." },
+        usdToIlsRate: { type: "number", description: "USD to ILS conversion rate used for shekel estimates." },
+        promptEstimate: {
+          type: ["object", "null"],
+          description: "Token and Hebrew overhead estimate when promptSample was provided, otherwise null.",
+        },
+        models: {
+          type: "array",
+          items: { type: "object" },
+          description: "Sorted cost breakdown from lowest to highest monthly USD cost.",
+        },
+      },
+      required: ["calculatorUrl", "updatedAt", "usdToIlsRate", "models"],
+    },
+    handler: async (args = {}) => {
+      const sim = calculateLlmApiCosts({
+        requestsPerDay: args.requestsPerDay,
+        inputTokensPerReq: args.inputTokensPerReq,
+        outputTokensPerReq: args.outputTokensPerReq,
+        cacheHitRatio: args.cacheHitRatio,
+        useBatchApi: Boolean(args.useBatchApi),
+        isHebrewText: Boolean(args.isHebrewText),
+        modelSlug: args.modelSlug || "",
+      });
+      const promptEstimate =
+        typeof args.promptSample === "string" && args.promptSample.trim().length > 0
+          ? estimatePromptTokens(args.promptSample)
+          : null;
+      return {
+        calculatorUrl: `${SITE_ORIGIN}/tools/llm-pricing-calculator`,
+        updatedAt: sim.updatedAt,
+        usdToIlsRate: sim.usdToIlsRate,
+        promptEstimate,
+        models: sim.models,
+      };
+    },
+  },
+  {
+    name: "get_ai_services_status",
+    title: "Get Live AI & Cloud Infrastructure Status",
+    description: "Check real-time operational health, probe latency in milliseconds, active official incidents, community outage report counts, and working fallback alternatives across ChatGPT/OpenAI, Claude, Google Gemini, Cursor, GitHub Copilot, Perplexity, Cloudflare, and Vercel.",
+    annotations: {
+      title: "Get Live AI & Cloud Infrastructure Status",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        serviceSlug: {
+          type: "string",
+          enum: ["chatgpt", "claude", "gemini", "cursor", "github-copilot", "perplexity", "cloudflare", "vercel"],
+          description: "Optional service slug filter to inspect a single AI or cloud platform status.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        statusRadarUrl: { type: "string", description: "Canonical URL of the TrendingTech Daily Live AI Status Radar." },
+        checkedAt: { type: "string", description: "UTC ISO-8601 timestamp of the latest telemetry probe." },
+        overallState: { type: "string", description: "Aggregate platform health ('operational', 'degraded', or 'outage')." },
+        operationalCount: { type: "integer", description: "Number of monitored platforms currently operational." },
+        totalCount: { type: "integer", description: "Total number of monitored platforms returned." },
+        services: {
+          type: "array",
+          items: { type: "object" },
+          description: "Per-service operational state, latencyMs, activeIncidents, and recommended fallback.",
+        },
+      },
+      required: ["statusRadarUrl", "checkedAt", "overallState", "operationalCount", "totalCount", "services"],
+    },
+    handler: async (args = {}) => {
+      const snapshot = await refreshAiServicesStatus({ force: false });
+      const services = args.serviceSlug
+        ? snapshot.services.filter((s) => s.slug === args.serviceSlug)
+        : snapshot.services;
+      return {
+        statusRadarUrl: args.serviceSlug ? `${SITE_ORIGIN}/status/${args.serviceSlug}` : `${SITE_ORIGIN}/status`,
+        checkedAt: snapshot.checkedAt,
+        overallState: snapshot.overallState,
+        operationalCount: services.filter((s) => s.state === "operational").length,
+        totalCount: services.length,
+        services,
       };
     },
   },

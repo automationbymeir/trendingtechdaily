@@ -380,6 +380,49 @@
           message: "Complete subscription at " + SITE_ORIGIN + "/newsletter"
         });
       }
+    },
+    {
+      name: "calculate_llm_cost",
+      description: "Calculate monthly LLM API token costs in USD and ILS across Gemini, Claude, GPT-4.1, o3, DeepSeek, and Llama 4 with Prompt Caching and Hebrew token overhead.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          requestsPerDay: { type: "integer", description: "Daily API request volume (default 1000)." },
+          inputTokensPerReq: { type: "integer", description: "Average input tokens per request (default 2000)." },
+          outputTokensPerReq: { type: "integer", description: "Average output tokens per request (default 600)." },
+          isHebrewText: { type: "boolean", description: "Simulate Hebrew BPE token overhead multiplier." }
+        },
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: async function (input) {
+        var qs = new URLSearchParams({
+          format: "json",
+          reqs: String((input && input.requestsPerDay) || 1000),
+          in: String((input && input.inputTokensPerReq) || 2000),
+          out: String((input && input.outputTokensPerReq) || 600),
+          heb: input && input.isHebrewText ? "1" : "0"
+        });
+        var resp = await fetch("/tools/llm-pricing-calculator?" + qs.toString());
+        return textResult(resp.ok ? await resp.json() : { calculatorUrl: SITE_ORIGIN + "/tools/llm-pricing-calculator" });
+      }
+    },
+    {
+      name: "get_ai_services_status",
+      description: "Check live operational health, latency in milliseconds, and active outage incidents across ChatGPT, Claude, Gemini, Cursor, GitHub Copilot, Perplexity, Cloudflare, and Vercel.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          serviceSlug: { type: "string", description: "Optional service slug such as chatgpt, claude, gemini, cursor, or cloudflare." }
+        },
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: async function (input) {
+        var slug = input && input.serviceSlug ? "/" + encodeURIComponent(String(input.serviceSlug).trim().toLowerCase()) : "";
+        var resp = await fetch("/status" + slug + "?format=json");
+        return textResult(resp.ok ? await resp.json() : { statusRadarUrl: SITE_ORIGIN + "/status" });
+      }
     }
   ];
 

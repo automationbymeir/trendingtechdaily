@@ -493,7 +493,7 @@ function loadHeNavbar(db, auth) {
     return;
   }
 
-  fetch('/he/nav.html')
+  fetch('/he/nav.html?v=20261213_2')
     .then(function (res) {
       if (!res.ok) throw new Error('Failed to load /he/nav.html');
       return res.text();

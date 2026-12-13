@@ -41,6 +41,8 @@ TrendingTech Daily (${SITE_ORIGIN}) publishes daily technical analysis, primary-
 - [Product MCP Server](${SITE_ORIGIN}/api/mcp): Streamable HTTP MCP server for searching articles, AI tools, market watchlists, podcasts, and newsletter subscriptions.
 - [Docs MCP Server](${SITE_ORIGIN}/api/docs/mcp): Streamable HTTP MCP server for site documentation, section indexes, and editorial taxonomy.
 - [AI Tools Directory Index](${SITE_ORIGIN}/ai-tools/llms.txt): Curated AI software directory, architecture guide, and AI glossary links.
+- [LLM API Cost & Hebrew Token Calculator](${SITE_ORIGIN}/tools/llm-pricing-calculator): Interactive token budget simulator and Markdown table (\`/tools/llm-pricing-calculator.md\`).
+- [Live AI & Cloud Status Radar](${SITE_ORIGIN}/status): Real-time 5-minute outage and latency monitor across 8 AI and developer platforms (\`/status.md\`).
 - [Editorial Blog Index](${SITE_ORIGIN}/blog/llms.txt): Long-form editorial essays and technical deep dives.
 `;
 
@@ -206,6 +208,8 @@ const EDITORIAL_SECTIONS = [
   { slug: "ai-tools", kind: "directory", title: "AI Tools Directory", url: `${SITE_ORIGIN}/ai-tools`, markdownUrl: `${SITE_ORIGIN}/ai-tools/llms.txt`, hebrewUrl: `${SITE_ORIGIN}/he/ai-tools`, focus: "Curated 100-tool catalog of Claude skills, MCP connectors, GitHub repos, and LLM products." },
   { slug: "compare", kind: "directory", title: "AI Tool Comparisons", url: `${SITE_ORIGIN}/compare`, markdownUrl: `${SITE_ORIGIN}/ai-tools/llms.txt`, hebrewUrl: `${SITE_ORIGIN}/he/compare`, focus: "Side-by-side feature and workflow evaluations of developer AI tools." },
   { slug: "design-systems", kind: "directory", title: "Design Systems Decoded", url: `${SITE_ORIGIN}/design-systems`, markdownUrl: `${SITE_ORIGIN}/llms.txt`, hebrewUrl: `${SITE_ORIGIN}/he/design-systems`, focus: "Production UI token architectures and component system breakdowns." },
+  { slug: "llm-cost-calculator", kind: "directory", title: "LLM API Cost & Hebrew Token Tax Calculator", url: `${SITE_ORIGIN}/tools/llm-pricing-calculator`, markdownUrl: `${SITE_ORIGIN}/tools/llm-pricing-calculator.md`, hebrewUrl: `${SITE_ORIGIN}/he/tools/llm-pricing-calculator`, focus: "Interactive 12-model LLM API cost simulator, Prompt Caching discounts, and Hebrew BPE token overhead inspector." },
+  { slug: "status", kind: "directory", title: "Live AI & Developer Infrastructure Status Radar", url: `${SITE_ORIGIN}/status`, markdownUrl: `${SITE_ORIGIN}/status.md`, hebrewUrl: `${SITE_ORIGIN}/he/status`, focus: "Live 5-minute operational health, latency, incident tracker, and fallback alternatives across ChatGPT, Claude, Gemini, Cursor, Copilot, Perplexity, Cloudflare, and Vercel." },
   { slug: "stock-data", kind: "directory", title: "Tech Stock Watchlist", url: `${SITE_ORIGIN}/stock-data`, markdownUrl: `${SITE_ORIGIN}/llms.txt`, hebrewUrl: `${SITE_ORIGIN}/he/stock-data`, focus: "Live market watchlist tracking NVIDIA, TSMC, ASML, Broadcom, and cloud hyperscalers." },
   { slug: "podcasts", kind: "directory", title: "Tech Podcasts Directory", url: `${SITE_ORIGIN}/podcasts`, markdownUrl: `${SITE_ORIGIN}/llms.txt`, hebrewUrl: `${SITE_ORIGIN}/he/podcasts`, focus: "Curated engineering, AI research, semiconductor, and venture capital podcasts." },
   { slug: "rss", kind: "feed", title: "RSS 2.0 Syndication Feed", url: `${SITE_ORIGIN}/rss.xml`, markdownUrl: `${SITE_ORIGIN}/llms-full.txt`, hebrewUrl: `${SITE_ORIGIN}/he`, focus: "Standard XML feed of recent published dispatches." },

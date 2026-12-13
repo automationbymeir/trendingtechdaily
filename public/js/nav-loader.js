@@ -66,7 +66,7 @@ function initializeNavigation() {
       loadFooterCategories();
     }
   } else {
-    const footerFile = isHebrew ? '/he/footer.html?v=20261207_1' : '/footer.html?v=20261207_1';
+    const footerFile = isHebrew ? '/he/footer.html?v=20261214_4' : '/footer.html?v=20261214_4';
     loadHTML(footerFile, 'footer-placeholder', () => {
       if (typeof firebase !== 'undefined' && firebase.apps.length) {
         loadFooterCategories();

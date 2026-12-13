@@ -17,9 +17,9 @@ const emailCooldownCache = new Map();
 const ipRateLimitCache = new Map();
 
 const PUBLISHER_FOOTER_EN =
-  "TrendingTech Daily · Operated by Automation by Meir · Tel Aviv, Israel · info@trendingtechdaily.com";
+  "TrendingTech Daily · Operated by Automation by Meir · Jerusalem, Israel · info@trendingtechdaily.com";
 const PUBLISHER_FOOTER_HE =
-  "TrendingTech Daily · מופעל על ידי Automation by Meir · תל אביב, ישראל · info@trendingtechdaily.com";
+  "TrendingTech Daily · מופעל על ידי Automation by Meir · ירושלים, ישראל · info@trendingtechdaily.com";
 const ISRAEL_30A_REFUSAL_NOTICE_HE =
   "הנך רשאי/ת להודיע בכל עת על סירוב לקבל הודעות אלו, ללא תשלום, באמצעות לחיצה על קישור ההסרה או בהודעת סירוב במייל חוזר לכתובת info@trendingtechdaily.com (בהתאם לסעיף 30א לחוק התקשורת (בזק ושידורים), התשמ\"ב-1982).";
 

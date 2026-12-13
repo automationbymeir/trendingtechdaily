@@ -1,7 +1,7 @@
 # Privacy Policy — TrendingTech Daily
 
 - **Effective Date:** 2026-12-07
-- **Data Controller:** TrendingTech Daily (Operated by Meir Horwitz / Automation by Meir, Tel Aviv, Israel · info@trendingtechdaily.com)
+- **Data Controller:** TrendingTech Daily (Operated by Automation by Meir, Jerusalem, Israel · info@trendingtechdaily.com)
 - **Frameworks:** EU/UK GDPR, ePrivacy Directive, California CCPA/CPRA (Global Privacy Control honored), Israel Protection of Privacy Law Amendment 13.
 
 ## Summary

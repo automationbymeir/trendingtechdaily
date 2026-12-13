@@ -777,7 +777,7 @@ exports.handleHebrewRouting = onRequest({
 const { handleHeHomepage } = require('./http/heHomeRouting');
 exports.handleHeHomepage = onRequest({
   region: 'us-central1',
-  memory: '256MiB',
+  memory: '512MiB',
   maxInstances: 10,
 }, handleHeHomepage);
 

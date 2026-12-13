@@ -158,7 +158,7 @@ const DOCS_CATALOG = [
     summary: "Newsroom background, bilingual English/Hebrew coverage mission, primary-source verification policy, and organization details.",
     getContent: () => readPublicOrFallback(
       "about.md",
-      `# About TrendingTech Daily\n\nTrendingTech Daily is an independent bilingual (English & Hebrew) technology news publication headquartered in Tel Aviv, Israel. Contact: info@trendingtechdaily.com.`
+      `# About TrendingTech Daily\n\nTrendingTech Daily is an independent bilingual (English & Hebrew) technology news publication operated by Automation by Meir and headquartered in Jerusalem, Israel. Contact: info@trendingtechdaily.com.`
     ),
   },
   {

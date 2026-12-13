@@ -4,7 +4,7 @@
 
 ## Platform Summary
 
-TrendingTech Daily is an independent bilingual (English and Hebrew) technology news and engineering intelligence publication headquartered in Tel Aviv, Israel. Coverage spans artificial intelligence, foundation models, autonomous agents, semiconductor manufacturing, computing hardware, developer toolchains, cybersecurity, UI design systems, curated AI tools, and public tech equities.
+TrendingTech Daily is an independent bilingual (English and Hebrew) technology news and engineering intelligence publication headquartered in Jerusalem, Israel. Coverage spans artificial intelligence, foundation models, autonomous agents, semiconductor manufacturing, computing hardware, developer toolchains, cybersecurity, UI design systems, curated AI tools, and public tech equities.
 
 ## Recent Published Dispatches
 

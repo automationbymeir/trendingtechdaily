@@ -535,7 +535,7 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
             <div class="he-nl-msg small mt-1" role="status" aria-live="polite"></div>
           </form>
           <p class="mt-2 mb-0 text-end" style="font-size:0.72rem; color:#94A3B8; line-height:1.45;">
-            מסירת האימייל היא מרצון לצורך משלוח הניוזלטר (בעל השליטה במאגר: TrendingTech Daily / מאיר הורביץ, <a href="mailto:info@trendingtechdaily.com" style="color:#93C5FD;">info@trendingtechdaily.com</a>). באפשרותך לבקש עיון, תיקון או מחיקה בכל עת. בכפוף ל<a href="/he/privacy" style="color:#93C5FD;">מדיניות הפרטיות</a> ו<a href="/he/terms" style="color:#93C5FD;">תנאי השימוש</a>.
+            מסירת האימייל היא מרצון לצורך משלוח הניוזלטר (בעל השליטה במאגר: TrendingTech Daily / Automation by Meir, <a href="mailto:info@trendingtechdaily.com" style="color:#93C5FD;">info@trendingtechdaily.com</a>). באפשרותך לבקש עיון, תיקון או מחיקה בכל עת. בכפוף ל<a href="/he/privacy" style="color:#93C5FD;">מדיניות הפרטיות</a> ו<a href="/he/terms" style="color:#93C5FD;">תנאי השימוש</a>.
           </p>
         </div>
 

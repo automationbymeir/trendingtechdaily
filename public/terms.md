@@ -1,7 +1,7 @@
 # Terms of Service, DMCA Policy & Disclaimers — TrendingTech Daily
 
 - **Effective Date:** 2026-12-07
-- **Publisher:** TrendingTech Daily (Operated by Meir Horwitz / Automation by Meir, Tel Aviv, Israel)
+- **Publisher:** TrendingTech Daily (Operated by Automation by Meir, Jerusalem, Israel)
 - **Contact / DMCA Agent / DSA Point of Contact:** info@trendingtechdaily.com
 
 ## 1. Editorial AI Transparency

@@ -61,6 +61,24 @@
         ]
       },
       {
+        "source": "/@(privacy|terms|about|contact|accessibility)*",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, s-maxage=120"
+          }
+        ]
+      },
+      {
+        "source": "/he/@(privacy|terms|about|contact|accessibility)*",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, s-maxage=120"
+          }
+        ]
+      },
+      {
         "source": "**/*.md",
         "headers": [
           {

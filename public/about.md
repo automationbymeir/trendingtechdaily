@@ -7,7 +7,7 @@ last-updated: 2026-11-30
 
 # About TrendingTech Daily
 
-TrendingTech Daily (`https://www.trendingtechdaily.com`) is an independent bilingual (English and Hebrew) technology news and intelligence publication based in Tel Aviv, Israel.
+TrendingTech Daily (`https://www.trendingtechdaily.com`) is an independent bilingual (English and Hebrew) technology news and intelligence publication operated by Automation by Meir, based in Jerusalem, Israel.
 
 ## Editorial Mission
 

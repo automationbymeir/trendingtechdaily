@@ -698,6 +698,78 @@
         }
       },
       {
+        "source": "/he/tools/vram-calculator/**",
+        "run": { "serviceId": "hevramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/he/tools/vram-calculator.md",
+        "run": { "serviceId": "hevramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/he/tools/vram-calculator",
+        "run": { "serviceId": "hevramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/tools/vram-calculator/**",
+        "run": { "serviceId": "vramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/tools/vram-calculator.md",
+        "run": { "serviceId": "vramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/tools/vram-calculator",
+        "run": { "serviceId": "vramcalculator", "region": "us-central1" }
+      },
+      {
+        "source": "/he/mcp-servers/**",
+        "run": { "serviceId": "hemcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/he/mcp-servers.md",
+        "run": { "serviceId": "hemcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/he/mcp-servers",
+        "run": { "serviceId": "hemcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/mcp-servers/**",
+        "run": { "serviceId": "mcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/mcp-servers.md",
+        "run": { "serviceId": "mcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/mcp-servers",
+        "run": { "serviceId": "mcpdirectoryhub", "region": "us-central1" }
+      },
+      {
+        "source": "/he/benchmarks/**",
+        "run": { "serviceId": "hellmbenchmarkshub", "region": "us-central1" }
+      },
+      {
+        "source": "/he/benchmarks.md",
+        "run": { "serviceId": "hellmbenchmarkshub", "region": "us-central1" }
+      },
+      {
+        "source": "/he/benchmarks",
+        "run": { "serviceId": "hellmbenchmarkshub", "region": "us-central1" }
+      },
+      {
+        "source": "/benchmarks/**",
+        "run": { "serviceId": "llmbenchmarkshub", "region": "us-central1" }
+      },
+      {
+        "source": "/benchmarks.md",
+        "run": { "serviceId": "llmbenchmarkshub", "region": "us-central1" }
+      },
+      {
+        "source": "/benchmarks",
+        "run": { "serviceId": "llmbenchmarkshub", "region": "us-central1" }
+      },
+      {
         "source": "/blog",
         "run": {
           "serviceId": "serveblog",

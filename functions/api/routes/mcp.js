@@ -14,6 +14,9 @@ const { SITE_ORIGIN, DOCS_CATALOG, EDITORIAL_SECTIONS, FALLBACK_LLMS_TXT } = req
 const { requestNewsletterDoubleOptIn } = require("../../newsletters");
 const { calculateLlmApiCosts, estimatePromptTokens } = require("../../services/llmPricingCatalog");
 const { refreshAiServicesStatus } = require("../../services/aiStatusService");
+const { calculateVramCompatibility } = require("../../services/vramCatalog");
+const { buildMcpClientConfig } = require("../../services/mcpServersCatalog");
+const { queryBenchmarks } = require("../../services/llmBenchmarksCatalog");
 
 const FINANCIAL_DISCLAIMER_EN =
   "For informational purposes only. Does not constitute financial, investment, or trading advice.";
@@ -1188,6 +1191,178 @@ const PRODUCT_TOOLS = [
         operationalCount: services.filter((s) => s.state === "operational").length,
         totalCount: services.length,
         services,
+      };
+    },
+  },
+  {
+    name: "check_local_llm_vram",
+    title: "Calculate Local LLM VRAM & Apple Silicon Speed",
+    description: "Calculate exact GPU VRAM or Apple Silicon Unified Memory requirements (model weights + KV cache + runtime buffer), compatibility verdict, Ollama CLI command, and estimated generation speed in tokens/sec for open-weight LLMs (DeepSeek-R1, Llama 4, Qwen 3, Gemma 3, Phi-4).",
+    annotations: {
+      title: "Calculate Local LLM VRAM & Apple Silicon Speed",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        modelSlug: {
+          type: "string",
+          description: "Open-weight model slug such as 'gemma-3-27b', 'qwen-3-32b', 'deepseek-r1-70b', or 'llama-4-scout-109b'.",
+        },
+        hardwareId: {
+          type: "string",
+          description: "Target hardware profile ID such as 'rtx-4090-24gb', 'rtx-5090-32gb', 'mac-m4-pro-48gb', or 'mac-m4-max-128gb'.",
+        },
+        quantId: {
+          type: "string",
+          enum: ["Q4_K_M", "Q6_K", "Q8_0", "FP16", "Q3_K_M"],
+          description: "Weight quantization preset ('Q4_K_M' recommended default, 'Q6_K', 'Q8_0', 'FP16', or 'Q3_K_M').",
+        },
+        contextTokens: {
+          type: "integer",
+          minimum: 512,
+          maximum: 262144,
+          description: "Active context window size in tokens for KV cache memory calculation (defaults to 8,192 tokens).",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        calculatorUrl: { type: "string", description: "Canonical URL of the Local LLM VRAM Calculator." },
+        verdict: { type: "string", description: "Compatibility verdict ('fits', 'tight', 'partial_cpu', or 'wont_fit')." },
+        estimatedTokensPerSec: { type: "integer", description: "Estimated generation throughput in tokens per second." },
+        breakdownGb: { type: "object", description: "Memory breakdown in GB (weightsGb, kvCacheGb, overheadGb, totalRequiredGb)." },
+        model: { type: "object", description: "Evaluated open-weight LLM metadata and Ollama CLI command." },
+        hardware: { type: "object", description: "Evaluated GPU or Apple Silicon hardware profile." },
+        recommendedHardware: { type: "object", description: "Minimum recommended hardware profile for comfortable execution." },
+      },
+      required: ["calculatorUrl", "verdict", "estimatedTokensPerSec", "breakdownGb", "model", "hardware", "recommendedHardware"],
+    },
+    handler: async (args = {}) => {
+      const sim = calculateVramCompatibility({
+        modelSlug: args.modelSlug,
+        hardwareId: args.hardwareId,
+        quantId: args.quantId,
+        contextTokens: args.contextTokens,
+      });
+      return {
+        calculatorUrl: `${SITE_ORIGIN}/tools/vram-calculator/${sim.model.slug}`,
+        verdict: sim.verdict,
+        estimatedTokensPerSec: sim.estimatedTokensPerSec,
+        breakdownGb: sim.breakdownGb,
+        model: sim.model,
+        hardware: sim.hardware,
+        recommendedHardware: sim.recommendedHardware,
+      };
+    },
+  },
+  {
+    name: "generate_mcp_config",
+    title: "Generate Ready-to-Paste MCP Configuration JSON",
+    description: "Generate a valid, client-specific Model Context Protocol configuration JSON file (mcp.json / claude_desktop_config.json) for Cursor, Claude Desktop, VS Code, Windsurf, or Antigravity from TrendingTech Daily's verified MCP server registry.",
+    annotations: {
+      title: "Generate Ready-to-Paste MCP Configuration JSON",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        servers: {
+          type: "array",
+          items: { type: "string" },
+          description: "Array of verified MCP server slugs (e.g. ['trendingtech-daily', 'github', 'cloudflare', 'firebase', 'figma']).",
+        },
+        client: {
+          type: "string",
+          enum: ["cursor", "claude_desktop", "vscode", "windsurf", "antigravity"],
+          description: "Target coding agent or IDE client format ('cursor', 'claude_desktop', 'vscode', 'windsurf', or 'antigravity').",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        directoryUrl: { type: "string", description: "Canonical URL of the TrendingTech Daily MCP Servers Directory." },
+        client: { type: "string", description: "Target IDE/client identifier." },
+        configFilePath: { type: "string", description: "Recommended file path where the generated JSON config should be saved." },
+        serverCount: { type: "integer", description: "Number of MCP server entries included in the generated config." },
+        configObject: { type: "object", description: "Structured JSON configuration object." },
+        configJson: { type: "string", description: "Formatted JSON string ready to write or paste." },
+      },
+      required: ["directoryUrl", "client", "configFilePath", "serverCount", "configObject", "configJson"],
+    },
+    handler: async (args = {}) => {
+      const built = buildMcpClientConfig({
+        slugs: Array.isArray(args.servers) ? args.servers : undefined,
+        client: args.client || "cursor",
+      });
+      return {
+        directoryUrl: `${SITE_ORIGIN}/mcp-servers`,
+        client: built.client,
+        configFilePath: built.configFilePath,
+        serverCount: built.serverCount,
+        configObject: built.configObject,
+        configJson: built.configJson,
+      };
+    },
+  },
+  {
+    name: "get_llm_benchmarks",
+    title: "Query LLM Benchmarks & Official Hebrew AI Index",
+    description: "Retrieve TrendingTech Daily's December 2026 LLM benchmark leaderboard comparing 12 frontier and open-weight models across SWE-bench Verified coding, GPQA math/science, agentic MCP tool use, output speed, Pareto value score, and the proprietary 0–100 Hebrew & RTL Engineering Index.",
+    annotations: {
+      title: "Query LLM Benchmarks & Official Hebrew AI Index",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        sortBy: {
+          type: "string",
+          enum: ["hebrew", "overall", "coding", "math", "agents", "value", "speed"],
+          description: "Ranking dimension used to sort models ('hebrew', 'overall', 'coding', 'math', 'agents', 'value', or 'speed').",
+        },
+        openWeightsOnly: {
+          type: "boolean",
+          description: "Set true to filter the leaderboard strictly to open-weights models such as DeepSeek and Llama 4.",
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        leaderboardUrl: { type: "string", description: "Canonical URL of the LLM Benchmark Leaderboard." },
+        updatedAt: { type: "string", description: "ISO date of the latest benchmark evaluation run." },
+        sortBy: { type: "string", description: "Applied ranking dimension." },
+        leaders: { type: "object", description: "Top-ranked model names for Hebrew, Coding, and Pareto Value." },
+        models: { type: "array", items: { type: "object" }, description: "Ranked model benchmark scorecards." },
+      },
+      required: ["leaderboardUrl", "updatedAt", "sortBy", "leaders", "models"],
+    },
+    handler: async (args = {}) => {
+      const board = queryBenchmarks({
+        sortBy: args.sortBy || "overall",
+        openWeightsOnly: Boolean(args.openWeightsOnly),
+      });
+      return {
+        leaderboardUrl: `${SITE_ORIGIN}/benchmarks`,
+        updatedAt: board.updatedAt,
+        sortBy: board.sortBy,
+        leaders: board.leaders,
+        models: board.models,
       };
     },
   },

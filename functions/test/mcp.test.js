@@ -79,14 +79,14 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
     expect(res.text).toBe("");
   });
 
-  test("Product MCP tools/list exposes 10 fully-typed tools with outputSchema, annotations, and 4 MCP App UI links", async () => {
+  test("Product MCP tools/list exposes 13 fully-typed tools with outputSchema, annotations, and 4 MCP App UI links", async () => {
     const res = await request(app)
       .post("/api/mcp")
       .send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 
     expect(res.status).toBe(200);
     const tools = res.body.result.tools;
-    expect(tools).toHaveLength(10);
+    expect(tools).toHaveLength(13);
 
     const uiTools = tools.filter((t) => t._meta && t._meta.ui && t._meta.ui.resourceUri);
     expect(uiTools).toHaveLength(4);
@@ -177,6 +177,42 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
     expect(statusRes.status).toBe(200);
     expect(statusRes.body.result.structuredContent.services).toHaveLength(1);
     expect(statusRes.body.result.structuredContent.services[0].slug).toBe("chatgpt");
+
+    const vramRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 63,
+        method: "tools/call",
+        params: { name: "check_local_llm_vram", arguments: { modelSlug: "gemma-3-27b", hardwareId: "rtx-4090-24gb" } },
+      });
+    expect(vramRes.status).toBe(200);
+    expect(vramRes.body.result.structuredContent.verdict).toBe("fits");
+    expect(vramRes.body.result.structuredContent.estimatedTokensPerSec).toBeGreaterThan(10);
+
+    const mcpCfgRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 64,
+        method: "tools/call",
+        params: { name: "generate_mcp_config", arguments: { client: "vscode", servers: ["trendingtech-daily", "github"] } },
+      });
+    expect(mcpCfgRes.status).toBe(200);
+    expect(mcpCfgRes.body.result.structuredContent.serverCount).toBe(2);
+    expect(mcpCfgRes.body.result.structuredContent.configJson).toContain('"servers"');
+
+    const benchRes = await request(app)
+      .post("/api/mcp")
+      .send({
+        jsonrpc: "2.0",
+        id: 65,
+        method: "tools/call",
+        params: { name: "get_llm_benchmarks", arguments: { sortBy: "hebrew" } },
+      });
+    expect(benchRes.status).toBe(200);
+    expect(benchRes.body.result.structuredContent.models.length).toBe(12);
+    expect(benchRes.body.result.structuredContent.models[0].hebrewIndex).toBeGreaterThan(90);
   });
 
   test("Product MCP resources/list and resources/read serve valid self-contained MCP App HTML5 views", async () => {

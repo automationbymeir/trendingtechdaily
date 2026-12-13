@@ -4,6 +4,9 @@ const { db, logger } = require("../config");
 const { getSafe } = require("../utils");
 const { LLM_PRICING_MODELS } = require("../services/llmPricingCatalog");
 const { MONITORED_AI_SERVICES } = require("../services/aiStatusService");
+const { LOCAL_LLM_MODELS } = require("../services/vramCatalog");
+const { MCP_SERVERS } = require("../services/mcpServersCatalog");
+const { LLM_BENCHMARKS } = require("../services/llmBenchmarksCatalog");
 
 function xmlEscape(s) {
   return String(s || "")
@@ -106,6 +109,9 @@ async function serveSitemap(_req, res) {
       ["/design-systems", "weekly", "0.85"],
       ["/compare", "weekly", "0.8"],
       ["/tools/llm-pricing-calculator", "daily", "0.95"],
+      ["/tools/vram-calculator", "weekly", "0.92"],
+      ["/mcp-servers", "weekly", "0.93"],
+      ["/benchmarks", "weekly", "0.95"],
       ["/status", "hourly", "0.95"],
       ["/accessibility", "yearly", "0.5"],
       ["/he/about", "monthly", "0.7"],
@@ -122,6 +128,9 @@ async function serveSitemap(_req, res) {
       ["/he/design-systems", "weekly", "0.85"],
       ["/he/compare", "weekly", "0.75"],
       ["/he/tools/llm-pricing-calculator", "daily", "0.95"],
+      ["/he/tools/vram-calculator", "weekly", "0.92"],
+      ["/he/mcp-servers", "weekly", "0.93"],
+      ["/he/benchmarks", "weekly", "0.95"],
       ["/he/status", "hourly", "0.95"],
     ];
     for (const [p, freq, prio] of staticPages) {
@@ -253,6 +262,39 @@ async function serveSitemap(_req, res) {
       ];
       addUrl(`${baseUrl}/status/${svc.slug}`, "<changefreq>hourly</changefreq><priority>0.9</priority>", alts);
       addUrl(`${baseUrl}/he/status/${svc.slug}`, "<changefreq>hourly</changefreq><priority>0.9</priority>", alts);
+    }
+
+    // Programmatic Local LLM VRAM Calculator pages (EN + HE)
+    for (const m of LOCAL_LLM_MODELS) {
+      const alts = [
+        { lang: "en", href: `${baseUrl}/tools/vram-calculator/${m.slug}` },
+        { lang: "he", href: `${baseUrl}/he/tools/vram-calculator/${m.slug}` },
+        { lang: "x-default", href: `${baseUrl}/tools/vram-calculator/${m.slug}` },
+      ];
+      addUrl(`${baseUrl}/tools/vram-calculator/${m.slug}`, "<changefreq>weekly</changefreq><priority>0.85</priority>", alts);
+      addUrl(`${baseUrl}/he/tools/vram-calculator/${m.slug}`, "<changefreq>weekly</changefreq><priority>0.85</priority>", alts);
+    }
+
+    // Programmatic Official MCP Servers Setup pages (EN + HE)
+    for (const srv of MCP_SERVERS) {
+      const alts = [
+        { lang: "en", href: `${baseUrl}/mcp-servers/${srv.slug}` },
+        { lang: "he", href: `${baseUrl}/he/mcp-servers/${srv.slug}` },
+        { lang: "x-default", href: `${baseUrl}/mcp-servers/${srv.slug}` },
+      ];
+      addUrl(`${baseUrl}/mcp-servers/${srv.slug}`, "<changefreq>weekly</changefreq><priority>0.88</priority>", alts);
+      addUrl(`${baseUrl}/he/mcp-servers/${srv.slug}`, "<changefreq>weekly</changefreq><priority>0.88</priority>", alts);
+    }
+
+    // Programmatic LLM Benchmark & Hebrew AI Index Report Cards (EN + HE)
+    for (const b of LLM_BENCHMARKS) {
+      const alts = [
+        { lang: "en", href: `${baseUrl}/benchmarks/${b.slug}` },
+        { lang: "he", href: `${baseUrl}/he/benchmarks/${b.slug}` },
+        { lang: "x-default", href: `${baseUrl}/benchmarks/${b.slug}` },
+      ];
+      addUrl(`${baseUrl}/benchmarks/${b.slug}`, "<changefreq>weekly</changefreq><priority>0.88</priority>", alts);
+      addUrl(`${baseUrl}/he/benchmarks/${b.slug}`, "<changefreq>weekly</changefreq><priority>0.88</priority>", alts);
     }
 
     xml += "</urlset>";

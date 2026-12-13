@@ -423,6 +423,67 @@
         var resp = await fetch("/status" + slug + "?format=json");
         return textResult(resp.ok ? await resp.json() : { statusRadarUrl: SITE_ORIGIN + "/status" });
       }
+    },
+    {
+      name: "check_local_llm_vram",
+      description: "Check whether a local open-weight LLM fits on a target GPU or Apple Silicon Mac and estimate tokens/sec.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          modelSlug: { type: "string", description: "Local model slug such as gemma-3-27b, qwen-3-32b, or deepseek-r1-70b." },
+          hardwareId: { type: "string", description: "Hardware profile ID such as rtx-4090-24gb, rtx-5090-32gb, or mac-m4-max-64gb." }
+        },
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: async function (input) {
+        var qs = new URLSearchParams({
+          format: "json",
+          model: (input && input.modelSlug) || "gemma-3-27b",
+          hw: (input && input.hardwareId) || "rtx-4090-24gb"
+        });
+        var resp = await fetch("/tools/vram-calculator?" + qs.toString());
+        return textResult(resp.ok ? await resp.json() : { calculatorUrl: SITE_ORIGIN + "/tools/vram-calculator" });
+      }
+    },
+    {
+      name: "generate_mcp_config",
+      description: "Generate ready-to-paste MCP server configuration JSON for Cursor, Claude Desktop, VS Code, Windsurf, or Antigravity.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          client: { type: "string", description: "Target client: cursor, claude_desktop, vscode, windsurf, or antigravity." },
+          servers: { type: "string", description: "Comma-separated MCP server slugs such as trendingtech-daily,github,cloudflare." }
+        },
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: async function (input) {
+        var qs = new URLSearchParams({
+          format: "json",
+          client: (input && input.client) || "cursor"
+        });
+        if (input && input.servers) qs.set("servers", String(input.servers));
+        var resp = await fetch("/mcp-servers?" + qs.toString());
+        return textResult(resp.ok ? await resp.json() : { directoryUrl: SITE_ORIGIN + "/mcp-servers" });
+      }
+    },
+    {
+      name: "get_llm_benchmarks",
+      description: "Fetch the TrendingTech Daily 2026 LLM Benchmark Leaderboard and Hebrew & RTL AI Index.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          sortBy: { type: "string", description: "Sort dimension: hebrew, overall, coding, math, agents, value, or speed." }
+        },
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: async function (input) {
+        var sort = (input && input.sortBy) || "overall";
+        var resp = await fetch("/benchmarks?format=json&sort=" + encodeURIComponent(sort));
+        return textResult(resp.ok ? await resp.json() : { leaderboardUrl: SITE_ORIGIN + "/benchmarks" });
+      }
     }
   ];
 

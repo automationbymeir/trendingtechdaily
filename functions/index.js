@@ -1588,3 +1588,33 @@ exports.pollAiServicesStatus = onSchedule(
     await refreshAiServicesStatus({ force: true });
   }
 );
+
+// === Phase 2 SEO & GEO Hubs: Local VRAM Simulator, MCP Config Directory & Hebrew/Global LLM Benchmarks ===
+const { handleVramTool, handleHeVramTool } = require('./http/vramTool');
+const { handleMcpDirectory, handleHeMcpDirectory } = require('./http/mcpDirectory');
+const { handleLlmBenchmarks, handleHeLlmBenchmarks } = require('./http/llmBenchmarks');
+
+exports.vramCalculator = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleVramTool
+);
+exports.heVramCalculator = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleHeVramTool
+);
+exports.mcpDirectoryHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleMcpDirectory
+);
+exports.heMcpDirectoryHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleHeMcpDirectory
+);
+exports.llmBenchmarksHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleLlmBenchmarks
+);
+exports.heLlmBenchmarksHub = onRequest(
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
+  handleHeLlmBenchmarks
+);

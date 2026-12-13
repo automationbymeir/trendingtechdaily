@@ -43,6 +43,24 @@
         ]
       },
       {
+        "source": "/he",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, s-maxage=120"
+          }
+        ]
+      },
+      {
+        "source": "/he/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, s-maxage=120"
+          }
+        ]
+      },
+      {
         "source": "**/*.md",
         "headers": [
           {

@@ -99,7 +99,6 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://www.trendingtechdaily.com/he" />
   <title>TrendingTech Daily - חדשות טכנולוגיה, בינה מלאכותית ומידע שוק</title>
   
@@ -222,37 +221,36 @@
     </div>
   </div>
 
+  <!-- Live Telegram Intelligence Bar -->
+  <div class="container mt-3 mb-2">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 rounded-2" style="background:linear-gradient(90deg, rgba(34, 158, 217, 0.18) 0%, rgba(14, 16, 22, 0.98) 100%); border:1px solid rgba(34, 158, 217, 0.45); box-shadow:0 4px 16px rgba(0,0,0,0.35);">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge" style="background:#229ED9; color:#fff; font-family:var(--font-mono); font-size:0.75rem; font-weight:800; padding:0.35rem 0.65rem; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
+          <i class="bi bi-telegram"></i> ערוץ טלגרם רשמי
+        </span>
+        <span style="font-size:0.875rem; color:#fff; font-weight:600;">
+          רוצים לקבל את כל מבזקי הטכנולוגיה ופריצות הדרך ב-AI בזמן אמת?
+        </span>
+      </div>
+      <a href="https://t.me/+tXn569Iw7QpkNjlk" target="_blank" rel="noopener" class="btn btn-sm d-inline-flex align-items-center gap-1 fw-bold text-white" style="background:#229ED9; border-color:#229ED9; border-radius:6px; font-size:0.8125rem; padding:0.35rem 0.9rem; text-decoration:none; box-shadow:0 2px 8px rgba(34, 158, 217, 0.4);">
+        <span>הצטרפו לשידור החי</span> <i class="bi bi-arrow-left"></i>
+      </a>
+    </div>
+  </div>
+
   <!-- ========================================================================
        HERO ASYMMETRIC 68% / 32% GRID (HEBREW RTL)
        ======================================================================== -->
   <main class="container hero-section">
     <div class="hero-figma-grid">
       
-      <!-- Lead Feature Container (Right in RTL 68%) -->
+      <!-- Lead Feature Container (Right in RTL 68%) — Populated dynamically by index-main.js -->
       <div id="featured-article-container">
-        <article class="hero-lead-card">
-          <div class="hero-bg-media">
-            <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80" alt="בינה מלאכותית" />
-          </div>
-          <div class="hero-overlay-shade"></div>
-
-          <div class="hero-lead-content">
-            <div class="hero-title-wrap">
-              <div class="hero-red-bar"></div>
-              <h1 class="hero-main-title">
-                GPT-5 מציג יכולות הסקה מולטי-מודאליות ששוברות את כל מבחני הביצועים
-              </h1>
-            </div>
-            <p class="hero-standfirst">
-              מבט מעמיק לתוך ארכיטקטורת הטרנספורמרים החדשה המשלבת חישוב בזמן בדיקה, סינתזת כלים דינמית ותהליכי חשיבה מאומתים בזמן אמת.
-            </p>
-            <div class="hero-meta-bar">
-              <span>מאת <strong>מערכת האתר</strong></span>
-              <span>·</span>
-              <span>8 דקות קריאה</span>
-              <span>·</span>
-              <a href="/he/category.html?slug=ai" class="badge badge-ai">בינה מלאכותית</a>
-            </div>
+        <article class="hero-lead-card" style="background:var(--bg-surface-elevated); min-height:420px; display:flex; align-items:flex-end; border-radius:var(--radius-lg); border:1px solid var(--border-color);">
+          <div class="hero-lead-content p-4" style="width:100%;">
+            <div class="spinner-border text-danger mb-3" role="status" style="width:2rem; height:2rem;"></div>
+            <div style="height:28px; width:75%; margin-bottom:12px; background:rgba(255,255,255,0.1); border-radius:4px;"></div>
+            <div style="height:16px; width:55%; margin-bottom:16px; background:rgba(255,255,255,0.06); border-radius:4px;"></div>
           </div>
         </article>
       </div>
@@ -265,36 +263,9 @@
         </div>
 
         <ul class="trending-list" id="trending-stories-list">
-          <li class="trending-item">
-            <span class="trending-num">01</span>
-            <div class="trending-item-content">
-              <span class="trending-tag" style="color:var(--tag-ai);">[בינה מלאכותית]</span>
-              <a href="/he/category.html?slug=ai" class="trending-headline">OpenAI מרחיבה את ממשקי ה-API של סוכנים אוטונומיים לארגונים</a>
-            </div>
-          </li>
-
-          <li class="trending-item">
-            <span class="trending-num">02</span>
-            <div class="trending-item-content">
-              <span class="trending-tag" style="color:var(--tag-chips);">[שבבים וחומרה]</span>
-              <a href="/he/category.html?slug=computing" class="trending-headline">תפוקת ייצור ה-2nm של TSMC עולה על התחזיות המוקדמות</a>
-            </div>
-          </li>
-
-          <li class="trending-item">
-            <span class="trending-num">03</span>
-            <div class="trending-item-content">
-              <span class="trending-tag" style="color:var(--tag-dev);">[כלי פיתוח]</span>
-              <a href="/he/category.html?slug=dev" class="trending-headline">השוואת ביצועים: Vite 8 ו-Next.js 16 מציגים זמני טעינה מהירים במיוחד</a>
-            </div>
-          </li>
-
-          <li class="trending-item">
-            <span class="trending-num">04</span>
-            <div class="trending-item-content">
-              <span class="trending-tag" style="color:var(--tag-security);">[אבטחת מידע]</span>
-              <a href="/he/category.html?slug=security" class="trending-headline">אימוץ גלובלי של תקני הצפנה פוסט-קוונטית במערכות בנקאיות</a>
-            </div>
+          <li class="py-4 text-center text-muted small" style="font-family:var(--font-mono);">
+            <div class="spinner-border spinner-border-sm text-danger ms-2" role="status"></div>
+            טוען כתבות מובילות...
           </li>
         </ul>
       </aside>
@@ -305,142 +276,124 @@
   <!-- ========================================================================
        SECONDARY 3-COLUMN CARD GRID (HEBREW)
        ======================================================================== -->
-  <section class="container secondary-grid-section" aria-label="כתבות מומלצות">
+  <section class="container secondary-grid-section" aria-label="כתבות נבחרות">
     <div class="section-header-row">
       <h2 class="section-title"><span class="indicator-dot"></span> כתבות נבחרות</h2>
       <a href="/he/category.html?slug=top-stories" class="section-view-all">לכל הכתבות ←</a>
     </div>
 
-    <div class="secondary-3col-grid">
-
-      <!-- Card 1: Dev -->
-      <article class="sub-article-card">
-        <div class="sub-img-wrap">
-          <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80" alt="פיתוח תוכנה" />
-        </div>
-        <div class="sub-body">
-          <div class="triple-indicator">
-            <span class="triple-pill" style="background:#A855F7;"></span>
-            <span class="triple-pill" style="background:#A855F7;"></span>
-            <span class="triple-pill" style="background:#A855F7;"></span>
-          </div>
-          <div class="sub-text-content">
-            <div>
-              <div class="sub-kicker" style="color:#A855F7;">כלי פיתוח</div>
-              <h3 class="sub-title"><a href="/he/category.html?slug=dev">סביבות פיתוח מבוססות סוכנים: סוף עידן ההשלמה האוטומטית</a></h3>
-            </div>
-            <div class="sub-meta">מאת ג'וליאן רייס · 5 דקות קריאה</div>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 2: Robotics -->
-      <article class="sub-article-card">
-        <div class="sub-img-wrap">
-          <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&auto=format&fit=crop&q=80" alt="רובוטיקה" />
-        </div>
-        <div class="sub-body">
-          <div class="triple-indicator">
-            <span class="triple-pill" style="background:#F59E0B;"></span>
-            <span class="triple-pill" style="background:#F59E0B;"></span>
-            <span class="triple-pill" style="background:#F59E0B;"></span>
-          </div>
-          <div class="sub-text-content">
-            <div>
-              <div class="sub-kicker" style="color:#F59E0B;">רובוטיקה ו-AI</div>
-              <h3 class="sub-title"><a href="/he/category.html?slug=computing">מודלי ראייה-פעולה ברובוטים דמויי אדם מציגים ביצוע עצמאי במפעלים</a></h3>
-            </div>
-            <div class="sub-meta">מאת אלכס ת'ורן · 7 דקות קריאה</div>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 3: Space -->
-      <article class="sub-article-card">
-        <div class="sub-img-wrap">
-          <img src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?w=600&auto=format&fit=crop&q=80" alt="חלל וקוונטים" />
-        </div>
-        <div class="sub-body">
-          <div class="triple-indicator">
-            <span class="triple-pill" style="background:#10B981;"></span>
-            <span class="triple-pill" style="background:#10B981;"></span>
-            <span class="triple-pill" style="background:#10B981;"></span>
-          </div>
-          <div class="sub-text-content">
-            <div>
-              <div class="sub-kicker" style="color:#10B981;">חלל ותקשורת</div>
-              <h3 class="sub-title"><a href="/he/category.html?slug=computing">רשת לייזר אופטית מסלולית מחברת חוות שרתים במהירות 100Gbps</a></h3>
-            </div>
-            <div class="sub-meta">מאת שרה ואנס · 4 דקות קריאה</div>
-          </div>
-        </div>
-      </article>
-
+    <div class="secondary-3col-grid" id="top-stories-container">
+      <div class="col-12 py-5 text-center text-muted" style="font-family:var(--font-mono);">
+        <div class="spinner-border spinner-border-sm text-danger ms-2" role="status"></div>
+        טוען ניתוחים נבחרים...
+      </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       INTELLIGENCE HUBS BENTO ROW (HEBREW)
+       INTERACTIVE AI TOOLS & LIVE INTELLIGENCE HUBS BENTO GRID (HEBREW)
        ======================================================================== -->
-  <section class="container mb-5" aria-label="מרכזי ידע וכלים">
+  <section class="container mb-5" aria-label="כלים אינטראקטיביים ומרכזי דאטה">
     <div class="section-header-row">
-      <h2 class="section-title"><span class="indicator-dot"></span> מרכזי ידע וכלים</h2>
-      <a href="/he/ai-tools" class="section-view-all">לכל המדריכים ←</a>
+      <h2 class="section-title"><span class="indicator-dot"></span> כלים אינטראקטיביים, מחשבונים ולוחות דאטה</h2>
+      <a href="/he/ai-tools/guide" class="section-view-all">למדריך ה-AI המלא ←</a>
     </div>
 
-    <div class="ai-tools-grid">
-      
-      <!-- AI Tool Card -->
-      <div class="ai-tool-card">
+    <div class="ai-tools-grid" id="bento-intelligence-grid">
+
+      <!-- 1. LLM API Pricing & Hebrew Token Tax Calculator -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/tools/llm-pricing-calculator'" style="cursor:pointer;">
         <div>
           <div class="ai-tool-header">
-            <div class="ai-tool-icon">✨</div>
-            <span class="ai-tool-pricing">חינם / פרימיום</span>
+            <div class="ai-tool-icon" style="color:#ff5a63;"><i class="bi bi-calculator-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" style="color:#ff7b82; background:rgba(229,9,20,0.14);">מחשבון חי · ₪ / $</span>
           </div>
-          <h3 class="ai-tool-title">Claude 3.7 Sonnet</h3>
-          <p class="ai-tool-desc">מודל ההסקה ההיברידי של Anthropic המשלב מענה מיידי עם תהליך חשיבה מעמיק ומאומת.</p>
+          <h3 class="ai-tool-title">מחשבון עלויות LLM ו"מס הטוקנים בעברית"</h3>
+          <p class="ai-tool-desc">השוו תקציב API חודשי ב-₪ וב-$ עבור Claude 5.5, Gemini 4 ו-GPT-5.4 כולל Prompt Caching ובודק טוקנים חי בעברית.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">ציון: 9.9/10</span>
-          <a class="btn btn-outline btn-sm" href="/he/ai-tools">למפרט המלא</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 מודלים · Cache &amp; Batch</span>
+          <a class="btn btn-outline btn-sm" href="/he/tools/llm-pricing-calculator">פתח מחשבון</a>
         </div>
       </div>
 
-      <!-- Design System Card -->
-      <div class="ds-card">
+      <!-- 2. Live LLM Benchmarks & Hebrew/RTL Index -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/benchmarks'" style="cursor:pointer;">
         <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge badge-dev">Design System</span>
-            <i class="bi bi-box-seam text-primary"></i>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#fbbf24;"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" style="color:#4ade80; background:rgba(34,197,94,0.14);">דאטה מקורי · דצמבר 2026</span>
           </div>
-          <h3 class="ai-tool-title">NewsKit (News Corp)</h3>
-          <p class="ai-tool-desc">מערכת העיצוב הפתוחה המפעילה את ה-WSJ, הטיימס והסאן עם סנכרון משתני מותג.</p>
-          <div class="ds-swatches-row">
-            <span class="ds-swatch-dot" style="background:#090A0E;"></span>
-            <span class="ds-swatch-dot" style="background:#E63946;"></span>
-            <span class="ds-swatch-dot" style="background:#10B981;"></span>
-            <span class="ds-swatch-dot" style="background:#F4F6F9;"></span>
-          </div>
+          <h3 class="ai-tool-title">לוח Benchmarks ו"מדד העברית הרשמי"</h3>
+          <p class="ai-tool-desc">דירוג מספרי של Claude Opus 5.5, Gemini 4 Ultra ו-GPT-5.4 בקוד (SWE-bench), מתמטיקה (GPQA), עברית ועלות-תועלת.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">React · Tokens Studio</span>
-          <a class="btn btn-outline btn-sm" href="/he/design-systems">קרא ניתוח</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">מדד העברית 0–100 · Pareto</span>
+          <a class="btn btn-outline btn-sm" href="/he/benchmarks">ללוח הדירוג</a>
         </div>
       </div>
 
-      <!-- Stock Wishlist Card -->
-      <div class="ai-tool-card">
+      <!-- 3. Live AI & Cloud Infrastructure Status Radar -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/status'" style="cursor:pointer;">
         <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge badge-chips">שוק ההון</span>
-            <i class="bi bi-graph-up text-warning"></i>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#4ade80;"><i class="bi bi-broadcast-pin" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" id="bento-live-status-badge" style="color:#4ade80; background:rgba(34,197,94,0.14);">● LIVE · כל 5 דקות</span>
           </div>
-          <h3 class="ai-tool-title">רשימת מניות טכנולוגיה</h3>
-          <p class="ai-tool-desc">מעקב אוטומטי אחר שינויי שערים, מכפילי רווח והכנסות של ענקיות השבבים והבינה המלאכותית.</p>
+          <h3 class="ai-tool-title">מוניטור סטטוס ותקלות AI בזמן אמת</h3>
+          <p class="ai-tool-desc">בדיקה חיה של ChatGPT, Claude, Gemini, Cursor, Copilot ו-Cloudflare — זמני תגובה ב-ms, דיווחי קהילה וחלופות פעילות.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">48 ניירות ערך</span>
-          <a class="btn btn-outline btn-sm" href="/he/shuk-hon">פתח לוח מניות</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-live-status-meta">8 פלטפורמות בניטור חי</span>
+          <a class="btn btn-outline btn-sm" href="/he/status">בדוק סטטוס</a>
+        </div>
+      </div>
+
+      <!-- 4. Local LLM Hardware & VRAM Simulator -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/tools/vram-calculator'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#38bdf8;"><i class="bi bi-gpu-card" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">Ollama · RTX &amp; Mac M4</span>
+          </div>
+          <h3 class="ai-tool-title">מחשבון חומרה ו-VRAM ל-AI מקומי</h3>
+          <p class="ai-tool-desc">בדקו אילו מודלי קוד פתוח (Gemma 4 27B, Qwen 4 MoE, DeepSeek-V4, Llama 4) ירוצו חלק על ה-Mac או ה-GPU שלכם.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">15 פרופילי חומרה · tok/s</span>
+          <a class="btn btn-outline btn-sm" href="/he/tools/vram-calculator">בדוק תאימות</a>
+        </div>
+      </div>
+
+      <!-- 5. Official MCP Servers Directory & JSON Config Builder -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/mcp-servers'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#a855f7;"><i class="bi bi-plug-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">Cursor · VS Code · Claude</span>
+          </div>
+          <h3 class="ai-tool-title">ספריית שרתי MCP ומחולל קובץ JSON</h3>
+          <p class="ai-tool-desc">סמנו שרתי MCP רשמיים (GitHub, Cloudflare, Firebase, Figma ו-TrendingTech Daily) והעתיקו קובץ קונפיגורציה מוכן בלחיצה.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 שרתים רשמיים · 1-Click</span>
+          <a class="btn btn-outline btn-sm" href="/he/mcp-servers">בנה קובץ JSON</a>
+        </div>
+      </div>
+
+      <!-- 6. 30-Second AI Stack Guide & 100-Tool Directory -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/ai-tools/guide'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#f97316;"><i class="bi bi-compass-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">אשף החלטה ב-30 שניות</span>
+          </div>
+          <h3 class="ai-tool-title">המדריך המעשי לסטאק AI ומאגר הכלים</h3>
+          <p class="ai-tool-desc">אשף אינטראקטיבי שמתאים לכם ב-30 שניות את המודל, עורך הקוד ושרתי ה-MCP המדויקים למשימה ולתקציב — פלוס מאגר 100 כלים.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">מהדורת 2026 + 100 כלים</span>
+          <a class="btn btn-outline btn-sm" href="/he/ai-tools/guide">פתח את האשף</a>
         </div>
       </div>
 
@@ -451,10 +404,10 @@
        LATEST ARTICLES FEED & SIDEBAR (HEBREW)
        ======================================================================== -->
   <section class="container mb-5">
-    <div class="row d-flex flex-column flex-lg-row gap-4">
+    <div class="feed-sidebar-layout">
       
       <!-- Main Articles Feed -->
-      <div class="flex-grow-1" style="max-width: 860px;">
+      <div class="feed-main-col">
         <div class="section-header-row">
           <h2 class="section-title"><span class="indicator-dot"></span> פיד כתבות אחרונות</h2>
         </div>
@@ -465,16 +418,14 @@
             <p class="text-muted mt-2" style="font-size:0.875rem;">טוען כתבות אחרונות...</p>
           </div>
         </div>
-
-        <div id="api-articles-container" class="mt-4"></div>
       </div>
 
       <!-- Sidebar Column -->
-      <aside style="width: 100%; max-width: 380px;">
+      <aside class="feed-sidebar-col">
         
         <div class="card mb-4">
           <div class="card-body">
-            <h4 class="card-title mb-3" style="font-size:1rem;">נושאים פופולריים</h4>
+            <h3 class="card-title mb-3" style="font-size:1rem;">נושאים פופולריים</h3>
             <ul class="d-flex flex-column gap-2" id="categories-list">
               <li><a href="/he/category.html?slug=ai" class="d-flex justify-content-between align-items-center text-muted"><span class="text-main fw-bold">בינה מלאכותית</span><span class="badge badge-ai">HOT</span></a></li>
               <li><a href="/he/category.html?slug=dev" class="d-flex justify-content-between align-items-center text-muted"><span class="text-main fw-bold">פיתוח תוכנה</span><span class="badge badge-dev">DEV</span></a></li>
@@ -488,7 +439,7 @@
         <div class="card" style="border-color:var(--accent-red); background:var(--bg-surface-elevated);">
           <div class="card-body">
             <span class="badge badge-ai mb-2">בחסות</span>
-            <h4 class="card-title" style="font-size:1.05rem;">Automation by Meir</h4>
+            <h3 class="card-title" style="font-size:1.05rem;">Automation by Meir</h3>
             <p class="card-text mb-3">ייעול ופיתוח תהליכי אוטומציה וסוכני AI מתקדמים לארגונים ועסקים.</p>
             <a href="https://www.automationbymeir.com/" target="_blank" rel="noopener" class="btn btn-subscribe btn-sm w-100">
               למידע נוסף על פתרונות אוטומציה ←
@@ -507,16 +458,16 @@
       <div class="dock-track-info">
         <div class="dock-art"><i class="bi bi-mic-fill"></i></div>
         <div class="dock-meta">
-          <div class="dock-title">TrendingTech Daily — פרק #284</div>
-          <div class="dock-sub">בהנחיית מאיר הורביץ · סקירת עמק הסיליקון השבועית</div>
+          <div class="dock-title">הייטק בפקקים — עתיד הבינה המלאכותית בישראל ובעולם</div>
+          <div class="dock-sub">הייטק בפקקים עם אורי טוביאס · 48 דקות</div>
         </div>
       </div>
       <div class="dock-controls">
         <div class="dock-progress">
-          <div class="dock-progress-bar"></div>
+          <div class="dock-progress-bar" style="width:40%;"></div>
         </div>
-        <span style="font-size:0.75rem; font-family:var(--font-mono); color:var(--text-muted);">14:20 / 32:00</span>
-        <button class="dock-play-btn" aria-label="נגן או השהה"><i class="bi bi-play-fill"></i></button>
+        <span style="font-size:0.75rem; font-family:var(--font-mono); color:var(--text-muted);">19:40 / 48:00</span>
+        <a href="https://open.spotify.com/show/0zQn0c0lO1EwA9qV5Q4y0K" target="_blank" rel="noopener" class="dock-play-btn" aria-label="הפעל בספוטיפיי"><i class="bi bi-play-fill"></i></a>
       </div>
     </div>
   </div>
@@ -551,8 +502,8 @@
     </div>
 
     <form class="ai-chat-input-row" id="aiChatInputForm">
-      <input type="text" class="form-control" placeholder="שאלו על חדשות טק, מודלים, שבבים..." id="aiChatInputField" autocomplete="off" />
-      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn"><i class="bi bi-send-fill"></i></button>
+      <input type="text" class="form-control" placeholder="שאלו על חדשות טק, מודלים, שבבים..." id="aiChatInputField" aria-label="שאלו את עוזר ה-AI" autocomplete="off" />
+      <button type="submit" class="btn btn-subscribe btn-sm" id="aiChatSendBtn" aria-label="שלח הודעה"><i class="bi bi-send-fill"></i></button>
     </form>
   </aside>
 
@@ -560,13 +511,12 @@
   <div id="footer-placeholder"></div>
 
   <!-- Scripts -->
-  <script src="/js/config.js" defer></script>
-  <script src="/js/auth.js" defer></script>
-  <script src="/js/nav-loader.js?v=20261213_1" defer></script>
-  <script src="/js/app-base.js?v=20260820_he5" defer></script>
-  <script src="/js/index-main.js" defer></script>
-  <script src="/js/index-features.js" defer></script>
-  <script src="/js/stories.js" defer></script>
-  <script src="/js/ai-agent.js" defer></script>
+  <script src="/js/config.js?v=20260829_v15"></script>
+  <script src="/js/auth.js?v=20260829_v15"></script>
+  <script src="/js/nav-loader.js?v=20261214_3"></script>
+  <script src="/js/app-base.js?v=20260829_v15"></script>
+  <script src="/js/index-main.js?v=20261214_3"></script>
+  <script src="/js/ai-agent.js?v=20260829_v15"></script>
+  <script src="/js/webmcp.js"></script>
 </body>
 </html>

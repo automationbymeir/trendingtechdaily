@@ -17,7 +17,7 @@ const {
 } = require('./agentNegotiation');
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261213_2';
+const ASSET_VER = '20261213_3';
 
 function esc(str) {
   if (str === undefined || str === null) return '';
@@ -333,7 +333,7 @@ async function serveLlmPricingPage(req, res, isHe) {
         ? `<strong>תקציר מהיר (${esc(focusModel.name)}):</strong> עלות הקלט היא <span class="ttd-mono">$${focusModel.inputPer1M}/1M</span> טוקנים (<span class="ttd-mono">$${focusModel.cachedInputPer1M}/1M</span> עם Cache) ועלות הפלט <span class="ttd-mono">$${focusModel.outputPer1M}/1M</span>, עם חלון הקשר של <strong>${esc(focusModel.contextLabel)}</strong> ומקדם טוקנים בעברית של <strong>×${focusModel.hebrewMultiplier}</strong>. מומלץ במיוחד עבור: ${esc(focusModel.bestFor_he)}.`
         : `<strong>Answer-First Summary (${esc(focusModel.name)}):</strong> Priced at <span class="ttd-mono">$${focusModel.inputPer1M}/1M</span> input tokens (<span class="ttd-mono">$${focusModel.cachedInputPer1M}/1M</span> cached) and <span class="ttd-mono">$${focusModel.outputPer1M}/1M</span> output tokens with a <strong>${esc(focusModel.contextLabel)}</strong> context window and <strong>×${focusModel.hebrewMultiplier}</strong> Hebrew BPE token multiplier. Best for: ${esc(focusModel.bestFor_en)}.`)
     : (isHe
-        ? `<strong>בשורה התחתונה (נכון ל-${esc(CATALOG_LAST_UPDATED)}):</strong> בתרחיש פרודקשן של 30,000 קריאות בחודש בעברית, המודל המשתלם ביותר הוא <strong>${esc(cheapest.name)}</strong> (<span class="ttd-mono">₪${cheapest.monthlyIls.toFixed(2)}/חודש</span>), בעוד מודלי דגל לקוד מורכב נעים בין <span class="ttd-mono">₪350</span> ל-<span class="ttd-mono">₪1,800</span> בחודש לפני הנחות Caching ו-Batch.`
+        ? `<strong>בשורה התחתונה (נכון ל-${esc(CATALOG_LAST_UPDATED)}):</strong> בתרחיש פרודקשן של 30,000 קריאות בחודש בעברית, המודל המשתלם ביותר הוא <strong>${esc(cheapest.name)}</strong> (<span class="ttd-mono">₪${cheapest.monthlyIls.toFixed(2)}</span> לחודש), בעוד מודלי דגל לקוד מורכב נעים בין <span class="ttd-mono">₪350</span> ל-<span class="ttd-mono">₪1,800</span> בחודש לפני הנחות Caching ו-Batch.`
         : `<strong>Answer-First Verdict (Updated ${esc(CATALOG_LAST_UPDATED)}):</strong> At 30,000 monthly API requests (2K input / 600 output tokens, 30% prompt cache hit), <strong>${esc(cheapest.name)}</strong> is the lowest-cost option at <span class="ttd-mono">$${cheapest.monthlyUsd.toFixed(2)}/mo</span>, while frontier coding & reasoning models range from <span class="ttd-mono">$75</span> to <span class="ttd-mono">$480/mo</span>.`);
 
   const modelOptionsHtml = LLM_PRICING_MODELS.map((m) => {
@@ -368,7 +368,7 @@ async function serveLlmPricingPage(req, res, isHe) {
           <a class="ttd-bar-model" href="${linkBase}${esc(r.slug)}">${esc(r.name)}</a>
           <span class="ttd-bar-provider">· ${esc(r.provider)}</span>
         </div>
-        <div class="ttd-bar-price">${priceLabel}<span style="font-size:0.75rem;font-weight:500;color:#9ca7ba;">${isHe ? '/חודש' : '/mo'}</span></div>
+        <div class="ttd-bar-price"><span class="ttd-mono">${priceLabel}</span><span style="font-size:0.78rem;font-weight:600;color:#9ca7ba;margin-inline-start:2px;">${isHe ? '/חודש' : '/mo'}</span></div>
       </div>
       <div class="ttd-bar-track"><div class="ttd-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
       <div class="ttd-bar-meta">
@@ -425,39 +425,9 @@ async function serveLlmPricingPage(req, res, isHe) {
     ? `<div style="text-align:center;font-size:0.8rem;color:#9ca7ba;padding:0.75rem 0;">
         Powered by <a href="${canonicalUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">TrendingTech Daily</a>
       </div>`
-    : isHe
-      ? `<footer class="footer" dir="rtl" lang="he">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-4 mb-4 mb-md-0">
-          <h5>TrendingTech Daily</h5>
-          <p class="small" style="color:#aaa;">כלי פיתוח, מחשבוני AI וחדשות טכנולוגיה בזמן אמת · מופעל על ידי Automation by Meir.</p>
-        </div>
-        <div class="col-md-4 mb-4 mb-md-0">
-          <h5>כלים וקישורים</h5>
-          <ul class="footer-links">
-            <li><a href="/he">ראשי</a></li>
-            <li><a href="/he/tools/llm-pricing-calculator">מחשבון עלויות LLM</a></li>
-            <li><a href="/he/status">סטטוס תקלות AI</a></li>
-            <li><a href="/he/compare">השוואות מודלים</a></li>
-            <li><a href="/he/privacy">פרטיות</a></li>
-            <li><a href="/he/accessibility">הצהרת נגישות</a></li>
-          </ul>
-        </div>
-        <div class="col-md-4">
-          <h5>שפה</h5>
-          <p class="small" style="color:#aaa;"><a href="${enPath}" style="color:#FFC107;">🌐 English Calculator</a></p>
-        </div>
-      </div>
-      <div class="copyright"><p style="margin:0;">© 2026 TrendingTech Daily. כל הזכויות שמורות.</p></div>
-    </div>
-  </footer>
+    : `<div id="footer-placeholder"></div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/he/js/he-app.js?v=${ASSET_VER}" defer></script>
-  <script src="/he/js/he-cookie-consent.js?v=${ASSET_VER}" defer></script>
-  <script src="/js/webmcp.js?v=${ASSET_VER}" defer></script>`
-      : `<div id="footer-placeholder"></div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/js/config.js?v=20260829_v15" defer></script>
   <script src="/js/app-base.js?v=2" defer></script>
   <script src="/js/category-helper.js" defer></script>
   <script src="/js/auth.js" defer></script>
@@ -626,7 +596,7 @@ async function serveLlmPricingPage(req, res, isHe) {
           <i class="bi bi-translate" aria-hidden="true"></i>
           <span>${isHe ? 'בודק טוקנים חי ו"מס הטוקנים בעברית" לפרומפט שלך' : 'Live Prompt Tokenizer & Hebrew Token Tax Inspector'}</span>
         </h2>
-        <select id="tok-model-select" aria-label="${isHe ? 'בחירת מודל לבדיקת טוקנים' : 'Select model for tokenizer'}" style="background:#0b0e14;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:0.4rem 0.65rem;font-size:0.85rem;">
+        <select id="tok-model-select" aria-label="${isHe ? 'בחירת מודל לבדיקת טוקנים' : 'Select model for tokenizer'}" style="max-width:100%;background:#0b0e14;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:0.4rem 0.65rem;font-size:0.85rem;">
           ${modelOptionsHtml}
         </select>
       </div>

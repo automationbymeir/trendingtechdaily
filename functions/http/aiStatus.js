@@ -16,7 +16,7 @@ const {
 } = require('./agentNegotiation');
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261213_2';
+const ASSET_VER = '20261213_3';
 
 function esc(str) {
   if (str === undefined || str === null) return '';
@@ -408,39 +408,9 @@ async function serveAiStatusRequest(req, res, isHe) {
   <link rel="stylesheet" href="/css/cookie-consent.css?v=${ASSET_VER}">
   <link rel="stylesheet" href="/css/tools-hub.css?v=${ASSET_VER}">`;
 
-  const footerBlock = isHe
-    ? `<footer class="footer" dir="rtl" lang="he">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-4 mb-4 mb-md-0">
-          <h5>TrendingTech Daily</h5>
-          <p class="small" style="color:#aaa;">ניטור חי של מערכות AI, מחשבוני עלויות וחדשות טכנולוגיה · מופעל על ידי Automation by Meir.</p>
-        </div>
-        <div class="col-md-4 mb-4 mb-md-0">
-          <h5>כלים וקישורים</h5>
-          <ul class="footer-links">
-            <li><a href="/he">ראשי</a></li>
-            <li><a href="/he/status">סטטוס תקלות AI</a></li>
-            <li><a href="/he/tools/llm-pricing-calculator">מחשבון עלויות LLM</a></li>
-            <li><a href="/he/compare">השוואות מודלים</a></li>
-            <li><a href="/he/privacy">פרטיות</a></li>
-            <li><a href="/he/accessibility">הצהרת נגישות</a></li>
-          </ul>
-        </div>
-        <div class="col-md-4">
-          <h5>שפה</h5>
-          <p class="small" style="color:#aaa;"><a href="${enPath}" style="color:#FFC107;">🌐 English Status Radar</a></p>
-        </div>
-      </div>
-      <div class="copyright"><p style="margin:0;">© 2026 TrendingTech Daily. כל הזכויות שמורות.</p></div>
-    </div>
-  </footer>
+  const footerBlock = `<div id="footer-placeholder"></div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/he/js/he-app.js?v=${ASSET_VER}" defer></script>
-  <script src="/he/js/he-cookie-consent.js?v=${ASSET_VER}" defer></script>
-  <script src="/js/webmcp.js?v=${ASSET_VER}" defer></script>`
-    : `<div id="footer-placeholder"></div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/js/config.js?v=20260829_v15" defer></script>
   <script src="/js/app-base.js?v=2" defer></script>
   <script src="/js/category-helper.js" defer></script>
   <script src="/js/auth.js" defer></script>

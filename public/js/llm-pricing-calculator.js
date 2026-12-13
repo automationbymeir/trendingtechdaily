@@ -201,7 +201,7 @@
                 '<a class="ttd-bar-model" href="' + basePath + escHtml(m.slug) + '">' + escHtml(m.name) + '</a>' +
                 '<span class="ttd-bar-provider">· ' + escHtml(m.provider) + '</span>' +
               '</div>' +
-              '<div class="ttd-bar-price">' + escHtml(formatMoney(r.monthlyUsd)) + '<span style="font-size:0.75rem;font-weight:500;color:#9ca7ba;">' + (lang === 'he' ? '/חודש' : '/mo') + '</span></div>' +
+              '<div class="ttd-bar-price"><span class="ttd-mono">' + escHtml(formatMoney(r.monthlyUsd)) + '</span><span style="font-size:0.78rem;font-weight:600;color:#9ca7ba;margin-inline-start:2px;">' + (lang === 'he' ? '/חודש' : '/mo') + '</span></div>' +
             '</div>' +
             '<div class="ttd-bar-track"><div class="ttd-bar-fill' + (isExpensive ? ' tier-expensive' : '') + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
             '<div class="ttd-bar-meta">' +

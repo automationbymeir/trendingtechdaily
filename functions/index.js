@@ -72,7 +72,7 @@ exports.fetchNewsManually = onRequest({ secrets: ["NEWS_API_KEY"], region: "us-c
   cors(req, res, () => fetchNewsManually(req, res));
 });
 
-exports.serveSitemap = onRequest({ region: "us-central1" }, serveSitemap);
+exports.serveSitemap = onRequest({ region: "us-central1", memory: "512MiB", timeoutSeconds: 60 }, serveSitemap);
 
 // Comparison SSR routes ("X vs Y" pages)
 exports.handleComparison = onRequest({ region: "us-central1", memory: "256MiB" }, handleComparison);
@@ -1567,23 +1567,23 @@ const { handleAiStatus, handleHeAiStatus } = require('./http/aiStatus');
 const { refreshAiServicesStatus } = require('./services/aiStatusService');
 
 exports.llmPricingTool = onRequest(
-  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
   handleLlmPricingTool
 );
 exports.heLlmPricingTool = onRequest(
-  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
   handleHeLlmPricingTool
 );
 exports.aiStatusHub = onRequest(
-  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
   handleAiStatus
 );
 exports.heAiStatusHub = onRequest(
-  { region: 'us-central1', timeoutSeconds: 30, memory: '256MiB' },
+  { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
   handleHeAiStatus
 );
 exports.pollAiServicesStatus = onSchedule(
-  { schedule: 'every 5 minutes', region: 'us-central1', timeoutSeconds: 60, memory: '256MiB' },
+  { schedule: 'every 5 minutes', region: 'us-central1', timeoutSeconds: 60, memory: '512MiB' },
   async () => {
     await refreshAiServicesStatus({ force: true });
   }

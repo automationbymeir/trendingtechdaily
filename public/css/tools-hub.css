@@ -24,11 +24,20 @@
 }
 
 .ttd-tool-shell {
+  width: 100%;
   max-width: 1240px;
+  min-width: 0;
+  box-sizing: border-box;
   margin-inline: auto;
   padding: 1.5rem 1rem 4rem;
   color: var(--ttd-tool-text);
   overflow-x: clip;
+}
+
+.ttd-tool-shell > section,
+.ttd-tool-shell > div {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .ttd-tool-embed-body {
@@ -342,11 +351,9 @@
 }
 
 .ttd-bar-price {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 800;
   font-size: 0.98rem;
   color: #fff;
-  unicode-bidi: plaintext;
 }
 
 .ttd-bar-track {
@@ -456,6 +463,8 @@
 /* Responsive Data Table */
 .ttd-table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--ttd-tool-border);

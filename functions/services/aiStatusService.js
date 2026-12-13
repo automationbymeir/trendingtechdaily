@@ -24,8 +24,8 @@ const MONITORED_AI_SERVICES = [
     probeUrl: 'https://status.openai.com/api/v2/summary.json',
     officialStatusUrl: 'https://status.openai.com',
     fallbackSlugs: ['claude', 'gemini'],
-    alternatives_en: 'Claude Sonnet 4.5 or Google Gemini 3.8 Flash',
-    alternatives_he: 'Claude Sonnet 4.5 או Google Gemini 3.8 Flash',
+    alternatives_en: 'Claude Sonnet 5.5 or Google Gemini 4 Pro / Flash',
+    alternatives_he: 'Claude Sonnet 5.5 או Google Gemini 4 Pro / Flash',
   },
   {
     slug: 'claude',
@@ -38,8 +38,8 @@ const MONITORED_AI_SERVICES = [
     probeUrl: 'https://status.anthropic.com/api/v2/summary.json',
     officialStatusUrl: 'https://status.anthropic.com',
     fallbackSlugs: ['gemini', 'chatgpt'],
-    alternatives_en: 'Gemini 3.5 Pro or GPT-4.1 via API',
-    alternatives_he: 'Gemini 3.5 Pro או GPT-4.1',
+    alternatives_en: 'Gemini 4 Pro / Ultra or OpenAI GPT-5.4 via API',
+    alternatives_he: 'Gemini 4 Pro / Ultra או GPT-5.4',
   },
   {
     slug: 'gemini',
@@ -52,8 +52,8 @@ const MONITORED_AI_SERVICES = [
     probeUrl: 'https://status.cloud.google.com/incidents.json',
     officialStatusUrl: 'https://status.cloud.google.com',
     fallbackSlugs: ['chatgpt', 'claude'],
-    alternatives_en: 'OpenAI GPT-4.1 mini or Claude Haiku 4.5',
-    alternatives_he: 'GPT-4.1 mini או Claude Haiku 4.5',
+    alternatives_en: 'OpenAI GPT-5 / GPT-5 Mini or Claude Sonnet 5.5',
+    alternatives_he: 'GPT-5 / GPT-5 Mini או Claude Sonnet 5.5',
   },
   {
     slug: 'cursor',

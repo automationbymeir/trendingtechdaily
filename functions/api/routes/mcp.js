@@ -1046,7 +1046,7 @@ const PRODUCT_TOOLS = [
   {
     name: "calculate_llm_cost",
     title: "Calculate LLM API Token Cost & Hebrew Overhead",
-    description: "Calculate monthly and per-1,000-request API token costs in USD and ILS across 12 frontier and open-weights LLMs (Gemini 3.8/3.5, Claude 4.5, GPT-4.1/o3, DeepSeek, Grok 4, Llama 4), including Prompt Caching discounts, Batch API 50% savings, and optional Hebrew BPE subword overhead.",
+    description: "Calculate monthly and per-1,000-request API token costs in USD and ILS across 14 December 2026 frontier and open-weights LLMs (Claude 5.5 Opus/Sonnet/Haiku, Gemini 4 Ultra/Pro/Flash, GPT-5.4/GPT-5/Mini, Grok 4.5, DeepSeek V4, Qwen 4, Llama 4), including Prompt Caching discounts, Batch API 50% savings, and optional Hebrew BPE subword overhead.",
     annotations: {
       title: "Calculate LLM API Token Cost & Hebrew Overhead",
       readOnlyHint: true,
@@ -1318,7 +1318,7 @@ const PRODUCT_TOOLS = [
   {
     name: "get_llm_benchmarks",
     title: "Query LLM Benchmarks & Official Hebrew AI Index",
-    description: "Retrieve TrendingTech Daily's December 2026 LLM benchmark leaderboard comparing 12 frontier and open-weight models across SWE-bench Verified coding, GPQA math/science, agentic MCP tool use, output speed, Pareto value score, and the proprietary 0–100 Hebrew & RTL Engineering Index.",
+    description: "Retrieve TrendingTech Daily's December 2026 LLM benchmark leaderboard comparing 14 frontier and open-weight models (Claude 5.5, Gemini 4, GPT-5.4/GPT-5, Grok 4.5, DeepSeek V4, Qwen 4, Llama 4) across SWE-bench coding, GPQA math/science, agentic MCP tool use, output speed, Pareto value score, and the proprietary 0–100 Hebrew & RTL Engineering Index.",
     annotations: {
       title: "Query LLM Benchmarks & Official Hebrew AI Index",
       readOnlyHint: true,

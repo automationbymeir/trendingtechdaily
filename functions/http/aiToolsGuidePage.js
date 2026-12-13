@@ -37,7 +37,7 @@ function buildGuideFaqs(isHe) {
       },
       {
         q: 'מה ההבדל בין מודל ענן מסחרי לבין מודל קוד פתוח מקומי ב-Ollama?',
-        a: 'מודלי ענן מובילים (Claude 4.5, Gemini 3.5 Pro, OpenAI o3) מספקים כיום את השיא בהיסק רב-שלבי ובניסוח עברי, אך דורשים שליחת הטקסט לשרתי הספק. מודלים מקומיים (כגון Gemma 3 27B או Qwen 3 32B) רצים 100% על כרטיס המסך או ה-Mac שלכם ללא עלות לכל טוקן וללא יציאת מידע רגיש מהמחשב.',
+        a: 'מודלי ענן מובילים (Claude Opus/Sonnet 5.5, Gemini 4 Ultra/Pro, OpenAI GPT-5.4) מספקים כיום את השיא בהיסק רב-שלבי ובניסוח עברי, אך דורשים שליחת הטקסט לשרתי הספק. מודלים מקומיים (כגון Gemma 4 27B או Qwen 4 35B-A3B MoE) רצים 100% על כרטיס המסך או ה-Mac שלכם ללא עלות לכל טוקן וללא יציאת מידע רגיש מהמחשב.',
       },
       {
         q: 'למה כדאי לחבר שרתי MCP לעורך הקוד במקום להעתיק ולהדביק מידע לצ׳אט?',
@@ -268,8 +268,8 @@ async function serveAiToolsGuidePage(req, res, isHe) {
       <p class="ttd-tool-lead">${esc(meta.description)}</p>
       <div class="ttd-answer-box">
         ${isHe
-          ? `<strong>כלל הזהב ל-2026:</strong> אל תבחרו כלי AI לפי באזז ברשתות — התאימו כל שכבה למשימה ומדדו אותה במספרים: <strong>Claude Sonnet/Opus 4.5</strong> להנדסת תוכנה וניסוח עברי עילאי (<a href="/he/benchmarks" style="color:#38bdf8;">95.4 במדד העברית</a>), <strong>Gemini 3.8 Flash</strong> לעומסי API בנפח גבוה (<a href="/he/tools/llm-pricing-calculator" style="color:#38bdf8;">$0.15/1M טוקנים</a>), <strong>Gemma 3 / Qwen 3</strong> להרצה מקומית פרטית (<a href="/he/tools/vram-calculator" style="color:#38bdf8;">מחשבון VRAM</a>), ושרתי <strong>MCP רשמיים</strong> לחיבור ישיר לקוד ולדאטה.`
-          : `<strong>The 2026 Golden Rule:</strong> Stop picking AI tools from social hype—match each layer to verifiable telemetry: <strong>Claude Sonnet/Opus 4.5</strong> for multi-file engineering & RTL/multilingual precision (<a href="/benchmarks" style="color:#38bdf8;">79.4% SWE-bench</a>), <strong>Gemini 3.8 Flash</strong> for high-volume API throughput (<a href="/tools/llm-pricing-calculator" style="color:#38bdf8;">$0.15/1M input</a>), <strong>Gemma 3 / Qwen 3</strong> for private local inference (<a href="/tools/vram-calculator" style="color:#38bdf8;">VRAM Simulator</a>), and verified <strong>MCP servers</strong> for live tool access.`}
+          ? `<strong>כלל הזהב לדצמבר 2026:</strong> אל תבחרו כלי AI לפי באזז ברשתות — התאימו כל שכבה למשימה ומדדו אותה במספרים: <strong>Claude Sonnet/Opus 5.5</strong> ו-<strong>Gemini 4 Ultra/Pro</strong> להנדסת תוכנה וניסוח עברי עילאי (<a href="/he/benchmarks" style="color:#38bdf8;">97.6 במדד העברית</a>), <strong>Claude Haiku 5.5 / GPT-5 Mini / Gemini 4 Flash</strong> לעומסי API בנפח גבוה (<a href="/he/tools/llm-pricing-calculator" style="color:#38bdf8;">החל מ-$0.10/1M טוקנים</a>), <strong>Gemma 4 / Qwen 4 MoE</strong> להרצה מקומית פרטית (<a href="/he/tools/vram-calculator" style="color:#38bdf8;">מחשבון VRAM</a>), ושרתי <strong>MCP רשמיים</strong> לחיבור ישיר לקוד ולדאטה.`
+          : `<strong>The Dec 2026 Golden Rule:</strong> Stop picking AI tools from social hype—match each layer to verifiable telemetry: <strong>Claude Opus/Sonnet 5.5</strong>, <strong>Gemini 4 Ultra/Pro</strong> &amp; <strong>GPT-5.4</strong> for frontier software engineering (<a href="/benchmarks" style="color:#38bdf8;">88.4% SWE-bench</a>), <strong>Claude Haiku 5.5 / GPT-5 Mini</strong> for high-volume API throughput (<a href="/tools/llm-pricing-calculator" style="color:#38bdf8;">from $0.10/1M input</a>), <strong>Gemma 4 / Qwen 4 MoE</strong> for private local inference (<a href="/tools/vram-calculator" style="color:#38bdf8;">VRAM Simulator</a>), and verified <strong>MCP servers</strong> for live tool access.`}
       </div>
     </section>
 
@@ -327,16 +327,16 @@ async function serveAiToolsGuidePage(req, res, isHe) {
           ${isHe ? 'ההמלצה המותאמת עבורך:' : 'Recommended 2026 Stack:'}
         </div>
         <h3 id="guide-rec-title" style="font-size:1.12rem;font-weight:800;color:#fff;margin:0 0 0.45rem;">
-          ${isHe ? 'סטאק הפיתוח המומלץ ל-2026: Claude Sonnet 4.5 + Cursor + שרתי MCP רשמיים' : 'Recommended 2026 Engineering Stack: Claude Sonnet 4.5 + Cursor + Official MCP'}
+          ${isHe ? 'סטאק הפיתוח המומלץ לדצמבר 2026: Claude Sonnet 5.5 + Cursor + שרתי MCP רשמיים' : 'Recommended Dec 2026 Engineering Stack: Claude Sonnet 5.5 + Cursor + Official MCP'}
         </h3>
         <p id="guide-rec-desc" style="font-size:0.9rem;color:#dbe3f0;line-height:1.6;margin:0 0 0.9rem;">
           ${isHe
-            ? 'Claude Sonnet 4.5 מוביל בפתרון בעיות רב-קובציות, כתיבת RTL תיקני והפעלת כלי MCP (76.8% ב-SWE-bench ו-94.1 במדד העברית). הפעילו Prompt Caching לחיסכון של עד 90% בקלט.'
-            : 'Claude Sonnet 4.5 leads daily software engineering (76.8% SWE-bench, 86.9% MCP tool use). Combine with Prompt Caching to cut repeated repo context costs by up to 90%.'}
+            ? 'Claude Sonnet 5.5 ($2/$10 וחלון 1M) מוביל בפיתוח יומיומי, כתיבת RTL תיקני והפעלת כלי MCP (85.6% ב-SWE-bench ו-96.2 במדד העברית), עם קריאת Cache ב-$0.10 בלבד למיליון טוקנים.'
+            : 'Claude Sonnet 5.5 ($2/$10, 1M context) leads daily software engineering (85.6% SWE-bench, 92.1% MCP tool use) with $0.10/1M Prompt Cache reads.'}
         </p>
         <div id="guide-rec-links" class="ttd-action-group">
-          <a class="ttd-btn-ghost" href="${p}/benchmarks/claude-sonnet-4-5" style="background:var(--ttd-tool-accent);border-color:var(--ttd-tool-accent);color:#fff;">
-            <span>${isHe ? 'כרטיס הביצועים של Claude Sonnet 4.5' : 'Claude Sonnet 4.5 Benchmark Card'}</span>
+          <a class="ttd-btn-ghost" href="${p}/benchmarks/claude-sonnet-5-5" style="background:var(--ttd-tool-accent);border-color:var(--ttd-tool-accent);color:#fff;">
+            <span>${isHe ? 'כרטיס הביצועים של Claude Sonnet 5.5' : 'Claude Sonnet 5.5 Benchmark Card'}</span>
           </a>
           <a class="ttd-btn-ghost" href="${p}/mcp-servers">
             <span>${isHe ? 'בנו קובץ .cursor/mcp.json בלחיצה' : 'Build .cursor/mcp.json in 1 Click'}</span>
@@ -381,8 +381,8 @@ async function serveAiToolsGuidePage(req, res, isHe) {
             <tr>
               <td style="font-weight:700;color:#fff;">${isHe ? '1. מודלי ענן והיסק (Frontier LLMs)' : '1. Cloud Frontier & Reasoning LLMs'}</td>
               <td>${isHe ? 'כתיבה, ניתוח מסמכים ארוכים, קוד מורכב והיסק מתמטי' : 'Complex reasoning, multi-file coding, 1M–2M context synthesis'}</td>
-              <td>Claude 4.5, Gemini 3.5/3.8, GPT-4.1 / o3</td>
-              <td class="ttd-mono">$0.15 – $15 / 1M</td>
+              <td>Claude 5.5, Gemini 4 (Ultra/Pro/Flash), GPT-5.4 / GPT-5</td>
+              <td class="ttd-mono">$0.10 – $20 / 1M</td>
               <td><a href="${p}/benchmarks" style="color:#38bdf8;font-weight:700;text-decoration:none;">${isHe ? 'לוח Benchmarks ←' : 'Benchmarks →'}</a></td>
             </tr>
             <tr>
@@ -402,7 +402,7 @@ async function serveAiToolsGuidePage(req, res, isHe) {
             <tr>
               <td style="font-weight:700;color:#fff;">${isHe ? '4. הרצה מקומית (Local Open-Weights)' : '4. Local Open-Weight Inference'}</td>
               <td>${isHe ? 'פרטיות מוחלטת (Zero Egress), עבודה Offline ואפס עלות לטוקן' : '100% on-device data privacy, offline execution, $0/token'}</td>
-              <td>Gemma 3 27B, Qwen 3 32B, DeepSeek-R1, Llama 4</td>
+              <td>Gemma 4 27B, Qwen 4 35B-A3B, DeepSeek-V4, Llama 4</td>
               <td>${isHe ? '$0 לטוקן (חומרה מקומית)' : '$0 / token (Own GPU/Mac)'}</td>
               <td><a href="${p}/tools/vram-calculator" style="color:#38bdf8;font-weight:700;text-decoration:none;">${isHe ? 'מחשבון VRAM ←' : 'VRAM Calculator →'}</a></td>
             </tr>

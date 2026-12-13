@@ -25,7 +25,7 @@ function extractSlug(rawPath, isHe) {
 }
 
 function buildMeta(focusModel, sim, isHe) {
-  const m = focusModel || LOCAL_LLM_MODELS[3];
+  const m = focusModel || LOCAL_LLM_MODELS[2];
   if (focusModel) {
     if (isHe) {
       return {
@@ -43,16 +43,16 @@ function buildMeta(focusModel, sim, isHe) {
 
   if (isHe) {
     return {
-      title: 'מחשבון חומרה ו-VRAM להרצת AI מקומי ו-Ollama (RTX 4090/5090 ו-Mac M4) | TrendingTech Daily',
+      title: 'מחשבון חומרה ו-VRAM להרצת AI מקומי ו-Ollama (Gemma 4, Qwen 4, DeepSeek V4) | TrendingTech Daily',
       h1: 'מחשבון חומרה ו-VRAM להרצת מודלי AI מקומיים ("Will It Run?")',
-      description: `בדקו אילו מודלי קוד פתוח (DeepSeek-R1, Llama 4, Gemma 3, Qwen 3) ירוצו חלק על כרטיס המסך או ה-Mac שלכם — כולל חישוב משקולות (${m.name}), זיכרון KV Cache ומהירות טוקנים לשנייה.`,
+      description: `בדקו אילו מודלי קוד פתוח עדכניים (Gemma 4 27B, Qwen 4 35B-A3B MoE, DeepSeek-V4, Llama 4) ירוצו חלק על כרטיס ה-RTX או ה-Mac שלכם — כולל חישוב משקולות, KV Cache וטוקנים לשנייה.`,
     };
   }
 
   return {
-    title: 'Local LLM VRAM & Hardware Calculator (2026) — Ollama GPU & Apple Silicon M4 Speed | TrendingTech Daily',
+    title: 'Local LLM VRAM & Hardware Calculator (Dec 2026) — Gemma 4, Qwen 4, DeepSeek V4 & Ollama | TrendingTech Daily',
     h1: 'Local LLM Hardware & VRAM Compatibility Simulator ("Will It Run?")',
-    description: 'Calculate exact GPU VRAM & Apple Silicon Unified Memory requirements (model weights + KV cache) and estimated tokens/sec across DeepSeek-R1, Llama 4, Qwen 3, Gemma 3, and Phi-4.',
+    description: 'Calculate exact GPU VRAM & Apple Silicon Unified Memory requirements (model weights + KV cache) and estimated tokens/sec across Google Gemma 4, Qwen 4 MoE, DeepSeek-V4 / R1, Llama 4 Scout, and Phi-4.',
   };
 }
 
@@ -68,8 +68,8 @@ function buildFaqs(focusModel, sim, isHe) {
         a: 'למודלים בגודל 8B עד 32B, כרטיס NVIDIA RTX 4090 (24GB) או RTX 5090 (32GB) מספק מהירות גבוהה פי 2–3 בזכות רוחב פס זיכרון עצום (1,008–1,792 GB/s). לעומת זאת, למודלים של 70B עד 235B MoE, מחשבי MacBook Pro / Mac Studio עם 64GB–192GB Unified Memory הם הפתרון המשתלם והשקט ביותר.',
       },
       {
-        q: 'איזה מודל קוד פתוח מקומי הכי טוב היום לעברית?',
-        a: 'בקטגוריית עד 24GB VRAM, המודל Google Gemma 3 27B מציג את האיכות והאוצר המילים הטובים ביותר בעברית, ואילו לכתיבת קוד מקומית Qwen 3 / Qwen2.5-Coder 32B מוביל בדיוקו.',
+        q: 'איזה מודל קוד פתוח מקומי הכי טוב היום לעברית ולקוד?',
+        a: 'בקטגוריית עד 24GB–32GB VRAM, המודל Google Gemma 4 27B מציג איכות עברית ומולטי-מודאל מעולה, ואילו לכתיבת קוד מקומית מהירה במיוחד Qwen 4 35B-A3B (ארכיטקטורת MoE עם 3B פרמטרים פעילים בלבד!) ו-Qwen3-Coder 32B מובילים בדיוקם.',
       },
     ];
     if (focusModel) {
@@ -122,7 +122,7 @@ async function serveVramPage(req, res, isHe) {
   setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath: `${canonicalPath}.md` });
 
   const sim = calculateVramCompatibility({
-    modelSlug: (focusModel && focusModel.slug) || req.query.model || 'gemma-3-27b',
+    modelSlug: (focusModel && focusModel.slug) || req.query.model || 'gemma-4-27b',
     hardwareId: req.query.hw || 'rtx-4090-24gb',
     quantId: req.query.quant || 'Q4_K_M',
     contextTokens: req.query.ctx || 8192,

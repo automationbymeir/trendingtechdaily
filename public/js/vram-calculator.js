@@ -21,7 +21,7 @@
 
   var params = new URLSearchParams(window.location.search);
   var state = {
-    modelSlug: params.get('model') || payload.focusSlug || 'gemma-3-27b',
+    modelSlug: params.get('model') || payload.focusSlug || 'gemma-4-27b',
     hardwareId: params.get('hw') || 'rtx-4090-24gb',
     quantId: params.get('quant') || 'Q4_K_M',
     contextTokens: Number(params.get('ctx')) || 8192,

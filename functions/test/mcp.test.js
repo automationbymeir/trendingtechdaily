@@ -211,7 +211,7 @@ describe("MCP Streamable HTTP servers (/api/mcp & /api/docs/mcp) and pricing rem
         params: { name: "get_llm_benchmarks", arguments: { sortBy: "hebrew" } },
       });
     expect(benchRes.status).toBe(200);
-    expect(benchRes.body.result.structuredContent.models.length).toBe(12);
+    expect(benchRes.body.result.structuredContent.models.length).toBe(14);
     expect(benchRes.body.result.structuredContent.models[0].hebrewIndex).toBeGreaterThan(90);
   });
 

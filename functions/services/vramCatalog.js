@@ -1,12 +1,12 @@
 // functions/services/vramCatalog.js
-// Single source of truth for Local LLM Hardware & VRAM Requirements ("Will It Run AI?"):
-// - Open-weight LLM architectures (parameters, layers, KV-head ratio, Ollama tag)
+// Single source of truth for December 2026 Local LLM Hardware & VRAM Requirements ("Will It Run AI?"):
+// - Open-weight LLM architectures (Gemma 4, Qwen 4 MoE, DeepSeek-V4 / R1, Llama 4, Phi-4)
 // - GPU & Apple Silicon Unified Memory hardware profiles (VRAM GB, memory bandwidth GB/s)
 // - Quantization bits-per-weight & KV-cache memory math + tokens/sec bandwidth estimator.
 
 'use strict';
 
-const VRAM_LAST_UPDATED = '2026-12-13';
+const VRAM_LAST_UPDATED = '2026-12-14';
 
 const QUANTIZATION_PRESETS = [
   { id: 'Q4_K_M', label: 'Q4_K_M (4-bit · Recommended)', label_he: 'Q4_K_M (4-ביט · מומלץ ומאוזן)', bitsPerWeight: 4.85, qualityRetentionPct: 97, ollamaSuffix: '' },
@@ -18,17 +18,16 @@ const QUANTIZATION_PRESETS = [
 
 const LOCAL_LLM_MODELS = [
   {
-    slug: 'deepseek-r1-8b',
-    name: 'DeepSeek-R1 Distill 8B',
-    family: 'DeepSeek',
-    paramsB: 8.0,
-    activeParamsB: 8.0,
+    slug: 'qwen-3-8b',
+    name: 'Qwen 3.8 / DeepSeek-R1 Distill 8B',
+    family: 'Qwen / DeepSeek',
+    paramsB: 8.2,
+    activeParamsB: 8.2,
     isMoE: false,
-    kvBytesPerTokenFp16: 0.00013, // GB per 1K tokens -> ~0.13 GB per 1K at FP16 KV (scaled below)
     kvGbPer4kFp16: 0.52,
     maxContext: 128000,
-    ollamaCmd: 'ollama run deepseek-r1:8b',
-    bestFor_en: 'Fast local reasoning & coding on 8GB–16GB laptops and gaming GPUs',
+    ollamaCmd: 'ollama run qwen3:8b',
+    bestFor_en: 'Fast local reasoning & coding on 8GB–16GB laptops and entry gaming GPUs',
     bestFor_he: 'היסק וכתיבת קוד מהירה על מחשבים ניידים וכרטיסי 8GB–16GB',
   },
   {
@@ -45,69 +44,69 @@ const LOCAL_LLM_MODELS = [
     bestFor_he: 'מתמטיקה, לוגיקה וחילוץ JSON מובנה על 12GB–16GB זיכרון',
   },
   {
-    slug: 'mistral-small-24b',
-    name: 'Mistral Small 3.1 (24B)',
-    family: 'Mistral',
-    paramsB: 24.0,
-    activeParamsB: 24.0,
-    isMoE: false,
-    kvGbPer4kFp16: 0.95,
-    maxContext: 128000,
-    ollamaCmd: 'ollama run mistral-small:24b',
-    bestFor_en: 'Low-latency multilingual & European/Hebrew assistant on 16GB–24GB',
-    bestFor_he: 'עוזר רב-לשוני מהיר ומדויק שמתאים ל-RTX 4090 או Mac 24GB+',
-  },
-  {
-    slug: 'gemma-3-27b',
-    name: 'Google Gemma 3 27B',
+    slug: 'gemma-4-27b',
+    name: 'Google Gemma 4 27B (Multimodal)',
     family: 'Google',
     paramsB: 27.4,
     activeParamsB: 27.4,
     isMoE: false,
-    kvGbPer4kFp16: 1.05,
+    kvGbPer4kFp16: 0.98,
     maxContext: 128000,
-    ollamaCmd: 'ollama run gemma3:27b',
-    bestFor_en: 'Strongest multilingual & Hebrew open model in the single-24GB-GPU class',
-    bestFor_he: 'המודל הפתוח החזק ביותר לעברית ולמולטי-מודאל בקטגוריית כרטיס 24GB יחיד',
+    ollamaCmd: 'ollama run gemma4:27b',
+    bestFor_en: 'Strongest multilingual, Hebrew & native multimodal open model in the 24GB GPU class',
+    bestFor_he: 'המודל הפתוח החזק ביותר לעברית ולמולטי-מודאל בקטגוריית כרטיס 24GB יחיד או Mac 32GB',
   },
   {
-    slug: 'qwen-3-32b',
-    name: 'Qwen 3 / Qwen2.5-Coder 32B',
+    slug: 'qwen-3-8-27b',
+    name: 'Qwen 3.8 27B / Qwen3-Coder 32B',
     family: 'Alibaba Qwen',
+    paramsB: 32.5,
+    activeParamsB: 32.5,
+    isMoE: false,
+    kvGbPer4kFp16: 1.2,
+    maxContext: 128000,
+    ollamaCmd: 'ollama run qwen3-coder:32b',
+    bestFor_en: 'Dense local Cursor/IDE coding agent on RTX 5090 (32GB) or 36GB+ Mac',
+    bestFor_he: 'סוכן קוד מקומי צפוף ומדויק ב-IDE (אידיאלי ל-RTX 5090 או Mac 36GB+)',
+  },
+  {
+    slug: 'qwen-4-35b-a3b',
+    name: 'Qwen 4 35B-A3B (MoE · 3B Active)',
+    family: 'Alibaba Qwen',
+    paramsB: 35.0,
+    activeParamsB: 3.2,
+    isMoE: true,
+    kvGbPer4kFp16: 0.72,
+    maxContext: 1000000,
+    ollamaCmd: 'ollama run qwen4:35b-a3b',
+    bestFor_en: 'Ultra-fast MoE local coding & 1M-context agent (runs at 3B speed inside 24GB–32GB RAM!)',
+    bestFor_he: 'להיט ה-MoE של סוף 2026: חוכמה של 35B במהירות שיא של מודל 3B על RTX 4090/5090 ו-Mac!',
+  },
+  {
+    slug: 'deepseek-v4-flash-32b',
+    name: 'DeepSeek-V4 Flash / R1 Distill 32B',
+    family: 'DeepSeek',
     paramsB: 32.8,
     activeParamsB: 32.8,
     isMoE: false,
-    kvGbPer4kFp16: 1.25,
+    kvGbPer4kFp16: 1.18,
     maxContext: 128000,
-    ollamaCmd: 'ollama run qwen3:32b',
-    bestFor_en: 'Local Cursor/Continue IDE coding agent rivaling cloud frontier models',
-    bestFor_he: 'סוכן קוד מקומי ב-IDE שמתחרה במודלי ענן בתשלום (מעולה ל-RTX 5090 / Mac 36GB+)',
+    ollamaCmd: 'ollama run deepseek-v4:32b',
+    bestFor_en: 'Step-by-step chain-of-thought math & code debugging on 24GB–32GB workstations',
+    bestFor_he: 'שרשרת-חשיבה (Thinking) לדיבאגינג עמוק ומתמטיקה על תחנות עבודה 24GB–32GB+',
   },
   {
     slug: 'deepseek-r1-70b',
-    name: 'DeepSeek-R1 Distill Llama 70B',
-    family: 'DeepSeek',
+    name: 'DeepSeek-R1 / Llama 3.3 70B',
+    family: 'DeepSeek / Meta',
     paramsB: 70.6,
     activeParamsB: 70.6,
     isMoE: false,
     kvGbPer4kFp16: 1.35,
     maxContext: 128000,
     ollamaCmd: 'ollama run deepseek-r1:70b',
-    bestFor_en: 'Heavyweight local chain-of-thought reasoning on 48GB–64GB+ workstations',
-    bestFor_he: 'היסק עמוק ופתרון בעיות מורכבות על Mac 64GB+ או שני כרטיסי 24GB',
-  },
-  {
-    slug: 'llama-3-3-70b',
-    name: 'Meta Llama 3.3 70B Instruct',
-    family: 'Meta',
-    paramsB: 70.6,
-    activeParamsB: 70.6,
-    isMoE: false,
-    kvGbPer4kFp16: 1.35,
-    maxContext: 128000,
-    ollamaCmd: 'ollama run llama3.3:70b',
-    bestFor_en: 'General-purpose enterprise RAG & tool calling without cloud data egress',
-    bestFor_he: 'מערכות RAG ארגוניות בפרטיות מלאה ללא הוצאת מידע לענן',
+    bestFor_en: 'Heavyweight dense enterprise RAG & reasoning on 48GB–64GB+ workstations',
+    bestFor_he: 'מערכות RAG ארגוניות והיסק כבד בפרטיות מלאה על Mac 64GB+ או זוג כרטיסי 24GB',
   },
   {
     slug: 'llama-4-scout-109b',
@@ -119,36 +118,45 @@ const LOCAL_LLM_MODELS = [
     kvGbPer4kFp16: 1.15,
     maxContext: 1000000,
     ollamaCmd: 'ollama run llama4:scout',
-    bestFor_en: 'Blazing-fast MoE speed on Mac Studio 96GB/128GB+ Unified Memory',
-    bestFor_he: 'ארכיטקטורת MoE מהירה במיוחד על Mac Studio עם 96GB–128GB זיכרון אחוד',
+    bestFor_en: 'Multi-million-token MoE speed on Mac Studio 96GB/128GB+ Unified Memory',
+    bestFor_he: 'ארכיטקטורת MoE עם הקשר עצום על Mac Studio 96GB–128GB זיכרון אחוד',
   },
   {
     slug: 'qwen-3-235b-moe',
-    name: 'Qwen 3 235B-A22B (MoE)',
+    name: 'Qwen 3.8 / 4 235B-A22B (MoE)',
     family: 'Alibaba Qwen',
     paramsB: 235.0,
     activeParamsB: 22.0,
     isMoE: true,
     kvGbPer4kFp16: 1.6,
-    maxContext: 128000,
+    maxContext: 256000,
     ollamaCmd: 'ollama run qwen3:235b-a22b',
-    bestFor_en: 'Frontier-grade local intelligence on Mac Studio 192GB/512GB or multi-GPU',
+    bestFor_en: 'Frontier-grade local intelligence on Mac Studio 192GB/512GB or multi-GPU servers',
     bestFor_he: 'ביצועי קצה ברמת מודלי ענן על Mac Studio 192GB+ או שרת מרובה GPUs',
   },
   {
-    slug: 'deepseek-v3-671b',
-    name: 'DeepSeek-V3.2 / R1 Full 671B (MoE · 37B Active)',
+    slug: 'deepseek-v4-671b',
+    name: 'DeepSeek-V4 Pro Full 671B (MoE · 37B Active)',
     family: 'DeepSeek',
     paramsB: 671.0,
     activeParamsB: 37.0,
     isMoE: true,
     kvGbPer4kFp16: 2.2,
-    maxContext: 128000,
-    ollamaCmd: 'ollama run deepseek-r1:671b',
+    maxContext: 256000,
+    ollamaCmd: 'ollama run deepseek-v4:671b',
     bestFor_en: 'Full un-distilled frontier cluster / Mac Studio M3/M4 Ultra 512GB',
-    bestFor_he: 'המודל המלא ללא כיווץ דיסטילציה — לשרתי GPU או Mac Studio 512GB',
+    bestFor_he: 'מודל הדגל הפתוח המלא ללא כיווץ דיסטילציה — לשרתי GPU או Mac Studio 512GB',
   },
 ];
+
+const LEGACY_VRAM_ALIASES = {
+  'deepseek-r1-8b': 'qwen-3-8b',
+  'mistral-small-24b': 'gemma-4-27b',
+  'gemma-3-27b': 'gemma-4-27b',
+  'qwen-3-32b': 'qwen-3-8-27b',
+  'llama-3-3-70b': 'deepseek-r1-70b',
+  'deepseek-v3-671b': 'deepseek-v4-671b',
+};
 
 const HARDWARE_PROFILES = [
   { id: 'rtx-3060-12gb', name: 'NVIDIA RTX 3060 (12GB)', category: 'NVIDIA GPU', vramGb: 12, usableVramGb: 11.2, bandwidthGBs: 360 },
@@ -171,7 +179,8 @@ const HARDWARE_PROFILES = [
 function getVramModelBySlug(slug) {
   if (!slug) return null;
   const clean = String(slug).toLowerCase().trim();
-  return LOCAL_LLM_MODELS.find((m) => m.slug === clean) || null;
+  const target = LEGACY_VRAM_ALIASES[clean] || clean;
+  return LOCAL_LLM_MODELS.find((m) => m.slug === target) || null;
 }
 
 function getHardwareById(hwId) {
@@ -185,40 +194,31 @@ function getQuantById(quantId) {
   return QUANTIZATION_PRESETS.find((q) => q.id.toUpperCase() === clean) || QUANTIZATION_PRESETS[0];
 }
 
-/**
- * Calculates exact VRAM footprint (weights + KV cache + runtime buffer),
- * compatibility verdict, and estimated generation speed (tokens/sec).
- */
 function calculateVramCompatibility({
-  modelSlug = 'gemma-3-27b',
+  modelSlug = 'gemma-4-27b',
   hardwareId = 'rtx-4090-24gb',
   quantId = 'Q4_K_M',
   contextTokens = 8192,
   kvCacheQuantized = false,
 } = {}) {
-  const model = getVramModelBySlug(modelSlug) || LOCAL_LLM_MODELS[3];
+  const model = getVramModelBySlug(modelSlug) || LOCAL_LLM_MODELS[2];
   const hw = getHardwareById(hardwareId) || HARDWARE_PROFILES[2];
   const quant = getQuantById(quantId);
   const ctx = Math.max(512, Math.min(model.maxContext, Number(contextTokens) || 8192));
 
-  // Weights GB = (paramsB * bitsPerWeight) / 8
   const weightsGb = (model.paramsB * quant.bitsPerWeight) / 8.0;
-  // Active weights read per generated token (critical for MoE tokens/sec!)
   const activeWeightsGb = (model.activeParamsB * quant.bitsPerWeight) / 8.0;
 
-  // KV cache scales linearly with context window; Q8 KV cache cuts it by ~48%
   const kvScale = (ctx / 4096) * (kvCacheQuantized ? 0.52 : 1.0);
   const kvCacheGb = model.kvGbPer4kFp16 * kvScale;
 
-  // CUDA / Metal compute graph & activation scratchpad overhead (~0.65GB + 3% weights)
   const overheadGb = 0.65 + weightsGb * 0.03;
   const totalRequiredGb = Number((weightsGb + kvCacheGb + overheadGb).toFixed(2));
 
-  let verdict = 'fits'; // 'fits' | 'tight' | 'offload'
+  let verdict = 'fits';
   let estimatedTps = 0;
   const utilizationPct = Math.round((totalRequiredGb / hw.usableVramGb) * 100);
 
-  // Memory-bandwidth bound inference: TPS ≈ (Bandwidth * 0.68 efficiency) / (activeWeightsGb + small activation read)
   const rawGpuTps = (hw.bandwidthGBs * 0.68) / Math.max(0.8, activeWeightsGb + Math.min(1.5, kvCacheGb * 0.15));
 
   if (totalRequiredGb <= hw.usableVramGb * 0.92) {
@@ -229,14 +229,12 @@ function calculateVramCompatibility({
     estimatedTps = Math.max(2, Math.round(rawGpuTps * 0.82));
   } else if (totalRequiredGb <= hw.vramGb * 1.35) {
     verdict = 'partial_cpu';
-    // Partial CPU/PCIe spill drastically drops generation throughput
     estimatedTps = Math.max(1, Math.round(rawGpuTps * 0.18));
   } else {
     verdict = 'wont_fit';
     estimatedTps = 0;
   }
 
-  // Recommend smallest hardware profile that fits comfortably
   const recommendedHw =
     HARDWARE_PROFILES.slice()
       .sort((a, b) => a.usableVramGb - b.usableVramGb)

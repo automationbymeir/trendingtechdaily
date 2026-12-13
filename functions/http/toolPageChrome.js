@@ -5,7 +5,7 @@
 'use strict';
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261214_1';
+const ASSET_VER = '20261214_2';
 
 function esc(str) {
   if (str === undefined || str === null) return '';

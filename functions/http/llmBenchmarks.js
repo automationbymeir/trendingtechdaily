@@ -39,16 +39,16 @@ function buildMeta(focusModel, board, isHe) {
 
   if (isHe) {
     return {
-      title: 'איזה מודל AI הכי טוב בעברית ולקוד? לוח Benchmarks ומדד העברית הרשמי (2026) | TrendingTech Daily',
+      title: 'לוח Benchmarks ומדד העברית ב-AI (דצמבר 2026): Claude 5.5 מול Gemini 4 מול GPT-5.4 | TrendingTech Daily',
       h1: 'לוח מבחני ביצועים למודלי AI ו"מדד העברית וה-RTL הרשמי"',
-      description: `השוואת ביצועים מספרית בין 12 מודלי ה-AI המובילים (דצמבר 2026): מקום #1 בעברית (${board.leaders.bestHebrew}), מקום #1 בקוד (${board.leaders.bestCoding}), ואלוף העלות-תועלת (${board.leaders.bestValue}).`,
+      description: `השוואת ביצועים מספרית בין 14 מודלי ה-AI המובילים (דצמבר 2026): מקום #1 בעברית (${board.leaders.bestHebrew}), מקום #1 בקוד (${board.leaders.bestCoding}), מקום #1 במתמטיקה (${board.leaders.bestMath || 'GPT-5.4'}), ואלוף ה-Pareto (${board.leaders.bestValue}).`,
     };
   }
 
   return {
-    title: 'LLM Benchmark Leaderboard (Dec 2026) — Coding, Agentic Tool Use, Pareto Value & Hebrew/RTL Index | TrendingTech Daily',
-    h1: '2026 LLM Benchmark Leaderboard & Hebrew / RTL Intelligence Index',
-    description: `Independent side-by-side LLM evaluation across SWE-bench Verified coding, GPQA reasoning, MCP tool-calling, output speed, and TrendingTech Daily's proprietary 0–100 Hebrew & RTL Engineering Index.`,
+    title: 'LLM Benchmark Leaderboard (Dec 2026) — Claude Opus 5.5 vs Gemini 4 Ultra vs GPT-5.4 | TrendingTech Daily',
+    h1: 'Dec 2026 LLM Benchmark Leaderboard & Hebrew / RTL Intelligence Index',
+    description: `Side-by-side December 2026 evaluation of 14 frontier & open-weight LLMs (Claude 5.5, Gemini 4, GPT-5.4/GPT-5, Grok 4.5, DeepSeek V4, Qwen 4, Llama 4) across SWE-bench coding, GPQA math, MCP tool-calling, Pareto value & Hebrew/RTL engineering.`,
   };
 }
 
@@ -61,11 +61,11 @@ function buildFaqs(focusModel, board, isHe) {
       },
       {
         q: 'איזה מודל AI הכי מומלץ היום לכתיבת קוד וסוכני פיתוח?',
-        a: `בקצה העליון של הנדסת תוכנה רב-קובצית מובילים ${board.leaders.bestCoding} ו-Claude Sonnet 4.5 בציון SWE-bench והפעלת כלי MCP, בעוד שלעומסי פרודקשן בנפח גבוה Gemini 3.8 Flash מוביל במדד ה-Pareto (חוכמה לדולר).`,
+        a: `בקצה העליון של הנדסת תוכנה רב-קובצית מובילים ${board.leaders.bestCoding}, Claude Sonnet 5.5, Gemini 4 Ultra/Pro ו-GPT-5.4 בציוני SWE-bench והפעלת כלי MCP, בעוד שלעומסי פרודקשן בנפח גבוה ${board.leaders.bestValue} ו-GPT-5 Mini מובילים במדד ה-Pareto (חוכמה לדולר).`,
       },
       {
-        q: 'איזה מודל קוד פתוח משיג את הציונים הגבוהים ביותר?',
-        a: 'DeepSeek V3.2 / R1 מוביל במתמטיקה ובכתיבת קוד מבין מודלי הקוד הפתוח, בעוד Llama 4 Maverick מצטיין במהירות תגובה (210 טוקנים לשנייה) ובחלון הקשר של מיליון טוקנים.',
+        q: 'איזה מודל קוד פתוח משיג את הציונים הגבוהים ביותר בדצמבר 2026?',
+        a: 'DeepSeek V4 Pro ו-Qwen 4 / 3.8 Max מובילים במתמטיקה, בהיסק ובכתיבת קוד מבין מודלי הקוד הפתוח, בעוד Llama 4 Maverick מצטיין במהירות תגובה (215 טוקנים לשנייה).',
       },
     ];
   }
@@ -79,8 +79,8 @@ function buildFaqs(focusModel, board, isHe) {
       a: 'The Pareto Value Score divides each model’s 4-pillar Composite Intelligence Score (SWE-bench + GPQA + Agentic Tool Use + Multilingual/RTL) by log2(2 + Blended $/1M tokens), surfacing models that deliver near-frontier capability at a fraction of flagship API cost.',
     },
     {
-      q: 'Which LLM leads on autonomous coding and MCP tool use in late 2026?',
-      a: `${board.leaders.bestCoding} and Claude Sonnet 4.5 lead on SWE-bench Verified and multi-step MCP tool orchestration, while OpenAI o3 holds the highest formal math/GPQA score and Gemini 3.5 Pro leads 2M-token repository comprehension.`,
+      q: 'Which LLM leads on autonomous coding and MCP tool use in December 2026?',
+      a: `${board.leaders.bestCoding} and Claude Sonnet 5.5 lead on SWE-bench and multi-step MCP tool orchestration (1M context), GPT-5.4 holds the highest formal math/GPQA score (94.8%), and Gemini 4 Ultra (Carbon) & Pro (Neon) lead 2M-token repository and multimodal comprehension.`,
     },
   ];
 }
@@ -220,8 +220,8 @@ async function serveBenchmarksPage(req, res, isHe) {
       <p class="ttd-tool-lead">${esc(meta.description)}</p>
       <div class="ttd-answer-box">
         ${isHe
-          ? `<strong>מובילי הדירוג הנוכחיים:</strong> בעברית וב-RTL מוביל <strong>${esc(board.leaders.bestHebrew)}</strong> (<span class="ttd-mono">95.4/100</span>), בפיתוח תוכנה (SWE-bench) מוביל <strong>${esc(board.leaders.bestCoding)}</strong> (<span class="ttd-mono">79.4%</span>), ובמדד העלות-תועלת (Pareto) מוביל <strong>${esc(board.leaders.bestValue)}</strong>.`
-          : `<strong>Current Category Leaders:</strong> Best for Software Engineering & Hebrew/RTL: <strong>${esc(board.leaders.bestCoding)}</strong> (<span class="ttd-mono">79.4% SWE-bench · 95.4/100 HE</span>); #1 Price-to-Performance Pareto Winner: <strong>${esc(board.leaders.bestValue)}</strong>.`}
+          ? `<strong>מובילי הדירוג הנוכחיים (דצמבר 2026):</strong> בעברית, RTL ופיתוח תוכנה מוביל <strong>${esc(board.leaders.bestHebrew)}</strong> (<span class="ttd-mono">97.6/100 HE · 88.4% SWE-bench</span>), במתמטיקה והיסק מדעי מובילים <strong>GPT-5.4</strong> ו-<strong>Gemini 4 Ultra</strong> (<span class="ttd-mono">94.8% / 94.1% GPQA</span>), ובמדד העלות-תועלת (Pareto) מוביל <strong>${esc(board.leaders.bestValue)}</strong>.`
+          : `<strong>December 2026 Category Leaders:</strong> Software Engineering & Hebrew/RTL: <strong>${esc(board.leaders.bestCoding)}</strong> (<span class="ttd-mono">88.4% SWE-bench · 97.6/100 HE</span>); Formal Math & Deep Reasoning: <strong>GPT-5.4</strong> &amp; <strong>Gemini 4 Ultra (Carbon)</strong> (<span class="ttd-mono">94.8% / 94.1% GPQA</span>); #1 Pareto Value Winner: <strong>${esc(board.leaders.bestValue)}</strong>.`}
       </div>
     </section>
 

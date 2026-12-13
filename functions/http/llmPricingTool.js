@@ -17,7 +17,7 @@ const {
 } = require('./agentNegotiation');
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261213_3';
+const ASSET_VER = '20261214_2';
 
 function esc(str) {
   if (str === undefined || str === null) return '';
@@ -140,16 +140,16 @@ function buildMetaCopy(focusModel, isHe) {
 
   if (isHe) {
     return {
-      title: 'מחשבון עלויות AI וטוקנים (LLM API Pricing 2026) + מס הטוקנים בעברית | TrendingTech Daily',
+      title: 'מחשבון עלויות AI וטוקנים (Gemini 4, Claude 5.5, GPT-5) + מס הטוקנים בעברית | TrendingTech Daily',
       h1: 'מחשבון עלויות LLM API ו"מס הטוקנים" בעברית',
-      description: 'השוו בזמן אמת מחירי API לטוקנים בשקלים (₪) ובדולרים ($) עבור Claude 4.5, Gemini 3.8, GPT-4.1, o3, DeepSeek ו-Llama 4 — כולל סימולטור Prompt Caching ובדיקת כמות הטוקנים של פרומפט בעברית.',
+      description: 'השוו בזמן אמת מחירי API לטוקנים בשקלים (₪) ובדולרים ($) עבור Claude 5.5 (Opus/Sonnet/Haiku), Gemini 4 (Ultra/Pro/Flash), GPT-5.4 / GPT-5, Grok 4.5, DeepSeek V4 ו-Qwen 4 — כולל Prompt Caching ובודק טוקנים חי בעברית.',
     };
   }
 
   return {
-    title: 'LLM API Pricing Calculator (2026) — Token Cost, Prompt Caching & Multilingual Tax | TrendingTech Daily',
+    title: 'LLM API Pricing Calculator (Dec 2026) — Gemini 4, Claude 5.5, GPT-5 & Token Tax | TrendingTech Daily',
     h1: 'LLM API Pricing & Multilingual Token Cost Calculator',
-    description: 'Interactive 2026 LLM API cost calculator comparing OpenAI GPT-4.1/o3, Claude 4.5, Google Gemini 3.8/3.5, DeepSeek V3.2, Grok 4 & Llama 4 with Prompt Caching, Batch API 50% discount, and Hebrew/Multilingual BPE token overhead.',
+    description: 'Interactive Dec 2026 LLM API cost calculator comparing Claude Opus/Sonnet/Haiku 5.5, Google Gemini 4 (Carbon/Neon/Hydrogen), OpenAI GPT-5.4/GPT-5/Mini, Grok 4.5, DeepSeek V4, Qwen 4 & Llama 4 with Prompt Caching and Batch 50% savings.',
   };
 }
 
@@ -166,7 +166,7 @@ function buildFaqs(focusModel, isHe) {
       },
       {
         q: 'איזה מודל משתלם ביותר לאפליקציות בעברית בנפח גבוה?',
-        a: 'למשימות פרודקשן בנפח גבוה, Gemini 3.8 Flash ($0.15 למיליון טוקני קלט ומקדם עברית יעיל של ×1.85) ו-GPT-4.1 mini ($0.40 לקלט) מציעים את העלות הנמוכה ביותר, בעוד Claude Sonnet 4.5 מוביל באיכות ניסוח עריכתית וכתיבת קוד מורכב.',
+        a: 'למשימות פרודקשן בנפח גבוה, Claude Haiku 5.5 ($0.10 למיליון טוקני קלט ו-$0.01 ב-Cache!), GPT-5 Mini ($0.25 לקלט) ו-Gemini 3.8 / 4 Flash (עם מקדם העברית היעיל ביותר ×1.78) מציעים עלות זעירה, בעוד Claude Sonnet 5.5 / Opus 5.5 ו-Gemini 4 Pro/Ultra מובילים בהנדסת תוכנה וניסוח.',
       },
     ];
     if (focusModel) {
@@ -188,8 +188,8 @@ function buildFaqs(focusModel, isHe) {
       a: 'Prompt Caching discounts repeated system prompts, tool schemas, and RAG context prefixes by 75% to 90% across Anthropic, Google Gemini, and OpenAI. Asynchronous Batch APIs cut standard input and output token rates by 50% for workloads tolerating up to 24-hour completion.',
     },
     {
-      q: 'Which LLM API offers the best price-to-performance ratio in 2026?',
-      a: 'For high-volume production workloads, Google Gemini 3.8 Flash ($0.15/1M input, 1M context) and OpenAI GPT-4.1 mini ($0.40/1M input) deliver exceptional throughput per dollar, while Claude Sonnet 4.5 and Gemini 3.5 Pro lead on autonomous software engineering and multi-file reasoning.',
+      q: 'Which LLM API offers the best price-to-performance ratio in late 2026?',
+      a: 'For high-volume production workloads, Claude Haiku 5.5 ($0.10/1M input, $0.01 cached), OpenAI GPT-5 Mini ($0.25/1M input), and DeepSeek V4 Pro ($0.30/1M input) deliver remarkable throughput per dollar, while Claude Sonnet 5.5 ($2/$10, 1M context), Gemini 4 Pro/Ultra (2M context), and GPT-5.4 lead frontier software engineering.',
     },
   ];
   if (focusModel) {
@@ -337,7 +337,7 @@ async function serveLlmPricingPage(req, res, isHe) {
         : `<strong>Answer-First Verdict (Updated ${esc(CATALOG_LAST_UPDATED)}):</strong> At 30,000 monthly API requests (2K input / 600 output tokens, 30% prompt cache hit), <strong>${esc(cheapest.name)}</strong> is the lowest-cost option at <span class="ttd-mono">$${cheapest.monthlyUsd.toFixed(2)}/mo</span>, while frontier coding & reasoning models range from <span class="ttd-mono">$75</span> to <span class="ttd-mono">$480/mo</span>.`);
 
   const modelOptionsHtml = LLM_PRICING_MODELS.map((m) => {
-    const selected = (focusModel && focusModel.slug === m.slug) || (!focusModel && m.slug === 'claude-sonnet-4-5') ? ' selected' : '';
+    const selected = (focusModel && focusModel.slug === m.slug) || (!focusModel && m.slug === 'claude-sonnet-5-5') ? ' selected' : '';
     return `<option value="${esc(m.slug)}"${selected}>${esc(m.name)} (${esc(m.provider)} · ×${m.hebrewMultiplier} HE)</option>`;
   }).join('');
 
@@ -640,7 +640,7 @@ async function serveLlmPricingPage(req, res, isHe) {
     <!-- Full SSR Comparison Table -->
     <section aria-labelledby="full-table-heading">
       <h2 id="full-table-heading" style="font-size:1.28rem;font-weight:800;margin-bottom:0.85rem;">
-        ${isHe ? 'טבלת השוואת מחירי API מלאה — כל 12 המודלים המובילים (2026)' : 'Complete 2026 LLM API Pricing & Context Window Table'}
+        ${isHe ? 'טבלת השוואת מחירי API מלאה — כל 14 המודלים המובילים (דצמבר 2026)' : 'Complete Dec 2026 LLM API Pricing & Context Window Table (14 Models)'}
       </h2>
       <div class="ttd-table-wrap">
         <table class="ttd-data-table">

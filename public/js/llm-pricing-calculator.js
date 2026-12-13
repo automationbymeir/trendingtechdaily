@@ -36,7 +36,7 @@
     cachePct: clampNum(params.get('cache'), 0, 95, 30),
     useBatch: params.get('batch') === '1',
     hebrewTax: params.get('heb') === '1' || (lang === 'he' && params.get('heb') !== '0'),
-    selectedTokenizerModel: focusSlug || 'claude-sonnet-4-5'
+    selectedTokenizerModel: focusSlug || 'claude-sonnet-5-5'
   };
 
   function clampNum(raw, min, max, fallback) {

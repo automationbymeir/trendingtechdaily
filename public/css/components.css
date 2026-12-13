@@ -1503,6 +1503,11 @@ ins.adsbygoogle[data-ad-status="unfilled"],
   line-height: 1.45;
 }
 
+.article-source-link span {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
 .article-source-link i {
   flex-shrink: 0;
   margin-top: 0.2rem;

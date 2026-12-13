@@ -131,6 +131,7 @@ async function loadArticle(info) {
           loadComments(serverArticle.id);
           loadRelatedArticles(serverArticle.category, serverArticle.id, isHe);
           loadSidebarTrending(isHe);
+          loadSidebarCategories(isHe);
           return;
         } else {
           renderArticle(serverArticle, isHe);
@@ -140,6 +141,7 @@ async function loadArticle(info) {
           loadComments(serverArticle.id);
           loadRelatedArticles(serverArticle.category, serverArticle.id, isHe);
           loadSidebarTrending(isHe);
+          loadSidebarCategories(isHe);
           return;
         }
       }
@@ -282,6 +284,7 @@ async function loadArticle(info) {
     loadComments(article.id);
     loadRelatedArticles(article.category, article.id, isHe);
     loadSidebarTrending(isHe);
+    loadSidebarCategories(isHe);
 
   } catch (error) {
     console.error('Error in loadArticle:', error);
@@ -1080,22 +1083,20 @@ async function loadRelatedArticles(category, currentArticleId, isHe) {
       count++;
 
       html += `
-        <div class="col-12 col-md-4 mb-3">
-          <article class="card h-100" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); overflow:hidden;">
-            <div style="position:relative; aspect-ratio:16/9; overflow:hidden; background:#000;">
-              <a href="${link}" style="display:block; width:100%; height:100%;">
-                <img src="${image}" alt="${title}" style="width:100%; height:100%; object-fit:cover;" loading="lazy" />
-              </a>
-              <span class="badge badge-ai" style="position:absolute; bottom:8px; inset-inline-start:8px;">${cat}</span>
-            </div>
-            <div class="card-body p-3">
-              <h4 style="font-family:var(--font-display); font-size:1.15rem; font-weight:800; line-height:1.2; margin-bottom:0.5rem;">
-                <a href="${link}" style="color:var(--text-main); text-decoration:none;">${title}</a>
-              </h4>
-              <span class="text-muted" style="font-size:0.75rem; font-family:var(--font-mono);">${author}</span>
-            </div>
-          </article>
-        </div>
+        <article class="card h-100" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); overflow:hidden;">
+          <div style="position:relative; width:100%; height:180px; overflow:hidden; background:#111319;">
+            <a href="${link}" style="display:block; width:100%; height:100%;">
+              <img src="${image}" alt="${title}" style="width:100%; height:100%; object-fit:cover; display:block;" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80';" />
+            </a>
+            <span class="badge badge-ai" style="position:absolute; bottom:8px; inset-inline-start:8px;">${cat}</span>
+          </div>
+          <div class="card-body p-3">
+            <h4 style="font-family:var(--font-heading); font-size:1.05rem; font-weight:800; line-height:1.35; margin-bottom:0.5rem;">
+              <a href="${link}" style="color:var(--text-main); text-decoration:none;">${title}</a>
+            </h4>
+            <span class="text-muted" style="font-size:0.75rem; font-family:var(--font-mono);">${author}</span>
+          </div>
+        </article>
       `;
     });
 
@@ -1110,44 +1111,76 @@ async function loadRelatedArticles(category, currentArticleId, isHe) {
   }
 }
 
-// Load sidebar trending articles
+// Load sidebar trending articles & categories
 async function loadSidebarTrending(isHe) {
-  const container = document.getElementById('sidebar-trending-list');
+  const container = document.getElementById('trending-articles-list') || document.getElementById('sidebar-trending-list');
   if (!container) return;
 
-  const firestoreDb = window.db || (typeof db !== 'undefined' ? db : null);
+  const firestoreDb = window.db || (typeof db !== 'undefined' ? db : null) || (typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore() : null);
   if (!firestoreDb) return;
 
   try {
     const targetCol = isHe ? 'he_articles' : 'articles';
-    const snap = await firestoreDb.collection(targetCol)
+    let snap = await firestoreDb.collection(targetCol)
       .orderBy('createdAt', 'desc')
       .limit(5)
       .get();
 
+    if (snap.empty) {
+      snap = await firestoreDb.collection(targetCol).limit(5).get();
+    }
     if (snap.empty) return;
 
     let html = '';
-    snap.forEach((doc, idx) => {
+    let idx = 0;
+    snap.forEach((doc) => {
       const d = doc.data();
+      if (d.published === false || idx >= 5) return;
+      idx++;
       const title = escapeHtmlAp(d.title) || (isHe ? 'ידיעה טכנולוגית' : 'Tech Story');
       const link = getArticleCleanUrl({ id: doc.id, slug: d.slug, category: d.category }, isHe);
-      const num = `0${idx + 1}`;
+      const num = `0${idx}`;
 
       html += `
-        <div class="d-flex align-items-start gap-2 mb-3 pb-2 border-bottom" style="border-color:var(--border-color) !important;">
-          <span style="font-family:var(--font-display); font-weight:900; font-size:1.35rem; color:var(--accent-red); line-height:1;">${num}</span>
-          <div>
-            <a href="${link}" style="color:var(--text-main); font-size:0.875rem; font-weight:600; text-decoration:none; line-height:1.3; display:block;">
-              ${title}
-            </a>
-          </div>
-        </div>
+        <li class="d-flex align-items-start gap-2 mb-2 pb-2 border-bottom" style="border-color:var(--border-color) !important;">
+          <span style="font-family:var(--font-mono); font-weight:800; font-size:1.05rem; color:var(--accent-red); line-height:1.2; flex-shrink:0;">${num}</span>
+          <a href="${link}" style="color:var(--text-main); font-size:0.875rem; font-weight:600; text-decoration:none; line-height:1.38; display:block;">
+            ${title}
+          </a>
+        </li>
       `;
     });
 
-    container.innerHTML = html;
+    if (html) container.innerHTML = html;
   } catch (e) {}
+}
+
+function loadSidebarCategories(isHe) {
+  const list = document.getElementById('categories-list');
+  if (!list) return;
+  const items = isHe
+    ? [
+        { name: 'בינה מלאכותית', href: '/he/ai', badge: 'AI', cls: 'badge-ai' },
+        { name: 'כלי פיתוח וקוד', href: '/he/dev', badge: 'DEV', cls: 'badge-dev' },
+        { name: 'מחשוב ושבבים', href: '/he/computing', badge: '2nm', cls: 'badge-chips' },
+        { name: 'סייבר ואבטחה', href: '/he/cybersecurity', badge: 'SEC', cls: 'badge-security' },
+        { name: 'שוק ההון ומניות', href: '/he/shuk-hon', badge: 'LIVE', cls: 'badge-purple' },
+      ]
+    : [
+        { name: 'Artificial Intelligence', href: '/ai', badge: 'AI', cls: 'badge-ai' },
+        { name: 'Developer Tools', href: '/dev', badge: 'DEV', cls: 'badge-dev' },
+        { name: 'Computing & Silicon', href: '/computing', badge: '2nm', cls: 'badge-chips' },
+        { name: 'Cybersecurity', href: '/cybersecurity', badge: 'SEC', cls: 'badge-security' },
+        { name: 'Tech Equities', href: '/stock-data', badge: 'LIVE', cls: 'badge-purple' },
+      ];
+  list.innerHTML = items.map(it => `
+    <li>
+      <a href="${it.href}" class="d-flex justify-content-between align-items-center py-1" style="text-decoration:none;">
+        <span class="text-main fw-semibold" style="font-size:0.875rem;">${it.name}</span>
+        <span class="badge ${it.cls}">${it.badge}</span>
+      </a>
+    </li>
+  `).join('');
 }
 
 // Fallback Article
@@ -1193,5 +1226,7 @@ The artificial intelligence landscape is witnessing an architectural paradigm sh
 
 // Auto-run on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
+  const isHe = window.location.pathname.startsWith('/he') || document.documentElement.getAttribute('dir') === 'rtl';
+  loadSidebarCategories(isHe);
   loadArticle(articleInfo);
 });

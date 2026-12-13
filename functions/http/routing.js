@@ -200,7 +200,7 @@ function renderAnalystTakeawayCardHtml(takeaway, isHe) {
         </div>
         <i class="bi bi-cpu social-quote-platform-icon" aria-hidden="true"></i>
       </div>
-      <div class="social-quote-body">${quote}</div>
+      <div class="social-quote-body" dir="auto">${quote}</div>
     </aside>`;
 }
 

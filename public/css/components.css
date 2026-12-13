@@ -915,9 +915,10 @@ footer .google-auto-placed {
   margin-block: 20px;
 }
 
-/* Auto-collapse unfilled ad slots completely without CLS */
+/* Auto-collapse unfilled or unconsented ad slots completely without empty boxes or CLS */
 ins.adsbygoogle[data-ad-status="unfilled"],
-.ad-unit:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+.ad-unit:has(ins.adsbygoogle[data-ad-status="unfilled"]),
+.ad-unit:has(ins.adsbygoogle:empty:not([data-ad-status="filled"])) {
   display: none !important;
 }
 
@@ -961,6 +962,64 @@ ins.adsbygoogle[data-ad-status="unfilled"],
 
 .article-social-quote:hover {
   transform: translateY(-2px);
+}
+
+/* Base shared layout for ALL .article-social-quote cards (including Analyst Desk Takeaway) */
+.article-social-quote .social-quote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.article-social-quote .social-quote-avatar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.article-social-quote .social-quote-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-family: var(--font-mono, monospace);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.article-social-quote .social-quote-author-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.article-social-quote .social-quote-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #f1f5f9;
+}
+
+.article-social-quote .social-quote-handle {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.article-social-quote .social-quote-platform-icon {
+  font-size: 1.25rem;
+  color: var(--accent-red, #E63946);
+  flex-shrink: 0;
+}
+
+.article-social-quote .social-quote-body {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  unicode-bidi: plaintext;
 }
 
 /* 1. X (Twitter) Authentic Card Design */
@@ -1435,9 +1494,18 @@ ins.adsbygoogle[data-ad-status="unfilled"],
   text-decoration: none;
   font-weight: 600;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  word-break: break-word;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.45;
+}
+
+.article-source-link i {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
 }
 
 .article-source-link:hover {
@@ -1453,6 +1521,132 @@ ins.adsbygoogle[data-ad-status="unfilled"],
   border-radius: 4px;
   color: var(--text-secondary, #9DA6B8);
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   MOBILE ARTICLE RESPONSIVENESS & READABILITY (LTR + HEBREW RTL)
+   ========================================================================== */
+.article-content-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.article-main-heading {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+html[dir="rtl"] .article-main-heading {
+  font-family: 'Rubik', var(--font-heading), sans-serif !important;
+  line-height: 1.24 !important;
+}
+
+.article-body-content {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.article-body-content p {
+  margin-bottom: 1.25rem;
+  color: var(--text-main);
+}
+
+.article-body-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  background: #0d1117;
+  border: 1px solid var(--border-color);
+  margin-block: 1.25rem;
+}
+
+.article-body-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-block: 1.25rem;
+}
+
+.article-body-content img,
+.article-body-content iframe,
+.article-body-content video {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .article-main-heading {
+    font-size: clamp(1.55rem, 6.2vw, 2.05rem) !important;
+    line-height: 1.22 !important;
+  }
+
+  html[dir="rtl"] .article-main-heading {
+    font-size: clamp(1.5rem, 6vw, 1.95rem) !important;
+    line-height: 1.28 !important;
+  }
+
+  .article-standfirst {
+    font-size: 1.02rem !important;
+    line-height: 1.58 !important;
+  }
+
+  .article-body-content {
+    font-size: 1.02rem !important;
+    line-height: 1.75 !important;
+  }
+
+  .article-featured-media img {
+    aspect-ratio: 16 / 9;
+    max-height: 260px !important;
+  }
+
+  .article-featured-media figcaption {
+    font-size: 0.72rem !important;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .article-social-quote {
+    padding: 14px 15px !important;
+    margin-block: 1.25rem !important;
+  }
+
+  .article-sources-card {
+    padding: 15px 14px;
+    margin-block: 20px;
+  }
+
+  .article-sources-header {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+  }
+
+  .article-source-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .article-source-publisher {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .telegram-cta-card {
+    padding: 1.1rem !important;
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .telegram-cta-card > a.btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 

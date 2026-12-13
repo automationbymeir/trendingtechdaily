@@ -667,7 +667,7 @@ html[dir="rtl"] .mobile-nav-drawer.open {
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-color);
   padding-top: var(--space-2xl);
-  padding-bottom: var(--space-xl);
+  padding-bottom: calc(var(--space-xl) + 88px);
   margin-top: auto;
 }
 
@@ -771,9 +771,15 @@ html[dir="rtl"] .mobile-nav-drawer.open {
   width: 100%;
 }
 
+.feed-main-col,
+.feed-sidebar-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (max-width: 991px) {
   .feed-sidebar-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 }

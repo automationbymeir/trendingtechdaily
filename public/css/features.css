@@ -494,3 +494,19 @@ html[dir="rtl"] .ai-copilot-drawer.open {
 .ai-floating-trigger:hover {
   transform: scale(1.05);
 }
+
+@media (max-width: 640px) {
+  .ai-floating-trigger {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+    bottom: 74px;
+    inset-inline-end: 12px;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+  .ai-floating-trigger span {
+    display: none;
+  }
+}

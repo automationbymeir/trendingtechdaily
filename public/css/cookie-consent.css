@@ -131,19 +131,30 @@
   #cookie-consent-banner {
     flex-direction: column;
     align-items: stretch;
-    padding: 1.15rem 1.25rem;
-    gap: 1rem;
+    padding: 0.85rem 1rem;
+    gap: 0.65rem;
+    max-height: 42vh;
+    overflow-y: auto;
+  }
+
+  #cookie-consent-banner .cookie-text {
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+    line-height: 1.45;
   }
 
   #cookie-consent-banner .cookie-actions {
     justify-content: stretch;
+    gap: 0.5rem;
   }
 
   #cookie-btn-accept,
   #cookie-btn-necessary {
     flex: 1;
     min-width: 0;
-    padding: 0.65rem 1rem;
+    min-height: 38px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
   }
 }
 

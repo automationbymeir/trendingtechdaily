@@ -785,7 +785,7 @@ exports.handleHeHomepage = onRequest({
 const { handleEnHomepage } = require('./http/enHomeRouting');
 exports.handleEnHomepage = onRequest({
   region: 'us-central1',
-  memory: '256MiB',
+  memory: '512MiB',
   maxInstances: 10,
 }, handleEnHomepage);
 

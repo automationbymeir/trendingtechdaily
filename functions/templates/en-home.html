@@ -361,6 +361,11 @@
         <li><a class="subnav-link" href="/chips">Silicon &amp; Foundries</a></li>
         <li><a class="subnav-link" href="/cybersecurity">Cybersecurity</a></li>
         <li><a class="subnav-link" href="/ai-tools">AI Tools</a></li>
+        <li><a class="subnav-link" href="/tools/llm-pricing-calculator">LLM Cost Calculator</a></li>
+        <li><a class="subnav-link" href="/tools/vram-calculator">VRAM Calculator</a></li>
+        <li><a class="subnav-link" href="/benchmarks">Benchmarks</a></li>
+        <li><a class="subnav-link" href="/mcp-servers">MCP Servers</a></li>
+        <li><a class="subnav-link" href="/status">AI Status</a></li>
         <li><a class="subnav-link" href="https://t.me/+S6EM_ZmX9sAzNzU0" target="_blank" rel="noopener" style="background:#0B6FA4; color:#fff !important; font-weight:800; border-radius:4px; padding:0.2rem 0.65rem; display:inline-flex; align-items:center; gap:4px;"><i class="bi bi-telegram"></i> <span>Live Telegram</span></a></li>
       </ul>
     </div>
@@ -399,6 +404,11 @@
         <a class="drawer-nav-link" href="/podcasts">Podcasts</a>
         <a class="drawer-nav-link" href="/design-systems">Design Systems Decoded</a>
         <a class="drawer-nav-link" href="/ai-tools">AI Tools Directory</a>
+        <a class="drawer-nav-link" href="/tools/llm-pricing-calculator">LLM Cost Calculator</a>
+        <a class="drawer-nav-link" href="/tools/vram-calculator">Local LLM VRAM Calculator</a>
+        <a class="drawer-nav-link" href="/benchmarks">LLM Benchmarks Leaderboard</a>
+        <a class="drawer-nav-link" href="/mcp-servers">MCP Servers &amp; Config Builder</a>
+        <a class="drawer-nav-link" href="/status">Live AI Status Radar</a>
       </div>
     </div>
 
@@ -605,62 +615,107 @@
       </div>
     </section>
 
-    <!-- INTELLIGENCE HUBS & CATALOGS BENTO ROW -->
-    <section class="container mb-5" aria-label="Intelligence Hubs">
+    <!-- INTERACTIVE AI TOOLS & LIVE INTELLIGENCE HUBS BENTO GRID -->
+    <section class="container mb-5" aria-label="Interactive AI Tools and Live Data Hubs">
       <div class="section-header-row">
-        <h2 class="section-title"><span class="indicator-dot"></span> Intelligence Catalogs &amp; Tools</h2>
-        <a href="/ai-tools" class="section-view-all">Browse All Catalogs →</a>
+        <h2 class="section-title"><span class="indicator-dot"></span> Interactive AI Calculators &amp; Live Data Hubs</h2>
+        <a href="/ai-tools/guide" class="section-view-all">2026 AI Stack Blueprint →</a>
       </div>
 
       <div class="ai-tools-grid" id="bento-intelligence-grid">
-        <div class="ai-tool-card" id="bento-ai-tool-card">
+        <!-- 1. LLM API Pricing & Multilingual Token Tax Calculator -->
+        <div class="ai-tool-card" onclick="window.location.href='/tools/llm-pricing-calculator'" style="cursor:pointer;">
           <div>
             <div class="ai-tool-header">
-              <div class="ai-tool-icon" id="bento-ai-icon">✨</div>
-              <span class="ai-tool-pricing" id="bento-ai-pricing">Freemium</span>
+              <div class="ai-tool-icon" style="color:#ff5a63;"><i class="bi bi-calculator-fill" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing" style="color:#ff7b82; background:rgba(229,9,20,0.14);">LIVE · USD &amp; ILS</span>
             </div>
-            <h3 class="ai-tool-title" id="bento-ai-title">AI Tools Directory</h3>
-            <p class="ai-tool-desc" id="bento-ai-desc">Curated developer AI assistants, autonomous coding agents, inference platforms, and head-to-head comparisons.</p>
+            <h3 class="ai-tool-title">LLM API Cost &amp; Token Tax Calculator</h3>
+            <p class="ai-tool-desc">Simulate monthly production API budgets across Claude 5.5, Gemini 4 &amp; GPT-5.4 with Prompt Caching, Batch 50% off, and live prompt tokenization.</p>
           </div>
           <div class="ai-tool-footer">
-            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-ai-cat">Reasoning · Agents</span>
-            <a class="btn btn-outline btn-sm" id="bento-ai-link" href="/ai-tools">Explore Directory</a>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 Models · Cache &amp; Batch</span>
+            <a class="btn btn-outline btn-sm" href="/tools/llm-pricing-calculator">Open Calculator</a>
           </div>
         </div>
 
-        <div class="ds-card" id="bento-ds-card">
+        <!-- 2. Live LLM Benchmarks & Hebrew/RTL Index -->
+        <div class="ai-tool-card" onclick="window.location.href='/benchmarks'" style="cursor:pointer;">
           <div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge badge-dev" id="bento-ds-badge">Design System</span>
-              <i class="bi bi-box-seam text-primary"></i>
+            <div class="ai-tool-header">
+              <div class="ai-tool-icon" style="color:#fbbf24;"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing" style="color:#4ade80; background:rgba(34,197,94,0.14);">DEC 2026 DATASET</span>
             </div>
-            <h3 class="ai-tool-title" id="bento-ds-title">NewsKit (News Corp)</h3>
-            <p class="ai-tool-desc" id="bento-ds-desc">The open-source design system powering WSJ, The Times, and The Sun with multi-brand theme token orchestration.</p>
-            <div class="ds-swatches-row" id="bento-ds-swatches">
-              <span class="ds-swatch-dot" style="background:#090A0E;"></span>
-              <span class="ds-swatch-dot" style="background:#E63946;"></span>
-              <span class="ds-swatch-dot" style="background:#10B981;"></span>
-              <span class="ds-swatch-dot" style="background:#F4F6F9;"></span>
-            </div>
+            <h3 class="ai-tool-title">LLM Benchmarks &amp; Pareto Value Index</h3>
+            <p class="ai-tool-desc">Side-by-side ranking of Claude Opus 5.5, Gemini 4 Ultra &amp; GPT-5.4 across SWE-bench coding, GPQA math, MCP tool calling &amp; Multilingual/RTL precision.</p>
           </div>
           <div class="ai-tool-footer">
-            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-ds-framework">React · Tokens Studio</span>
-            <a class="btn btn-outline btn-sm" id="bento-ds-link" href="/design-systems">Read Review</a>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">SWE-bench · GPQA · Pareto</span>
+            <a class="btn btn-outline btn-sm" href="/benchmarks">View Leaderboard</a>
           </div>
         </div>
 
-        <div class="ai-tool-card" id="bento-market-card">
+        <!-- 3. Live AI & Cloud Infrastructure Status Radar -->
+        <div class="ai-tool-card" onclick="window.location.href='/status'" style="cursor:pointer;">
           <div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge badge-chips">Market Watch</span>
-              <i class="bi bi-graph-up text-warning"></i>
+            <div class="ai-tool-header">
+              <div class="ai-tool-icon" style="color:#4ade80;"><i class="bi bi-broadcast-pin" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing" id="bento-live-status-badge" style="color:#4ade80; background:rgba(34,197,94,0.14);">● LIVE · 5-MIN PROBE</span>
             </div>
-            <h3 class="ai-tool-title" id="bento-market-title">Tech Leaders Watchlist</h3>
-            <p class="ai-tool-desc" id="bento-market-desc">Interactive TradingView market board tracking tech equities, semiconductor foundries, and digital assets.</p>
+            <h3 class="ai-tool-title">Live AI &amp; Cloud Outage Status Radar</h3>
+            <p class="ai-tool-desc">Real-time health, latency in milliseconds, active incidents, and working fallback alternatives across ChatGPT, Claude, Gemini, Cursor &amp; Cloudflare.</p>
           </div>
           <div class="ai-tool-footer">
-            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-market-count">48 Equities</span>
-            <a class="btn btn-outline btn-sm" href="/stock-data">Open Board</a>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-live-status-meta">8 Platforms Monitored Live</span>
+            <a class="btn btn-outline btn-sm" href="/status">Check Status</a>
+          </div>
+        </div>
+
+        <!-- 4. Local LLM Hardware & VRAM Simulator -->
+        <div class="ai-tool-card" onclick="window.location.href='/tools/vram-calculator'" style="cursor:pointer;">
+          <div>
+            <div class="ai-tool-header">
+              <div class="ai-tool-icon" style="color:#38bdf8;"><i class="bi bi-gpu-card" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing">Ollama · GPU &amp; Mac M4</span>
+            </div>
+            <h3 class="ai-tool-title">Local LLM Hardware &amp; VRAM Simulator</h3>
+            <p class="ai-tool-desc">Calculate exact weights + KV cache memory footprint and estimated tokens/sec for Gemma 4 27B, Qwen 4 MoE, DeepSeek-V4 &amp; Llama 4 on your rig.</p>
+          </div>
+          <div class="ai-tool-footer">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">15 Hardware Profiles · tok/s</span>
+            <a class="btn btn-outline btn-sm" href="/tools/vram-calculator">Will It Run?</a>
+          </div>
+        </div>
+
+        <!-- 5. Verified MCP Servers & 1-Click JSON Config Builder -->
+        <div class="ai-tool-card" onclick="window.location.href='/mcp-servers'" style="cursor:pointer;">
+          <div>
+            <div class="ai-tool-header">
+              <div class="ai-tool-icon" style="color:#a855f7;"><i class="bi bi-plug-fill" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing">Cursor · VS Code · Claude</span>
+            </div>
+            <h3 class="ai-tool-title">Verified MCP Servers &amp; JSON Builder</h3>
+            <p class="ai-tool-desc">Pick official Model Context Protocol servers (GitHub, Cloudflare, Firebase, Figma &amp; TrendingTech Daily) and generate a ready-to-paste config file.</p>
+          </div>
+          <div class="ai-tool-footer">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 Official Servers · 1-Click</span>
+            <a class="btn btn-outline btn-sm" href="/mcp-servers">Build Config</a>
+          </div>
+        </div>
+
+        <!-- 6. 30-Second AI Stack Guide & 100-Tool Directory -->
+        <div class="ai-tool-card" onclick="window.location.href='/ai-tools/guide'" style="cursor:pointer;">
+          <div>
+            <div class="ai-tool-header">
+              <div class="ai-tool-icon" style="color:#f97316;"><i class="bi bi-compass-fill" aria-hidden="true"></i></div>
+              <span class="ai-tool-pricing">30-SEC STACK WIZARD</span>
+            </div>
+            <h3 class="ai-tool-title">2026 AI Stack Guide &amp; 100-Tool Directory</h3>
+            <p class="ai-tool-desc">Interactive recommender matching your workload and privacy posture to the optimal model, coding IDE, and MCP stack—plus our 100-tool catalog.</p>
+          </div>
+          <div class="ai-tool-footer">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">2026 Blueprint + 100 Tools</span>
+            <a class="btn btn-outline btn-sm" href="/ai-tools/guide">Launch Wizard</a>
           </div>
         </div>
       </div>
@@ -934,10 +989,10 @@
   <!-- Scripts -->
   <script src="/js/config.js?v=20261207_1"></script>
   <script src="/js/auth.js?v=20261207_1"></script>
-  <script src="/js/nav-loader.js?v=20261213_1"></script>
+  <script src="/js/nav-loader.js?v=20261214_3"></script>
   <script src="/js/app-base.js?v=20261207_1"></script>
-  <script src="/js/webmcp.js?v=20261207_1"></script>
-  <script src="/js/index-main.js?v=20261207_1"></script>
+  <script src="/js/webmcp.js?v=20261214_3"></script>
+  <script src="/js/index-main.js?v=20261214_3"></script>
   <script src="/js/ai-agent.js?v=20261207_1"></script>
 </body>
 </html>

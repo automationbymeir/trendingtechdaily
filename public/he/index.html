@@ -291,67 +291,109 @@
   </section>
 
   <!-- ========================================================================
-       INTELLIGENCE HUBS BENTO ROW (HEBREW)
+       INTERACTIVE AI TOOLS & LIVE INTELLIGENCE HUBS BENTO GRID (HEBREW)
        ======================================================================== -->
-  <section class="container mb-5" aria-label="מרכזי ידע וכלים">
+  <section class="container mb-5" aria-label="כלים אינטראקטיביים ומרכזי דאטה">
     <div class="section-header-row">
-      <h2 class="section-title"><span class="indicator-dot"></span> מרכזי ידע וכלים</h2>
-      <a href="/he/ai-tools.html" class="section-view-all">לכל המדריכים ←</a>
+      <h2 class="section-title"><span class="indicator-dot"></span> כלים אינטראקטיביים, מחשבונים ולוחות דאטה</h2>
+      <a href="/he/ai-tools/guide" class="section-view-all">למדריך ה-AI המלא ←</a>
     </div>
 
     <div class="ai-tools-grid" id="bento-intelligence-grid">
-      
-      <!-- AI Tool Card -->
-      <div class="ai-tool-card" id="bento-ai-tool-card">
+
+      <!-- 1. LLM API Pricing & Hebrew Token Tax Calculator -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/tools/llm-pricing-calculator'" style="cursor:pointer;">
         <div>
           <div class="ai-tool-header">
-            <div class="ai-tool-icon" id="bento-ai-icon">✨</div>
-            <span class="ai-tool-pricing" id="bento-ai-pricing">חינם / פרימיום</span>
+            <div class="ai-tool-icon" style="color:#ff5a63;"><i class="bi bi-calculator-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" style="color:#ff7b82; background:rgba(229,9,20,0.14);">מחשבון חי · ₪ / $</span>
           </div>
-          <h3 class="ai-tool-title" id="bento-ai-title">Claude 3.7 Sonnet</h3>
-          <p class="ai-tool-desc" id="bento-ai-desc">מודל ההסקה ההיברידי של Anthropic המשלב מענה מיידי עם תהליך חשיבה מעמיק ומאומת.</p>
+          <h3 class="ai-tool-title">מחשבון עלויות LLM ו"מס הטוקנים בעברית"</h3>
+          <p class="ai-tool-desc">השוו תקציב API חודשי ב-₪ וב-$ עבור Claude 5.5, Gemini 4 ו-GPT-5.4 כולל Prompt Caching ובודק טוקנים חי בעברית.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-ai-rating">ציון: 9.9/10</span>
-          <a class="btn btn-outline btn-sm" id="bento-ai-link" href="/he/ai-tools.html">למפרט המלא</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 מודלים · Cache &amp; Batch</span>
+          <a class="btn btn-outline btn-sm" href="/he/tools/llm-pricing-calculator">פתח מחשבון</a>
         </div>
       </div>
 
-      <!-- Design System Card -->
-      <div class="ds-card" id="bento-ds-card">
+      <!-- 2. Live LLM Benchmarks & Hebrew/RTL Index -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/benchmarks'" style="cursor:pointer;">
         <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge badge-dev" id="bento-ds-badge">Design System</span>
-            <i class="bi bi-box-seam text-primary"></i>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#fbbf24;"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" style="color:#4ade80; background:rgba(34,197,94,0.14);">דאטה מקורי · דצמבר 2026</span>
           </div>
-          <h3 class="ai-tool-title" id="bento-ds-title">NewsKit (News Corp)</h3>
-          <p class="ai-tool-desc" id="bento-ds-desc">מערכת העיצוב הפתוחה המפעילה את ה-WSJ, הטיימס והסאן עם סנכרון משתני מותג.</p>
-          <div class="ds-swatches-row" id="bento-ds-swatches">
-            <span class="ds-swatch-dot" style="background:#090A0E;"></span>
-            <span class="ds-swatch-dot" style="background:#E63946;"></span>
-            <span class="ds-swatch-dot" style="background:#10B981;"></span>
-            <span class="ds-swatch-dot" style="background:#F4F6F9;"></span>
-          </div>
+          <h3 class="ai-tool-title">לוח Benchmarks ו"מדד העברית הרשמי"</h3>
+          <p class="ai-tool-desc">דירוג מספרי של Claude Opus 5.5, Gemini 4 Ultra ו-GPT-5.4 בקוד (SWE-bench), מתמטיקה (GPQA), עברית ועלות-תועלת.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-ds-framework">React · Tokens Studio</span>
-          <a class="btn btn-outline btn-sm" id="bento-ds-link" href="/he/design-systems.html">קרא ניתוח</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">מדד העברית 0–100 · Pareto</span>
+          <a class="btn btn-outline btn-sm" href="/he/benchmarks">ללוח הדירוג</a>
         </div>
       </div>
 
-      <!-- Stock Wishlist Card -->
-      <div class="ai-tool-card" id="bento-market-card">
+      <!-- 3. Live AI & Cloud Infrastructure Status Radar -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/status'" style="cursor:pointer;">
         <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge badge-chips">שוק ההון</span>
-            <i class="bi bi-graph-up text-warning"></i>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#4ade80;"><i class="bi bi-broadcast-pin" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing" id="bento-live-status-badge" style="color:#4ade80; background:rgba(34,197,94,0.14);">● LIVE · כל 5 דקות</span>
           </div>
-          <h3 class="ai-tool-title" id="bento-market-title">רשימת מניות טכנולוגיה</h3>
-          <p class="ai-tool-desc" id="bento-market-desc">מעקב אוטומטי אחר שינויי שערים, מכפילי רווח והכנסות של ענקיות השבבים והבינה המלאכותית.</p>
+          <h3 class="ai-tool-title">מוניטור סטטוס ותקלות AI בזמן אמת</h3>
+          <p class="ai-tool-desc">בדיקה חיה של ChatGPT, Claude, Gemini, Cursor, Copilot ו-Cloudflare — זמני תגובה ב-ms, דיווחי קהילה וחלופות פעילות.</p>
         </div>
         <div class="ai-tool-footer">
-          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-market-count">48 ניירות ערך</span>
-          <a class="btn btn-outline btn-sm" href="/he/shuk-hon.html">פתח לוח מניות</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);" id="bento-live-status-meta">8 פלטפורמות בניטור חי</span>
+          <a class="btn btn-outline btn-sm" href="/he/status">בדוק סטטוס</a>
+        </div>
+      </div>
+
+      <!-- 4. Local LLM Hardware & VRAM Simulator -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/tools/vram-calculator'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#38bdf8;"><i class="bi bi-gpu-card" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">Ollama · RTX &amp; Mac M4</span>
+          </div>
+          <h3 class="ai-tool-title">מחשבון חומרה ו-VRAM ל-AI מקומי</h3>
+          <p class="ai-tool-desc">בדקו אילו מודלי קוד פתוח (Gemma 4 27B, Qwen 4 MoE, DeepSeek-V4, Llama 4) ירוצו חלק על ה-Mac או ה-GPU שלכם.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">15 פרופילי חומרה · tok/s</span>
+          <a class="btn btn-outline btn-sm" href="/he/tools/vram-calculator">בדוק תאימות</a>
+        </div>
+      </div>
+
+      <!-- 5. Official MCP Servers Directory & JSON Config Builder -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/mcp-servers'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#a855f7;"><i class="bi bi-plug-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">Cursor · VS Code · Claude</span>
+          </div>
+          <h3 class="ai-tool-title">ספריית שרתי MCP ומחולל קובץ JSON</h3>
+          <p class="ai-tool-desc">סמנו שרתי MCP רשמיים (GitHub, Cloudflare, Firebase, Figma ו-TrendingTech Daily) והעתיקו קובץ קונפיגורציה מוכן בלחיצה.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">14 שרתים רשמיים · 1-Click</span>
+          <a class="btn btn-outline btn-sm" href="/he/mcp-servers">בנה קובץ JSON</a>
+        </div>
+      </div>
+
+      <!-- 6. 30-Second AI Stack Guide & 100-Tool Directory -->
+      <div class="ai-tool-card" onclick="window.location.href='/he/ai-tools/guide'" style="cursor:pointer;">
+        <div>
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="color:#f97316;"><i class="bi bi-compass-fill" aria-hidden="true"></i></div>
+            <span class="ai-tool-pricing">אשף החלטה ב-30 שניות</span>
+          </div>
+          <h3 class="ai-tool-title">המדריך המעשי לסטאק AI ומאגר הכלים</h3>
+          <p class="ai-tool-desc">אשף אינטראקטיבי שמתאים לכם ב-30 שניות את המודל, עורך הקוד ושרתי ה-MCP המדויקים למשימה ולתקציב — פלוס מאגר 100 כלים.</p>
+        </div>
+        <div class="ai-tool-footer">
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">מהדורת 2026 + 100 כלים</span>
+          <a class="btn btn-outline btn-sm" href="/he/ai-tools/guide">פתח את האשף</a>
         </div>
       </div>
 
@@ -471,9 +513,9 @@
   <!-- Scripts -->
   <script src="/js/config.js?v=20260829_v15"></script>
   <script src="/js/auth.js?v=20260829_v15"></script>
-  <script src="/js/nav-loader.js?v=20261213_1"></script>
+  <script src="/js/nav-loader.js?v=20261214_3"></script>
   <script src="/js/app-base.js?v=20260829_v15"></script>
-  <script src="/js/index-main.js?v=20260829_v15"></script>
+  <script src="/js/index-main.js?v=20261214_3"></script>
   <script src="/js/ai-agent.js?v=20260829_v15"></script>
   <script src="/js/webmcp.js"></script>
 </body>

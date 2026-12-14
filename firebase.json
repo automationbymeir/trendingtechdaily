@@ -105,7 +105,7 @@
         ]
       },
       {
-        "source": "/.well-known/mcp-registry-auth",
+        "source": "/.well-known/@(mcp-registry-auth|mcptry-verify.txt)",
         "headers": [
           {
             "key": "Content-Type",

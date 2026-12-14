@@ -347,6 +347,13 @@
         }
       },
       {
+        "source": "/news-sitemap.xml",
+        "run": {
+          "serviceId": "servesitemap",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/api/**",
         "run": {
           "serviceId": "api",

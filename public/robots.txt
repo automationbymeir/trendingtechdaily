@@ -31,4 +31,5 @@ User-agent: Perplexity-User
 Allow: /
 
 Sitemap: https://www.trendingtechdaily.com/sitemap.xml
+Sitemap: https://www.trendingtechdaily.com/news-sitemap.xml
 schemamap: https://www.trendingtechdaily.com/schemamap.xml

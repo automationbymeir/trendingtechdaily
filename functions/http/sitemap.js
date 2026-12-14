@@ -62,9 +62,105 @@ function toIsoDate(val) {
 }
 
 /**
- * Generates and serves canonical XML sitemap at /sitemap.xml
+ * Generates and serves Google News XML sitemap at /news-sitemap.xml
+ * (Articles published within the last 48 hours in English and Hebrew).
  */
-async function serveSitemap(_req, res) {
+async function serveNewsSitemap(_req, res) {
+  try {
+    const baseUrl = "https://www.trendingtechdaily.com";
+    const cutoffMs = Date.now() - 48 * 60 * 60 * 1000;
+
+    const [sectionsSnapshot, heSectionsSnapshot, articlesSnap, heArticlesSnap] = await Promise.all([
+      db.collection("sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
+      db.collection("he_sections").where("active", "==", true).select("slug").get().catch(() => ({ forEach: () => {} })),
+      db.collection("articles").where("published", "==", true).orderBy("createdAt", "desc").select("title", "slug", "category", "section", "language", "isHebrew", "publishedAt", "createdAt").limit(250).get(),
+      db.collection("he_articles").where("published", "==", true).orderBy("createdAt", "desc").select("title", "slug", "category", "section", "publishedAt", "createdAt").limit(250).get().catch(() => ({ forEach: () => {} })),
+    ]);
+
+    const sectionMap = {};
+    sectionsSnapshot.forEach((doc) => {
+      const slug = getSafe(() => doc.data().slug, "");
+      if (slug) sectionMap[doc.id] = slug;
+    });
+    const heSectionMap = {};
+    heSectionsSnapshot.forEach((doc) => {
+      const slug = getSafe(() => doc.data().slug, "");
+      if (slug) heSectionMap[doc.id] = slug;
+    });
+
+    const candidates = [];
+    const collectItem = (doc, forceHe = false) => {
+      const data = doc.data() || {};
+      const title = String(data.title || "").trim();
+      const slug = String(data.slug || doc.id || "").trim();
+      if (!title || !slug) return;
+      const isHe = forceHe || data.language === "he" || data.language === "iw" || data.isHebrew === true;
+      const pubIso = toIsoDate(data.publishedAt) || toIsoDate(data.createdAt);
+      if (!pubIso) return;
+      const pubMs = new Date(pubIso).getTime();
+      const catSlug = resolveSectionSlug(data.category || data.section, isHe ? heSectionMap : sectionMap);
+      const loc = isHe ? `${baseUrl}/he/${catSlug}/${slug}` : `${baseUrl}/${catSlug}/${slug}`;
+      candidates.push({
+        loc,
+        title,
+        lang: isHe ? "he" : "en",
+        pubIso,
+        pubMs,
+      });
+    };
+
+    articlesSnap.forEach((doc) => collectItem(doc, false));
+    heArticlesSnap.forEach((doc) => collectItem(doc, true));
+
+    candidates.sort((a, b) => b.pubMs - a.pubMs);
+
+    const seen = new Set();
+    const deduped = [];
+    for (const item of candidates) {
+      if (seen.has(item.loc)) continue;
+      seen.add(item.loc);
+      deduped.push(item);
+    }
+
+    let freshItems = deduped.filter((item) => item.pubMs >= cutoffMs).slice(0, 1000);
+    if (freshItems.length === 0) {
+      freshItems = deduped.slice(0, 10);
+    }
+
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n';
+    for (const item of freshItems) {
+      xml += "  <url>\n";
+      xml += `    <loc>${xmlEscape(item.loc)}</loc>\n`;
+      xml += "    <news:news>\n";
+      xml += "      <news:publication>\n";
+      xml += "        <news:name>TrendingTech Daily</news:name>\n";
+      xml += `        <news:language>${item.lang}</news:language>\n`;
+      xml += "      </news:publication>\n";
+      xml += `      <news:publication_date>${xmlEscape(item.pubIso)}</news:publication_date>\n`;
+      xml += `      <news:title>${xmlEscape(item.title)}</news:title>\n`;
+      xml += "    </news:news>\n";
+      xml += "  </url>\n";
+    }
+    xml += "</urlset>";
+
+    res.set("Content-Type", "application/xml; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+    return res.status(200).send(xml);
+  } catch (error) {
+    logger.error("Error generating news sitemap:", error);
+    return res.status(500).send("Error generating news sitemap.");
+  }
+}
+
+/**
+ * Generates and serves canonical XML sitemap at /sitemap.xml (or delegates /news-sitemap.xml)
+ */
+async function serveSitemap(req, res) {
+  const reqPath = String((req && (req.path || req.originalUrl || req.url)) || "").toLowerCase();
+  if (reqPath.includes("news-sitemap")) {
+    return serveNewsSitemap(req, res);
+  }
   try {
     const baseUrl = "https://www.trendingtechdaily.com";
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -308,4 +404,4 @@ async function serveSitemap(_req, res) {
   }
 }
 
-module.exports = { serveSitemap };
+module.exports = { serveSitemap, serveNewsSitemap };

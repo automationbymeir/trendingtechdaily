@@ -25,6 +25,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger, db } = require('./config');
 const { loadGeminiSDK, createGeminiClient, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('./utils');
 const { resolveEditorialArticleImage } = require('./services/editorialImageService');
+const { submitArticleToIndexNow } = require('./services/indexNowService');
 const admin = require('firebase-admin');
 
 const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -564,6 +565,9 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
         dispatchedAt: admin.firestore.FieldValue.serverTimestamp()
       });
     }
+
+    // Notify Bing / ChatGPT Search / IndexNow engines immediately (non-blocking)
+    await submitArticleToIndexNow(articleData, docRef.id, isHe);
 
     return { success: true, channel: targetChannel, messageId: result.messageId, pollId: pollResult?.pollId };
   } catch (err) {

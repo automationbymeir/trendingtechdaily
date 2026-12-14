@@ -51,6 +51,8 @@ describe('http/routing.handleArticleRouting & enHomeRouting', () => {
     expect(res.text).toContain('"@type": "NewsArticle"');
     expect(res.text).toContain('"@type":"BreadcrumbList"');
     expect(res.text).toContain('"@type":"FAQPage"');
+    expect(res.text).toContain('Related Interactive Tools & Benchmarks');
+    expect(res.text).toContain('/tools/vram-calculator');
   });
 
   test('301-redirects legacy Firestore section ID or wrong category path to canonical article path', async () => {
@@ -119,5 +121,38 @@ describe('http/routing.handleArticleRouting & enHomeRouting', () => {
     expect(htmlRes.headers['content-type']).toContain('text/html');
     expect(htmlRes.headers['vary']).toContain('Accept');
     expect(htmlRes.text).toContain('<h1');
+  });
+
+  test('serveSitemap generates valid Google News XML sitemap on /news-sitemap.xml', async () => {
+    const freshDoc = {
+      id: 'news-1',
+      data: () => ({
+        title: 'Fresh Silicon Breakthrough Today',
+        slug: 'fresh-silicon-breakthrough',
+        category: 'chips',
+        published: true,
+        publishedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      }),
+    };
+    const snap = { empty: false, docs: [freshDoc], forEach: (cb) => [freshDoc].forEach(cb) };
+    const chain = {
+      where: jest.fn(function () { return this; }),
+      orderBy: jest.fn(function () { return this; }),
+      select: jest.fn(function () { return this; }),
+      limit: jest.fn(function () { return this; }),
+      get: jest.fn(async () => snap),
+    };
+    jest.doMock('../config', () => ({ logger, db: { collection: jest.fn(() => chain) } }));
+    const { serveSitemap } = require('../http/sitemap');
+    const app = express();
+    app.get('/news-sitemap.xml', (req, res) => serveSitemap(req, res));
+
+    const res = await request(app).get('/news-sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('application/xml');
+    expect(res.text).toContain('xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"');
+    expect(res.text).toContain('<news:name>TrendingTech Daily</news:name>');
+    expect(res.text).toContain('https://www.trendingtechdaily.com/chips/fresh-silicon-breakthrough');
   });
 });

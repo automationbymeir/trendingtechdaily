@@ -423,6 +423,128 @@ function renderSourcesBoxHtml(sources, isHe) {
     </div>`;
 }
 
+function selectContextualHubs(articleData, catSlug, isHe) {
+  const prefix = isHe ? "/he" : "";
+  const haystack = [
+    articleData.title || "",
+    articleData.excerpt || "",
+    Array.isArray(articleData.tags) ? articleData.tags.join(" ") : "",
+    catSlug || "",
+  ].join(" ").toLowerCase();
+
+  const catalog = [
+    {
+      id: "pricing",
+      score: /token|finops|pricing|cost|api|billing|עלויות|טוקנ|מחיר|תקציב/.test(haystack) ? 10 : 3,
+      href: `${prefix}/tools/llm-pricing-calculator`,
+      badge: isHe ? "מחשבון חי" : "LIVE CALCULATOR",
+      title: isHe ? "מחשבון עלויות LLM API ו״מס הטוקנים״ בעברית" : "LLM API Pricing & Token Cost Calculator",
+      desc: isHe ? "השוו עלויות API בזמן אמת בין Claude Opus 5.5, Gemini 4 ו-GPT-5.4." : "Compare real-time token costs across Claude Opus 5.5, Gemini 4, GPT-5.4 & DeepSeek V4.",
+    },
+    {
+      id: "vram",
+      score: /vram|gpu|nvidia|chip|silicon|hardware|local|ollama|llama|gemma|qwen|rtx|apple|מקומי|שבב|חומרה|כרטיס מסך/.test(haystack) || catSlug === "chips" || catSlug === "computing" ? 10 : 2,
+      href: `${prefix}/tools/vram-calculator`,
+      badge: isHe ? "סימולטור חומרה" : "VRAM SIMULATOR",
+      title: isHe ? "סימולטור חומרה ו-VRAM להרצת מודלים מקומיים" : "Local LLM Hardware & VRAM Simulator",
+      desc: isHe ? "בדקו אם Llama 4, Gemma 4 או Qwen 4 ירוצו על ה-Mac או ה-GPU שלכם." : "Check whether Llama 4, Gemma 4, or Qwen 4 fits your GPU or Apple Silicon RAM.",
+    },
+    {
+      id: "mcp",
+      score: /mcp|agent|ide|cursor|claude|antigravity|developer|code|github|open-source|סוכנ|פיתוח|קוד/.test(haystack) || catSlug === "dev" || catSlug === "autonomous-agents" ? 10 : 2,
+      href: `${prefix}/mcp-servers`,
+      badge: isHe ? "בונה קונפיגורציה" : "MCP BUILDER",
+      title: isHe ? "מאגר שרתי MCP מאומתים ובונה mcp_config.json" : "Verified MCP Servers & 1-Click Config Builder",
+      desc: isHe ? "הרכיבו קובץ הגדרות מוכן ל-Cursor, Claude Desktop, VS Code ו-Antigravity." : "Generate ready-to-paste MCP JSON configs for Cursor, Claude, VS Code & Antigravity.",
+    },
+    {
+      id: "status",
+      score: /outage|down|status|server|cloud|latency|cyber|security|incident|תקל|שיבוש|שרת|ענן|סייבר/.test(haystack) || catSlug === "cybersecurity" || catSlug === "cyber-warfare" ? 10 : 2,
+      href: `${prefix}/status`,
+      badge: isHe ? "ניטור זמן אמת" : "LIVE TELEMETRY",
+      title: isHe ? "רדאר תקינות וזמינות שרתי AI וענן בזמן אמת" : "Live AI & Cloud Services Status Radar",
+      desc: isHe ? "בדיקת זמינות וזמני תגובה חיים של OpenAI, Anthropic, Gemini, Cursor ו-Cloudflare." : "Real-time uptime & latency checks across OpenAI, Anthropic, Gemini, Cursor & Cloudflare.",
+    },
+    {
+      id: "benchmarks",
+      score: /benchmark|llm|model|gemini|claude|gpt|deepseek|grok|reasoning|מודל|בינה|עברית/.test(haystack) || catSlug === "ai" || catSlug === "ai-models" ? 9 : 4,
+      href: `${prefix}/benchmarks`,
+      badge: isHe ? "מדד העברית" : "BENCHMARK INDEX",
+      title: isHe ? "טבלת ביצועי מודלי שפה ומדד ה-AI הרשמי לעברית" : "Live LLM Benchmarks & Multilingual Coding Index",
+      desc: isHe ? "דירוג עדכני של מודלי דצמבר 2026 בקוד, מתמטיקה, סוכנים ועברית/RTL." : "December 2026 leaderboard across coding, math, autonomous agents & RTL accuracy.",
+    },
+    {
+      id: "compare",
+      score: /vs|compare|showdown|laptop|phone|snapdragon|macbook|pixel|השווא|מול/.test(haystack) || catSlug === "gadgets" ? 9 : 3,
+      href: `${prefix}/compare`,
+      badge: isHe ? "ראש בראש" : "HEAD-TO-HEAD",
+      title: isHe ? "השוואות טכנולוגיה, שבבים ומודלים זה לצד זה" : "Side-by-Side Tech, Silicon & AI Comparisons",
+      desc: isHe ? "טבלאות מפרט מלאות, יתרונות וחסרונות והכרעה הנדסית." : "Full spec tables, benchmark deltas, pros & cons, and engineering verdicts.",
+    },
+  ];
+
+  catalog.sort((a, b) => b.score - a.score);
+  return catalog.slice(0, 3);
+}
+
+function renderInternalSeoMeshHtml(relatedArticles, hubs, catSlug, catDisplayNameRaw, isHe) {
+  const catHref = isHe ? `/he/${esc(catSlug)}` : `/${esc(catSlug)}`;
+  const guideHref = isHe ? "/he/ai-tools/guide" : "/ai-tools/guide";
+
+  const hubsHtml = hubs.map((h) => `
+    <div class="col-md-4">
+      <a href="${h.href}" class="d-block h-100 p-3 rounded-3 text-decoration-none" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color); transition:border-color 0.2s;">
+        <span class="badge badge-ai mb-2" style="font-size:0.68rem;">${esc(h.badge)}</span>
+        <h3 class="h6 fw-bold mb-1" style="color:var(--text-main); line-height:1.35;">${esc(h.title)}</h3>
+        <p class="small mb-0" style="color:var(--text-secondary); line-height:1.5; font-size:0.82rem;">${esc(h.desc)}</p>
+      </a>
+    </div>`).join("");
+
+  const relatedHtml = Array.isArray(relatedArticles) && relatedArticles.length > 0
+    ? `
+    <div class="mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0" style="font-family:var(--font-display); color:var(--text-main);">
+          ${isHe ? `עוד בקטגוריית ${esc(catDisplayNameRaw)}` : `More in ${esc(catDisplayNameRaw)}`}
+        </h2>
+        <a href="${catHref}" class="small fw-semibold" style="color:var(--accent-red); text-decoration:none;">
+          ${isHe ? "לכל הכתבות במדור ←" : "View all in category →"}
+        </a>
+      </div>
+      <div class="row g-3">
+        ${relatedArticles.map((ra) => {
+          const rSlug = esc(ra.slug || ra.id);
+          const rCat = esc(ra.normCat || catSlug || "ai");
+          const rHref = isHe ? `/he/${rCat}/${rSlug}` : `/${rCat}/${rSlug}`;
+          return `
+          <div class="col-md-6">
+            <a href="${rHref}" class="d-block h-100 p-3 rounded-3 text-decoration-none" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+              <h3 class="h6 fw-bold mb-1" style="color:var(--text-main); line-height:1.4;">${esc(ra.title || "")}</h3>
+              ${ra.excerpt ? `<p class="small text-muted mb-0" style="font-size:0.82rem; line-height:1.5;">${esc(String(ra.excerpt).slice(0, 120))}${String(ra.excerpt).length > 120 ? "…" : ""}</p>` : ""}
+            </a>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`
+    : "";
+
+  return `
+    <section class="article-seo-mesh mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;" aria-label="${isHe ? "כלים וכתבות קשורות" : "Related Tools and Dispatches"}">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0" style="font-family:var(--font-display); color:var(--text-main);">
+          ${isHe ? "כלים אינטראקטיביים ומדדים קשורים" : "Related Interactive Tools & Benchmarks"}
+        </h2>
+        <a href="${guideHref}" class="small fw-semibold" style="color:var(--accent-red); text-decoration:none;">
+          ${isHe ? "למדריך כלי ה-AI המלא ←" : "30-Sec AI Stack Guide →"}
+        </a>
+      </div>
+      <div class="row g-3">
+        ${hubsHtml}
+      </div>
+      ${relatedHtml}
+    </section>`;
+}
+
 async function fetchCategoryArticles(cleanSlug, isHe, limit = 12) {
   const col = isHe ? "he_articles" : "articles";
   const reverseLegacyIds = Object.entries(LEGACY_SECTION_ID_TO_SLUG)
@@ -806,6 +928,28 @@ async function renderArticleSSR(req, res, isHe = false) {
       return res.status(200).send(mdDoc);
     }
 
+    let relatedArticles = [];
+    try {
+      const catPeerList = await fetchCategoryArticles(catSlug, isHe, 8);
+      relatedArticles = catPeerList
+        .filter((a) => (a.slug || a.id) !== finalSlug && a.id !== articleId)
+        .slice(0, 4);
+      if (relatedArticles.length < 2) {
+        const recentAll = await fetchCategoryArticles("top-stories", isHe, 8);
+        const existingIds = new Set([articleId, ...relatedArticles.map((r) => r.id)]);
+        for (const item of recentAll) {
+          if (relatedArticles.length >= 4) break;
+          if ((item.slug || item.id) === finalSlug || existingIds.has(item.id)) continue;
+          existingIds.add(item.id);
+          relatedArticles.push(item);
+        }
+      }
+    } catch (_relErr) {
+      relatedArticles = [];
+    }
+    const contextualHubs = selectContextualHubs(articleData, catSlug, isHe);
+    const seoMeshHtml = renderInternalSeoMeshHtml(relatedArticles, contextualHubs, catSlug, catDisplayNameRaw, isHe);
+
     const candidates = [
       isHe ? path.resolve(__dirname, "../templates/he/article.html") : path.resolve(__dirname, "../templates/article.html"),
       isHe ? path.resolve(__dirname, "../../public/he/article.html") : path.resolve(__dirname, "../../public/article.html"),
@@ -900,6 +1044,8 @@ async function renderArticleSSR(req, res, isHe = false) {
           <span class="small fw-bold text-muted me-2" style="font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "תגיות:" : "TAGS:"}</span>
           ${renderTagsHtml(articleData.tags, isHe)}
         </div>
+
+        ${seoMeshHtml}
 
         <div class="telegram-cta-card mt-4 p-4 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:linear-gradient(135deg, rgba(34, 158, 217, 0.14) 0%, rgba(14, 16, 22, 0.96) 100%); border:1px solid rgba(34, 158, 217, 0.4); box-shadow:0 8px 24px rgba(0,0,0,0.35);">
           <div class="d-flex align-items-center gap-3">

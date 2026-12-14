@@ -126,25 +126,30 @@ const GTM_NOSCRIPT = ``;
 // ── English chrome (matches routing.js) ────────────────────────────────────────
 const EN_HEAD_ASSETS = `
   ${GTM_HEAD}
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-functions-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js" defer></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261214_4">
   <link rel="stylesheet" href="/css/cookie-consent.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 
 const EN_FOOTER_SCRIPTS = `
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/js/app-base.js?v=2"></script>
-  <script src="/js/category-helper.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/nav-loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/js/config.js?v=20261207_1" defer></script>
+  <script src="/js/app-base.js?v=20261207_1" defer></script>
+  <script src="/js/category-helper.js" defer></script>
+  <script src="/js/auth.js?v=20261207_1" defer></script>
+  <script src="/js/nav-loader.js?v=20261214_4" defer></script>
   <script src="/js/cookie-consent.js" defer></script>`;
 
 const EN_SIDEBAR_HTML = `
@@ -173,6 +178,10 @@ const EN_SIDEBAR_HTML = `
 // ── Hebrew chrome (matches hebrew-routing.js) ──────────────────────────────────
 const HE_HEAD_ASSETS = `
   ${GTM_HEAD}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" defer></script>
@@ -398,7 +407,7 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
     ],
   };
 
-  const heroImg = image ? `<img src="${image}" alt="${esc(doc.imageAltText || title)}" class="img-fluid rounded mb-3" style="max-height:420px;width:100%;object-fit:cover;">` : '';
+  const heroImg = image ? `<img src="${image}" alt="${esc(doc.imageAltText || title)}" fetchpriority="high" decoding="async" class="img-fluid rounded mb-3" style="max-height:420px;width:100%;object-fit:cover;">` : '';
 
   const HEAD_ASSETS = isHebrew ? HE_HEAD_ASSETS : EN_HEAD_ASSETS;
   const SIDEBAR = isHebrew ? HE_SIDEBAR_HTML : EN_SIDEBAR_HTML;
@@ -443,6 +452,16 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
       </section>
 
       ${faqHtml}
+
+      <section class="mt-5 pt-4 border-top" aria-label="${t('Interactive AI & Hardware Tools', 'כלים ומחשבונים אינטראקטיביים')}">
+        <h2 class="h5 fw-bold mb-3">${t('Explore Live Benchmarks & Hardware Calculators', 'בדקו גם במחשבונים ובמדדי הביצועים החיים')}</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="${isHebrew ? '/he/benchmarks' : '/benchmarks'}" class="btn btn-sm btn-outline-secondary">${t('LLM Benchmarks Index →', 'טבלת ביצועי מודלי AI ←')}</a>
+          <a href="${isHebrew ? '/he/tools/llm-pricing-calculator' : '/tools/llm-pricing-calculator'}" class="btn btn-sm btn-outline-secondary">${t('LLM API Cost Calculator →', 'מחשבון עלויות LLM API ←')}</a>
+          <a href="${isHebrew ? '/he/tools/vram-calculator' : '/tools/vram-calculator'}" class="btn btn-sm btn-outline-secondary">${t('Local LLM & GPU VRAM Simulator →', 'סימולטור חומרה ו-VRAM ←')}</a>
+          <a href="${isHebrew ? '/he/status' : '/status'}" class="btn btn-sm btn-outline-secondary">${t('Live AI Status Radar →', 'רדאר תקינות שרתי AI ←')}</a>
+        </div>
+      </section>
     </article>
 
     <div class="mt-4 mb-5">

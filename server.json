@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.trendingtechdaily.www/trendingtech-daily",
+  "title": "TrendingTech Daily Intelligence & AI Calculators",
+  "description": "Live LLM API pricing, GPU VRAM simulator, AI cloud status, benchmarks, and bilingual tech news.",
+  "version": "1.2.0",
+  "websiteUrl": "https://www.trendingtechdaily.com/mcp-servers/trendingtech-daily",
+  "repository": {
+    "url": "https://github.com/automationbymeir/trendingtechdaily",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.trendingtechdaily.com/api/mcp"
+    }
+  ]
+}

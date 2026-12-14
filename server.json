@@ -3,8 +3,25 @@
   "name": "com.trendingtechdaily.www/trendingtech-daily",
   "title": "TrendingTech Daily Intelligence & AI Calculators",
   "description": "Live LLM API pricing, GPU VRAM simulator, AI cloud status, benchmarks, and bilingual tech news.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "websiteUrl": "https://www.trendingtechdaily.com/mcp-servers/trendingtech-daily",
+  "icons": [
+    {
+      "src": "https://www.trendingtechdaily.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    },
+    {
+      "src": "https://www.trendingtechdaily.com/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["180x180"]
+    },
+    {
+      "src": "https://www.trendingtechdaily.com/img/instagram-profile-1080x1080.png",
+      "mimeType": "image/png",
+      "sizes": ["1080x1080"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/automationbymeir/trendingtechdaily",
     "source": "github"

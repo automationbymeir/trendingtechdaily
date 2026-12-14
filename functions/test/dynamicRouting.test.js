@@ -43,6 +43,21 @@ describe('http/routing.handleDynamicRouting & category negotiation', () => {
     expect(res.headers['vary']).toContain('Accept');
     expect(res.text).toContain('Artificial Intelligence');
     expect(res.text).toContain('href="/ai.md"');
+    expect(res.text).toContain('"@type":"BreadcrumbList"');
+  });
+
+  test('301-redirects non-canonical category URLs (/category.html?slug=... or legacy section ID) to canonical category path', async () => {
+    jest.doMock('../config', () => ({ logger, db: createDbMock() }));
+    const { handleDynamicRouting } = require('../http/routing');
+    const app = buildApp(handleDynamicRouting);
+
+    const qRes = await request(app).get('/category.html?slug=startups');
+    expect(qRes.status).toBe(301);
+    expect(qRes.headers.location).toBe('/startups');
+
+    const idRes = await request(app).get('/87XGkoj2MILKxDUIevHj');
+    expect(idRes.status).toBe(301);
+    expect(idRes.headers.location).toBe('/markets');
   });
 
   test('returns 200 Markdown with frontmatter for category when Accept: text/markdown', async () => {

@@ -223,10 +223,10 @@ const HE_SIDEBAR_HTML = `
       <h4>קטגוריות</h4>
       <ul class="trending-topics-list" id="categories-list">
         <li><a href="/he/ai">בינה מלאכותית <span class="badge bg-primary rounded-pill">→</span></a></li>
-        <li><a href="/he/technology">טכנולוגיה <span class="badge bg-primary rounded-pill">→</span></a></li>
+        <li><a href="/he/tech">טכנולוגיה <span class="badge bg-primary rounded-pill">→</span></a></li>
         <li><a href="/he/startups">סטארטאפים <span class="badge bg-primary rounded-pill">→</span></a></li>
         <li><a href="/he/gadgets">גאדג'טים <span class="badge bg-primary rounded-pill">→</span></a></li>
-        <li><a href="/he/security">אבטחה <span class="badge bg-primary rounded-pill">→</span></a></li>
+        <li><a href="/he/cybersecurity">סייבר ואבטחה <span class="badge bg-primary rounded-pill">→</span></a></li>
         <li><a href="/he/crypto">קריפטו <span class="badge bg-primary rounded-pill">→</span></a></li>
         <li><a href="/he/compare">השוואות <span class="badge bg-primary rounded-pill">→</span></a></li>
       </ul>
@@ -324,8 +324,27 @@ function renderFaqBlock(faqs, isHebrew) {
 function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
   const lang = isHebrew ? 'he' : 'en';
   const dir = isHebrew ? 'rtl' : 'ltr';
-  const title = esc(doc.title || `${doc.itemA} vs ${doc.itemB}`);
-  const desc = esc(doc.metaDescription || `${doc.itemA} vs ${doc.itemB} — side-by-side comparison, specs, pros & cons.`);
+  const rawBaseTitle = String(doc.title || `${doc.itemA} vs ${doc.itemB}`).trim();
+  const title = esc(rawBaseTitle);
+  const hasYear = /\b202[5-9]\b/.test(rawBaseTitle);
+  const hasHook = /specs|verdict|benchmark|מפרט|השוואה|הכרעה/i.test(rawBaseTitle);
+  let rawSeoTitle = rawBaseTitle;
+  if (!hasHook) {
+    const yearTag = hasYear ? '' : ' (2026)';
+    rawSeoTitle = isHebrew
+      ? `${rawBaseTitle}${yearTag} — השוואת מפרט, ביצועים והכרעה`
+      : (rawBaseTitle.length <= 46
+          ? `${rawBaseTitle}${yearTag}: Specs, Benchmarks & Verdict`
+          : `${rawBaseTitle}${yearTag} — Specs & Verdict`);
+  }
+  const seoTitle = esc(rawSeoTitle);
+  const rawDesc = String(doc.metaDescription || '').trim();
+  const enrichedDesc = rawDesc.length >= 85
+    ? rawDesc
+    : (isHebrew
+        ? `${doc.itemA} מול ${doc.itemB} (2026): טבלת מפרט מלאה זה לצד זה, יתרונות וחסרונות, מבחני ביצועים ושורה תחתונה ברורה — במי כדאי לבחור?`
+        : `${doc.itemA} vs ${doc.itemB} (2026): Full side-by-side specs table, benchmark differences, pros & cons, and our clear engineering verdict.`);
+  const desc = esc(enrichedDesc);
   const image = esc(doc.featuredImage || '');
   const t = (en, he) => isHebrew ? he : en;
 
@@ -348,10 +367,35 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
     'publisher': {
       '@type': 'Organization',
       'name': 'TrendingTech Daily',
-      'logo': { '@type': 'ImageObject', 'url': `${BASE_URL}/images/logo.png` },
+      'logo': { '@type': 'ImageObject', 'url': `${BASE_URL}/img/logo.png` },
     },
     'datePublished': doc.createdAt && doc.createdAt.toDate ? doc.createdAt.toDate().toISOString() : new Date().toISOString(),
     'dateModified': doc.updatedAt && doc.updatedAt.toDate ? doc.updatedAt.toDate().toISOString() : new Date().toISOString(),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': [
+      {
+        '@type': 'ListItem',
+        'position': 1,
+        'name': isHebrew ? 'ראשי' : 'Home',
+        'item': isHebrew ? `${BASE_URL}/he` : `${BASE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        'position': 2,
+        'name': isHebrew ? 'השוואות' : 'Comparisons',
+        'item': isHebrew ? `${BASE_URL}/he/compare` : `${BASE_URL}/compare`,
+      },
+      {
+        '@type': 'ListItem',
+        'position': 3,
+        'name': `${doc.itemA} vs ${doc.itemB}`,
+        'item': canonicalUrl,
+      },
+    ],
   };
 
   const heroImg = image ? `<img src="${image}" alt="${esc(doc.imageAltText || title)}" class="img-fluid rounded mb-3" style="max-height:420px;width:100%;object-fit:cover;">` : '';
@@ -413,22 +457,23 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${title} | TrendingTech Daily</title>
+<title>${seoTitle} | TrendingTech Daily</title>
 <meta name="description" content="${desc}"/>
 <link rel="canonical" href="${esc(canonicalUrl)}"/>
 ${hreflangLinks}
 <meta property="og:type" content="article"/>
-<meta property="og:title" content="${title}"/>
+<meta property="og:title" content="${seoTitle}"/>
 <meta property="og:description" content="${desc}"/>
 <meta property="og:url" content="${esc(canonicalUrl)}"/>
 <meta property="og:site_name" content="TrendingTech Daily"/>
 ${image ? `<meta property="og:image" content="${image}"/>` : ''}
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="${title}"/>
+<meta name="twitter:title" content="${seoTitle}"/>
 <meta name="twitter:description" content="${desc}"/>
 ${image ? `<meta name="twitter:image" content="${image}"/>` : ''}
 ${HEAD_ASSETS}
 <script type="application/ld+json">${JSON.stringify(articleSchema)}</script>
+<script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 ${faqLd ? `<script type="application/ld+json">${JSON.stringify(faqLd)}</script>` : ''}
 <style>
   .comparison-article .section-title { font-weight: 700; margin-top: 1.5rem; }
@@ -486,6 +531,25 @@ function buildIndexPage(docs, isHebrew, canonicalUrl) {
     'url': canonicalUrl,
   };
 
+  const indexBreadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': [
+      {
+        '@type': 'ListItem',
+        'position': 1,
+        'name': isHebrew ? 'ראשי' : 'Home',
+        'item': isHebrew ? `${BASE_URL}/he` : `${BASE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        'position': 2,
+        'name': isHebrew ? 'השוואות' : 'Comparisons',
+        'item': canonicalUrl,
+      },
+    ],
+  };
+
   const HEAD_ASSETS = isHebrew ? HE_HEAD_ASSETS : EN_HEAD_ASSETS;
   const SIDEBAR = isHebrew ? HE_SIDEBAR_HTML : EN_SIDEBAR_HTML;
   const FOOTER_BLOCK = isHebrew ? HE_FOOTER_HTML : `<div id="footer-placeholder"></div>${EN_FOOTER_SCRIPTS}`;
@@ -519,6 +583,7 @@ ${hreflangLinks}
 <meta property="og:url" content="${esc(canonicalUrl)}"/>
 ${HEAD_ASSETS}
 <script type="application/ld+json">${JSON.stringify(collectionSchema)}</script>
+<script type="application/ld+json">${JSON.stringify(indexBreadcrumbSchema)}</script>
 </head>
 <body>
 <a href="#main-content" class="skip-to-content">${t('Skip to main content', 'דלג לתוכן המרכזי')}</a>

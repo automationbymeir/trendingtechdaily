@@ -494,6 +494,16 @@ async function renderCategorySSR(req, res, categorySlug, isHe = false) {
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
     const markdownPath = `${canonicalPath}.md`;
 
+    const rawCatReqPath = String(req.path || "");
+    const expectedCatPath = rawCatReqPath.endsWith(".md") ? markdownPath : canonicalPath;
+    const normalizedCatReqPath = rawCatReqPath.replace(/\/+$/, "") || "/";
+    if (
+      normalizedCatReqPath !== expectedCatPath ||
+      Boolean(req.query && (req.query.slug || req.query.category))
+    ) {
+      return res.redirect(301, expectedCatPath);
+    }
+
     const articles = await fetchCategoryArticles(cleanSlug, isHe, 12);
 
     if (wantsMarkdown(req)) {
@@ -549,6 +559,29 @@ async function renderCategorySSR(req, res, categorySlug, isHe = false) {
         /<div id="articles-container">[\s\S]*?<\/div>\s*<\/div>/i,
         `<div id="articles-container">${renderedCards}</div>\n      </div>`
       );
+    }
+
+    const catBreadcrumbLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": isHe ? "ראשי" : "Home",
+          "item": `${SITE_ORIGIN}${isHe ? "/he" : "/"}`,
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": displayName,
+          "item": canonicalUrl,
+        },
+      ],
+    };
+    const catSchemaTag = `<script type="application/ld+json">${JSON.stringify(catBreadcrumbLd)}</script>`;
+    if (html.includes("</head>")) {
+      html = html.replace("</head>", `  ${catSchemaTag}\n</head>`);
     }
 
     setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
@@ -725,12 +758,22 @@ async function renderArticleSSR(req, res, isHe = false) {
     const dateModified = modD ? modD.toISOString() : datePublished;
 
     const catSlug = normalizeCategorySlug(articleData.category || articleData.section || categorySlug);
-    const catDisplayName = esc(resolveCategoryName(catSlug, isHe));
+    const catDisplayNameRaw = resolveCategoryName(catSlug, isHe);
+    const catDisplayName = esc(catDisplayNameRaw);
     const finalSlug = articleData.slug || articleSlug;
     const canonicalPath = isHe ? `/he/${catSlug}/${finalSlug}` : `/${catSlug}/${finalSlug}`;
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
     const markdownPath = `${canonicalPath}.md`;
     const readingTime = articleData.readingTimeMinutes || Math.max(3, Math.ceil((articleData.content || "").length / 1000)) || 5;
+
+    const expectedArticlePath = rawPath.endsWith(".md") ? markdownPath : canonicalPath;
+    const normalizedArticleReqPath = rawPath.replace(/\/+$/, "") || "/";
+    if (
+      normalizedArticleReqPath !== expectedArticlePath ||
+      Boolean(req.query && (req.query.slug || req.query.id || req.query.article))
+    ) {
+      return res.redirect(301, expectedArticlePath);
+    }
 
     // Serve clean Markdown twin when requested by AI agents
     if (wantsMarkdown(req)) {
@@ -841,6 +884,18 @@ async function renderArticleSSR(req, res, isHe = false) {
 
         ${renderSourcesBoxHtml(articleData.sources, isHe)}
 
+        ${Array.isArray(articleData.faqs) && articleData.faqs.filter((f) => f && f.question && f.answer).length > 0 ? `
+        <section class="article-faq-section mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;" aria-label="${isHe ? "שאלות נפוצות" : "Frequently Asked Questions"}">
+          <h2 class="h5 fw-bold mb-3" style="font-family:var(--font-display); color:var(--text-main);">${isHe ? "שאלות נפוצות" : "Frequently Asked Questions"}</h2>
+          <div class="d-flex flex-column gap-3">
+            ${articleData.faqs.filter((f) => f && f.question && f.answer).slice(0, 10).map((f) => `
+            <div class="p-3 rounded-3" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color);">
+              <h3 class="h6 fw-bold mb-2" style="color:var(--text-main);">${esc(f.question)}</h3>
+              <p class="small mb-0" style="color:var(--text-secondary); line-height:1.6;">${esc(f.answer)}</p>
+            </div>`).join("")}
+          </div>
+        </section>` : ""}
+
         <div class="article-tags-section d-flex align-items-center flex-wrap gap-2 pt-4 border-top" style="border-color:var(--border-color) !important;">
           <span class="small fw-bold text-muted me-2" style="font-family:var(--font-mono); font-size:0.75rem;">${isHe ? "תגיות:" : "TAGS:"}</span>
           ${renderTagsHtml(articleData.tags, isHe)}
@@ -896,7 +951,47 @@ async function renderArticleSSR(req, res, isHe = false) {
       },
     };
 
-    const structuredDataScript = `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2)}</script>`;
+    const breadcrumbLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": isHe ? "ראשי" : "Home",
+          "item": `${SITE_ORIGIN}${isHe ? "/he" : "/"}`,
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": catDisplayNameRaw,
+          "item": `${SITE_ORIGIN}${isHe ? `/he/${catSlug}` : `/${catSlug}`}`,
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": rawTitle,
+          "item": canonicalUrl,
+        },
+      ],
+    };
+
+    const validFaqs = Array.isArray(articleData.faqs)
+      ? articleData.faqs.filter((f) => f && f.question && f.answer).slice(0, 10)
+      : [];
+    const faqLdScript = validFaqs.length > 0
+      ? `\n  <script type="application/ld+json">${JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": validFaqs.map((f) => ({
+            "@type": "Question",
+            "name": String(f.question),
+            "acceptedAnswer": { "@type": "Answer", "text": String(f.answer) },
+          })),
+        })}</script>`
+      : "";
+
+    const structuredDataScript = `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2)}</script>\n  <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>${faqLdScript}`;
     const clientState = {
       id: articleId,
       ...articleData,

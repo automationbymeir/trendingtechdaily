@@ -16,6 +16,7 @@ const SAMPLE_ARTICLE = {
     readingTimeMinutes: 3,
     sources: [{ title: 'FieldForge GitHub', url: 'https://github.com/0xSufi/fieldforge', publisher: 'GitHub' }],
     socialMentions: [{ platform: 'X', author: 'Greg Davill', handle: '@GregDavill', quote: 'Automated meshing for KiCad is huge.' }],
+    faqs: [{ question: 'What is FieldForge?', answer: 'An open-source GPU-first electromagnetic simulator for KiCad.' }],
   }),
 };
 
@@ -48,6 +49,23 @@ describe('http/routing.handleArticleRouting & enHomeRouting', () => {
     expect(res.text).toContain('FieldForge: GPU-First EM Simulation');
     expect(res.text).toContain('Automated meshing for KiCad is huge.');
     expect(res.text).toContain('"@type": "NewsArticle"');
+    expect(res.text).toContain('"@type":"BreadcrumbList"');
+    expect(res.text).toContain('"@type":"FAQPage"');
+  });
+
+  test('301-redirects legacy Firestore section ID or wrong category path to canonical article path', async () => {
+    jest.doMock('../config', () => ({ logger, db: createArticleDbMock(true) }));
+    const { handleArticleRouting } = require('../http/routing');
+    const app = express();
+    app.get('*', (req, res) => handleArticleRouting(req, res));
+
+    const legacyRes = await request(app).get('/87XGkoj2MILKxDUIevHj/openai-overview');
+    expect(legacyRes.status).toBe(301);
+    expect(legacyRes.headers.location).toBe('/chips/openai-overview');
+
+    const queryRes = await request(app).get('/article?slug=openai-overview');
+    expect(queryRes.status).toBe(301);
+    expect(queryRes.headers.location).toBe('/chips/openai-overview');
   });
 
   test('serves Markdown twin for article .md suffix', async () => {

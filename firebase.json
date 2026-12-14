@@ -61,7 +61,7 @@
         ]
       },
       {
-        "source": "/@(privacy|terms|about|contact|accessibility|search)*",
+        "source": "/@(privacy|terms|about|contact|accessibility|search|docs)*",
         "headers": [
           {
             "key": "Cache-Control",

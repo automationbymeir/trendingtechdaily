@@ -252,6 +252,14 @@ async function serveMcpDirectory(req, res, isHe) {
             <span>${isHe ? 'הורד קובץ' : 'Download File'}</span>
           </button>
         </div>
+        <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+          <a href="https://glama.ai/mcp/connectors/com.trendingtechdaily/trending-tech-daily" target="_blank" rel="noopener noreferrer" title="TrendingTech Daily MCP Connector on Glama">
+            <img src="https://glama.ai/mcp/connectors/com.trendingtechdaily/trending-tech-daily/badges/score.svg" alt="TrendingTech Daily MCP connector" height="22" style="vertical-align:middle;" />
+          </a>
+          <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=trendingtech" target="_blank" rel="noopener noreferrer" class="ttd-mono" style="font-size:0.75rem;color:#94a3b8;text-decoration:underline;">
+            Official MCP Registry · v1.2.0
+          </a>
+        </div>
       </section>
     </div>
 

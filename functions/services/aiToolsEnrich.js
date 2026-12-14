@@ -19,7 +19,7 @@
 
 const { logger } = require('../config');
 
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.8-flash';
 const VERDICT_SUFFIX_EN = '— TrendingTech AI Lab';
 const VERDICT_AUTHOR = 'TrendingTech AI Lab';
 

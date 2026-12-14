@@ -7,7 +7,7 @@ const aiCallables = require('./callable/ai');
 const admin = require('firebase-admin');
 const twitterService = require('./services/twitterService');
 const mediaRelevance = require('./services/mediaRelevanceService');
-const { loadGeminiSDK, getGeminiSDK, getSafetySettings, buildGenerateContentRequest } = require('./utils');
+const { loadGeminiSDK, createGeminiClient, getGeminiSDK, getSafetySettings, buildGenerateContentRequest } = require('./utils');
 const contentStrategy = require('./services/contentStrategy');
 
 // ── Topic deduplication helpers ────────────────────────────────────────────────
@@ -635,7 +635,7 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
     const sdkLoaded = await loadGeminiSDK();
     const { GoogleGenAI } = getGeminiSDK();
     if (!sdkLoaded || !GoogleGenAI) throw new Error('Gemini SDK unavailable');
-    const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const genAI = createGeminiClient();
 
     let clusters = await clusterByGemini(genAI, unique);
     if (!clusters || clusters.length === 0) {

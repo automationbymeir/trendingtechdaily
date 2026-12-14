@@ -3,7 +3,7 @@
 const fetch = require("node-fetch");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("../config");
-const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require("../utils");
+const { loadGeminiSDK, createGeminiClient, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require("../utils");
 
 const FINANCIAL_DISCLAIMER_EN =
   "For informational purposes only. Does not constitute financial, investment, or trading advice.";
@@ -24,7 +24,7 @@ async function generateAIAgentResponse(request) {
       throw new HttpsError("internal", "Core AI SDK failed to load");
     }
 
-    const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+    const genAI = createGeminiClient();
 
     // Tools definition
     const tools = {
@@ -145,7 +145,7 @@ async function getFinnhubStockData({ data }) {
         throw new HttpsError("internal", "Core AI SDK failed to load");
       }
 
-      const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+      const genAI = createGeminiClient();
 
       const analysisPrompt = `Analyze the following stock data and provide a neutral, factual summary of market data and key trends. Do NOT give personalized financial, investment, or trading advice (no buy, sell, or hold recommendations). End your response with this exact disclaimer: "${FINANCIAL_DISCLAIMER_EN}" (and if writing in Hebrew: "${FINANCIAL_DISCLAIMER_HE}").\n\n${JSON.stringify(stockData, null, 2)}`;
       const analysisResult = await genAI.models.generateContent(

@@ -159,7 +159,7 @@ Return JSON only:
 }`;
     try {
       const result = await genAI.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [{ role: 'user', parts: [{ text: singlePrompt }] }],
       });
       const raw = (typeof result.text === 'function' ? result.text() : result.text) || '';
@@ -207,7 +207,7 @@ Return JSON ONLY (no markdown):
 
   try {
     const result = await genAI.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     const raw = (typeof result.text === 'function' ? result.text() : result.text) || '';

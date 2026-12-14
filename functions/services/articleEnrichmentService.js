@@ -201,10 +201,7 @@ async function enrichSingleArticle(doc, isHe = false, unsplashKey = '') {
     const { GoogleGenAI } = getGeminiSDK();
 
     if (sdkLoaded && GoogleGenAI) {
-      const genAI = new GoogleGenAI({
-        project: process.env.GCLOUD_PROJECT || 'automationbymeir',
-        location: process.env.GCLOUD_LOCATION || 'us-central1'
-      });
+      const genAI = require('../utils').createGeminiClient();
 
       const prompt = `You are a senior technology analyst at TrendingTech Daily.
 Analyze this news article:

@@ -18,7 +18,7 @@ const { db, logger } = require('./config');
 const { loadGeminiSDK, getGeminiSDK } = require('./utils');
 
 const COLL = 'ai_glossary';
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.8-flash';
 
 const CATEGORY_ORDER = { core: 0, models: 1, agents: 2, developer: 3 };
 

@@ -8,7 +8,7 @@
 //     { jobName, status, topics[], submittedAt, completedAt, articleCount }
 
 const { logger, db } = require('./config');
-const { loadGeminiSDK, getSafetySettings, getSafe, getGeminiSDK } = require('./utils');
+const { loadGeminiSDK, createGeminiClient, getSafetySettings, getSafe, getGeminiSDK } = require('./utils');
 const articlesAdmin = require('./admin/articles');
 const { resolveEditorialArticleImage } = require('./services/editorialImageService');
 
@@ -183,10 +183,7 @@ async function submitDailyArticleBatch(newsApiKey) {
     throw new Error('Gemini SDK failed to load');
   }
 
-  const genAI = new GoogleGenAI({
-    project: process.env.GCLOUD_PROJECT || 'automationbymeir',
-    location: process.env.GCLOUD_LOCATION || 'us-central1',
-  });
+  const genAI = createGeminiClient();
 
   const topics = await collectTopics(newsApiKey, BATCH_SIZE);
   logger.info(`submitDailyArticleBatch: collected ${topics.length} topics`);
@@ -240,10 +237,7 @@ async function processPendingBatches(unsplashKey) {
     throw new Error('Gemini SDK failed to load');
   }
 
-  const genAI = new GoogleGenAI({
-    project: process.env.GCLOUD_PROJECT || 'automationbymeir',
-    location: process.env.GCLOUD_LOCATION || 'us-central1',
-  });
+  const genAI = createGeminiClient();
 
   let totalArticlesCreated = 0;
 

@@ -2,7 +2,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require('../config');
 const admin = require('firebase-admin');
-const { loadGeminiSDK, getGeminiSDK, buildGenerateContentRequest, getSafetySettings } = require('../utils');
+const { loadGeminiSDK, createGeminiClient, getGeminiSDK, buildGenerateContentRequest, getSafetySettings } = require('../utils');
 
 /**
  * Enhanced search function with AI-powered suggestions
@@ -151,7 +151,7 @@ async function getSearchSuggestions(request) {
             throw new HttpsError("internal", "AI service not available");
         }
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         // Create context from previous results
         const context = previousResults.length > 0 
@@ -262,7 +262,7 @@ async function getGeminiInsights(query, results) {
             return null;
         }
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         const resultsContext = results.slice(0, 5).map(r => `- ${r.title}: ${r.excerpt}`).join('\n');
 
@@ -300,7 +300,7 @@ async function getGeminiInsights(query, results) {
  */
 async function getGrokInsights(query) {
     try {
-        const GROK_API_KEY = process.env.GROK_API_KEY;
+        const GROK_API_KEY = (process.env.GROK_API_KEY || "").trim();
         if (!GROK_API_KEY) return null;
 
         const response = await fetch("https://api.x.ai/v1/chat/completions", {

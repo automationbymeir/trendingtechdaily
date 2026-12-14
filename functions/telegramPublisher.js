@@ -23,7 +23,7 @@ const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger, db } = require('./config');
-const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('./utils');
+const { loadGeminiSDK, createGeminiClient, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('./utils');
 const { resolveEditorialArticleImage } = require('./services/editorialImageService');
 const admin = require('firebase-admin');
 
@@ -223,10 +223,7 @@ async function generateInteractivePoll(article, isHe) {
     const loaded = await loadGeminiSDK();
     const { GoogleGenAI } = getGeminiSDK();
     if (loaded && GoogleGenAI) {
-      const genAI = new GoogleGenAI({
-        project: process.env.GCLOUD_PROJECT || 'automationbymeir',
-        location: process.env.GCLOUD_LOCATION || 'us-central1'
-      });
+      const genAI = createGeminiClient();
       const prompt = `You are an expert tech journalist and community engagement editor for TrendingTech Daily.
 Your task is to create a dynamic, highly specific single-choice community poll based on this EXACT news story.
 
@@ -852,13 +849,7 @@ async function generateAndSaveFullArticle(topicInfo, isHe = true) {
     throw new Error('Gemini SDK unavailable');
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  const genAI = apiKey
-    ? new GoogleGenAI({ apiKey })
-    : new GoogleGenAI({
-        project: process.env.GCLOUD_PROJECT || process.env.PROJECT_ID || 'trendingtech-daily',
-        location: process.env.GCLOUD_LOCATION || 'us-central1'
-      });
+  const genAI = createGeminiClient();
 
   const rawTitle = typeof topicInfo === 'string' ? topicInfo : (topicInfo.title || '');
   let rawText = typeof topicInfo === 'object' ? (topicInfo.text || topicInfo.description || '') : '';
@@ -1186,7 +1177,7 @@ async function dispatchHourlyTelegramNews(isHe = true, channelOverride = null) {
  * Trigger: On Hebrew Article Published (he_articles/{articleId})
  */
 exports.onHebrewArticlePublishedToTelegram = onDocumentWritten(
-  { document: 'he_articles/{articleId}', region: 'us-central1', memory: '256MiB', timeoutSeconds: 60 },
+  { document: 'he_articles/{articleId}', region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, secrets: ['GEMINI_API_KEY'] },
   async (event) => {
     const beforeData = event.data?.before?.data() || null;
     const afterData = event.data?.after?.data() || null;
@@ -1207,7 +1198,7 @@ exports.onHebrewArticlePublishedToTelegram = onDocumentWritten(
  * Trigger: On English Article Published (articles/{articleId})
  */
 exports.onEnglishArticlePublishedToTelegram = onDocumentWritten(
-  { document: 'articles/{articleId}', region: 'us-central1', memory: '256MiB', timeoutSeconds: 60 },
+  { document: 'articles/{articleId}', region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, secrets: ['GEMINI_API_KEY'] },
   async (event) => {
     const beforeData = event.data?.before?.data() || null;
     const afterData = event.data?.after?.data() || null;
@@ -1231,7 +1222,7 @@ exports.onEnglishArticlePublishedToTelegram = onDocumentWritten(
  * Morning Intelligence Briefing: 08:00 AM Israel Time
  */
 exports.morningTelegramDigest = onSchedule(
-  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
+  { schedule: '0 8 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '512MiB', timeoutSeconds: 180, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running morning digest scheduled task (08:00 IL)');
     await publishMorningDigest(true);
@@ -1243,7 +1234,7 @@ exports.morningTelegramDigest = onSchedule(
  * Evening Intelligence Digest: 20:00 PM Israel Time
  */
 exports.dailyTelegramDigest = onSchedule(
-  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
+  { schedule: '0 20 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '512MiB', timeoutSeconds: 180, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running evening digest scheduled task (20:00 IL)');
     await publishDailyDigest(true);
@@ -1255,7 +1246,7 @@ exports.dailyTelegramDigest = onSchedule(
  * Hourly Intelligence Dispatcher: Every hour between 07:00 and 23:00 Israel Time
  */
 exports.hourlyTelegramDispatch = onSchedule(
-  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '256MiB', secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
+  { schedule: '0 7-23 * * *', timeZone: 'Asia/Jerusalem', region: 'us-central1', memory: '1GiB', timeoutSeconds: 300, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async () => {
     logger.info('[Telegram] Running hourly dispatch scheduled task');
     await dispatchHourlyTelegramNews(true);
@@ -1269,7 +1260,7 @@ exports.hourlyTelegramDispatch = onSchedule(
  * onCall: Test sending a custom message or existing article to Telegram
  */
 exports.testTelegramPost = onCall(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
+  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async (request) => {
     if (!request.auth || !request.auth.token || request.auth.token.admin !== true) {
       throw new HttpsError('permission-denied', 'Admin authentication required');
@@ -1305,7 +1296,7 @@ exports.testTelegramPost = onCall(
  * onRequest: HTTP Test trigger with admin key (supports morning, evening, hourly, and post actions)
  */
 exports.triggerTelegramPostHttp = onRequest(
-  { region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, cors: true, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
+  { region: 'us-central1', memory: '1GiB', timeoutSeconds: 180, cors: true, secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'] },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
     const expectedAdminKey = (process.env.CARTOON_TEST_ADMIN_KEY || '').trim();

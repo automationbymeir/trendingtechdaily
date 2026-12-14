@@ -11,6 +11,7 @@ const apiApp = require("./api");
 exports.api = onRequest(
   {
     region: "us-central1",
+    memory: "512MiB",
     timeoutSeconds: 120,
     // Grant the 'api' function access to all secrets its routes might need
     secrets: [
@@ -57,7 +58,7 @@ const {
 exports.handleArticleRouting = onRequest({
   region: "us-central1",
   maxInstances: 10,
-  memory: "256MiB",
+  memory: "512MiB",
 }, handleArticleRouting);
 
 exports.handleLegacyRedirects = onRequest({ region: "us-central1" }, handleLegacyRedirects);
@@ -75,26 +76,26 @@ exports.fetchNewsManually = onRequest({ secrets: ["NEWS_API_KEY"], region: "us-c
 exports.serveSitemap = onRequest({ region: "us-central1", memory: "512MiB", timeoutSeconds: 60 }, serveSitemap);
 
 // Comparison SSR routes ("X vs Y" pages)
-exports.handleComparison = onRequest({ region: "us-central1", memory: "256MiB" }, handleComparison);
-exports.handleHeComparison = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeComparison);
+exports.handleComparison = onRequest({ region: "us-central1", memory: "512MiB" }, handleComparison);
+exports.handleHeComparison = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeComparison);
 
 // AI Tools Pulse SSR routes (/ai-tools, /ai-tools/:slug, plus HE mirrors)
-exports.aiToolsLanding = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolsLanding);
-exports.aiToolDetail   = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolDetail);
-exports.heAiToolsLanding = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsLanding);
-exports.heAiToolDetail   = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolDetail);
+exports.aiToolsLanding = onRequest({ region: "us-central1", memory: "512MiB" }, handleAiToolsLanding);
+exports.aiToolDetail   = onRequest({ region: "us-central1", memory: "512MiB" }, handleAiToolDetail);
+exports.heAiToolsLanding = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeAiToolsLanding);
+exports.heAiToolDetail   = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeAiToolDetail);
 
 // AI Tools Pulse glossary + guide SSR
-exports.aiToolsGlossary   = onRequest({ region: "us-central1", memory: "256MiB" }, handleAiToolsGlossary);
-exports.heAiToolsGlossary = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeAiToolsGlossary);
+exports.aiToolsGlossary   = onRequest({ region: "us-central1", memory: "512MiB" }, handleAiToolsGlossary);
+exports.heAiToolsGlossary = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeAiToolsGlossary);
 exports.aiToolsGuide      = onRequest({ region: "us-central1", memory: "512MiB" }, handleAiToolsGuide);
 exports.heAiToolsGuide    = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeAiToolsGuide);
 
 // Design Systems Decoded SSR routes (/design-systems, /design-systems/:slug, plus HE mirrors)
-exports.designSystemsLanding   = onRequest({ region: "us-central1", memory: "256MiB" }, handleDesignSystemsLanding);
-exports.designSystemDetail     = onRequest({ region: "us-central1", memory: "256MiB" }, handleDesignSystemDetail);
-exports.heDesignSystemsLanding = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeDesignSystemsLanding);
-exports.heDesignSystemDetail   = onRequest({ region: "us-central1", memory: "256MiB" }, handleHeDesignSystemDetail);
+exports.designSystemsLanding   = onRequest({ region: "us-central1", memory: "512MiB" }, handleDesignSystemsLanding);
+exports.designSystemDetail     = onRequest({ region: "us-central1", memory: "512MiB" }, handleDesignSystemDetail);
+exports.heDesignSystemsLanding = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeDesignSystemsLanding);
+exports.heDesignSystemDetail   = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeDesignSystemDetail);
 
 // Comparison admin callables
 exports.generateComparison = comparisonCallables.generateComparison;
@@ -200,7 +201,7 @@ exports.getFinnhubStockData = onCall({ secrets: ["FINNHUB_API_KEY", "GEMINI_API_
 // === Scheduled Functions ===
 const { fetchAllNews } = require("./services/newsService");
 const { shouldGenerateArticle, generateArticle, generateTrendingArticles } = require("./scheduledArticles");
-exports.scheduledNewsFetch = onSchedule({ schedule: "every 4 hours", region: "us-central1", secrets: ["NEWS_API_KEY"] }, async () => {
+exports.scheduledNewsFetch = onSchedule({ schedule: "every 4 hours", region: "us-central1", memory: "512MiB", secrets: ["NEWS_API_KEY"] }, async () => {
   logger.info("Scheduled news fetch triggered.");
   try {
     await fetchAllNews({ newsApiKey: process.env.NEWS_API_KEY });
@@ -770,7 +771,7 @@ const { handleHebrewRouting } = require('./http/hebrew-routing');
 exports.handleHebrewRouting = onRequest({
   region: 'us-central1',
   maxInstances: 10,
-  memory: '256MiB',
+  memory: '512MiB',
 }, handleHebrewRouting);
 
 // Hebrew homepage SSR
@@ -796,6 +797,7 @@ exports.dailyHebrewArticles = onSchedule({
   schedule: '0 5,16 * * *',
   timeZone: 'UTC',
   region: 'us-central1',
+  memory: '1GiB',
   timeoutSeconds: 540,
   secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
 }, async () => {
@@ -812,6 +814,7 @@ exports.dailyHebrewArticles = onSchedule({
 exports.triggerHebrewArticles = onCall({
   secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY', 'NEWS_API_KEY', 'TWITTER_BEARER_TOKEN', 'YOUTUBE_API_KEY'],
   region: 'us-central1',
+  memory: '1GiB',
   timeoutSeconds: 540,
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {
@@ -838,6 +841,7 @@ exports.dailyComparisons = onSchedule({
   schedule: '0 7,19 * * *',
   timeZone: 'UTC',
   region: 'us-central1',
+  memory: '512MiB',
   timeoutSeconds: 540,
   secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
 }, dailyComparisonsCron);
@@ -845,6 +849,7 @@ exports.dailyComparisons = onSchedule({
 exports.triggerComparisons = onCall({
   secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
   region: 'us-central1',
+  memory: '512MiB',
   timeoutSeconds: 540,
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {

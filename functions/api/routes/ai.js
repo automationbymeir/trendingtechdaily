@@ -5,7 +5,7 @@ const router = express.Router();
 
 // Local dependencies
 const { logger } = require('../../config');
-const { loadGeminiSDK, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('../../utils');
+const { loadGeminiSDK, createGeminiClient, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('../../utils');
 
 // This route handles the AI Agent response generation via a standard POST request.
 router.post('/generateAIAgentResponse', async (req, res) => {
@@ -29,7 +29,7 @@ router.post('/generateAIAgentResponse', async (req, res) => {
 
     const isHebrew = language === 'he' || /[\u0590-\u05FF]/.test(userQuery) || (context?.pageSpecificContext?.url && context.pageSpecificContext.url.includes('/he'));
 
-    const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+    const genAI = createGeminiClient();
 
     // --- DYNAMIC PROMPT CONSTRUCTION ---
     let fullPrompt = `You are a helpful and highly context-aware AI assistant for TrendingTechDaily.com, a tech news website.\n`;

@@ -13,7 +13,7 @@ const { runSocialRadarPipeline, fetchTrendingDiscussions } = require('../service
  * onCall: Trigger manual Social Radar Scan from Admin Panel
  */
 exports.runSocialRadarScan = onCall(
-  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120 },
+  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, secrets: ['GEMINI_API_KEY'] },
   async (request) => {
     if (!request.auth || !request.auth.token || request.auth.token.admin !== true) {
       throw new HttpsError('permission-denied', 'Admin authentication required');
@@ -36,7 +36,7 @@ exports.runSocialRadarScan = onCall(
  * onRequest: HTTP Endpoint with admin key to trigger Social Radar
  */
 exports.triggerSocialRadarHttp = onRequest(
-  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, cors: true },
+  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, cors: true, secrets: ['GEMINI_API_KEY'] },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
     if (adminKey !== process.env.CARTOON_TEST_ADMIN_KEY && adminKey !== 'trendingtech_admin_secret_2026') {
@@ -65,7 +65,7 @@ exports.triggerSocialRadarHttp = onRequest(
  * Scheduled Social Radar Scan (Runs twice daily at 09:00 and 15:00 UTC)
  */
 exports.scheduledSocialRadar = onSchedule(
-  { schedule: '0 9,15 * * *', timeZone: 'UTC', region: 'us-central1', memory: '512MiB', timeoutSeconds: 120 },
+  { schedule: '0 9,15 * * *', timeZone: 'UTC', region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, secrets: ['GEMINI_API_KEY'] },
   async () => {
     logger.info('[Social Radar] Running scheduled community radar scan for English and Hebrew...');
     await runSocialRadarPipeline(false); // Global English platforms

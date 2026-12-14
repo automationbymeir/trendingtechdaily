@@ -213,10 +213,7 @@ async function findDiscussionMatches(discussions, forceLanguage = null) {
   // Try to use Gemini for strict semantic matching
   const loaded = await loadGeminiSDK();
   const { GoogleGenAI } = getGeminiSDK();
-  const genAI = (loaded && GoogleGenAI) ? new GoogleGenAI({
-    project: process.env.GCLOUD_PROJECT || 'trendingtech-daily',
-    location: process.env.GCLOUD_LOCATION || 'us-central1'
-  }) : null;
+  const genAI = (loaded && GoogleGenAI) ? require('../utils').createGeminiClient() : null;
 
   if (genAI && discussions.length > 0) {
     for (const disc of discussions.slice(0, 15)) {
@@ -303,10 +300,7 @@ async function generateExpertCommunityResponse(discussion, article, isHe = false
     const loaded = await loadGeminiSDK();
     const { GoogleGenAI } = getGeminiSDK();
     if (loaded && GoogleGenAI) {
-      const genAI = new GoogleGenAI({
-        project: process.env.GCLOUD_PROJECT || 'trendingtech-daily',
-        location: process.env.GCLOUD_LOCATION || 'us-central1'
-      });
+      const genAI = require('../utils').createGeminiClient();
       const prompt = `You are a distinguished, hands-on senior software engineer and researcher answering an authentic technical discussion on ${discussion.platform}.
 
 Discussion Title: "${discussion.title}"

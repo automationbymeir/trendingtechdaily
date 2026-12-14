@@ -7,7 +7,7 @@ const aiCallables = require('./callable/ai');
 const articlesAdmin = require('./admin/articles');
 const twitterService = require('./services/twitterService');
 const mediaRelevance = require('./services/mediaRelevanceService');
-const { loadGeminiSDK, getGeminiSDK } = require('./utils');
+const { loadGeminiSDK, createGeminiClient, getGeminiSDK } = require('./utils');
 const contentStrategy = require('./services/contentStrategy');
 
 /** Lazy-construct a Gemini client. Returns null if SDK / key unavailable. */
@@ -17,7 +17,7 @@ async function _getGenAIForMedia() {
     await loadGeminiSDK();
     const { GoogleGenAI } = getGeminiSDK();
     if (!GoogleGenAI) return null;
-    return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    return createGeminiClient();
   } catch (err) {
     logger.warn('media: failed to init Gemini for relevance check:', err.message);
     return null;

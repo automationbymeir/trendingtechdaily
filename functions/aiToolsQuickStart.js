@@ -12,7 +12,7 @@ const { db, logger } = require('./config');
 const { loadGeminiSDK, getGeminiSDK } = require('./utils');
 
 const TOOLS_COLL = 'ai_tools';
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.8-flash';
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 

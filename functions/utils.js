@@ -68,6 +68,32 @@ function getStockMappingCacheDuration() {
   return 24 * 60 * 60 * 1000; // 24 hours
 }
 
+const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+const FALLBACK_GEMINI_MODEL = "gemini-3.5-flash";
+
+/**
+ * Creates a properly authenticated GoogleGenAI client.
+ * Uses trimmed GEMINI_API_KEY when available; otherwise enables Vertex AI ADC mode.
+ */
+function createGeminiClient(options = {}) {
+  if (!GoogleGenAI) {
+    throw new Error("GoogleGenAI SDK is not loaded. Call await loadGeminiSDK() first.");
+  }
+  const explicitKey = String(options.apiKey || process.env.GEMINI_API_KEY || "").trim();
+  if (explicitKey && !options.forceVertex) {
+    return new GoogleGenAI({ apiKey: explicitKey });
+  }
+  return new GoogleGenAI({
+    vertexai: true,
+    project:
+      options.project ||
+      process.env.GCLOUD_PROJECT ||
+      process.env.GOOGLE_CLOUD_PROJECT ||
+      "trendingtech-daily",
+    location: options.location || process.env.GCLOUD_LOCATION || "us-central1",
+  });
+}
+
 function buildGenerateContentRequest(prompt, options = {}) {
   let contents = [];
   let model = options.model;
@@ -100,7 +126,7 @@ function buildGenerateContentRequest(prompt, options = {}) {
 
   const mergedConfig = { ...config, ...otherOptions };
   const request = {
-    model: model || "gemini-2.5-flash",
+    model: model || DEFAULT_GEMINI_MODEL,
     contents,
   };
 
@@ -112,8 +138,11 @@ function buildGenerateContentRequest(prompt, options = {}) {
 }
 
 module.exports = {
+  DEFAULT_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODEL,
   getSafe,
   loadGeminiSDK,
+  createGeminiClient,
   getSafetySettings,
   getStockMappingCacheDuration,
   buildGenerateContentRequest,

@@ -1,6 +1,6 @@
 const { HttpsError } = require("firebase-functions/v2/https");
 const { logger, db, CONFIG } = require('../config');
-const { loadGeminiSDK, getSafetySettings, getSafe, getGeminiSDK, getStockMappingCacheDuration, buildGenerateContentRequest } = require('../utils');
+const { loadGeminiSDK, createGeminiClient, getSafetySettings, getSafe, getGeminiSDK, getStockMappingCacheDuration, buildGenerateContentRequest } = require('../utils');
 const fetch = require('node-fetch');
 const { resolveEditorialArticleImage } = require('../services/editorialImageService');
 
@@ -25,7 +25,7 @@ function normalizeAnalystTakeaway(raw, isHe = false) {
 }
 
 async function generateContentWithRetry(genAI, prompt, safetySettings, maxAttempts = 2) {
-  const models = [GEMINI_PRIMARY_MODEL, "gemini-2.5-flash"];
+  const models = [GEMINI_PRIMARY_MODEL, "gemini-3.5-flash"];
   let lastErr = null;
   for (let i = 0; i < Math.max(maxAttempts, models.length); i++) {
     const model = models[i % models.length];
@@ -96,7 +96,7 @@ async function generateArticleContent(request) { // request contains { auth, dat
         throw new HttpsError("internal", "Core AI SDK (@google/genai) failed to load.");
       }
 
-      const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+      const genAI = createGeminiClient();
 
       const isHe = /[\u0590-\u05FF]/.test(topic) || (request.data && request.data.language === 'he');
       const availableCategories = request.data && request.data.availableCategories
@@ -140,11 +140,10 @@ Generate the article now. Output ONLY the JSON object.
 `;
 
       logger.info("generateArticleContent: Sending structured prompt to Gemini...");
-      const result = await genAI.models.generateContent(
-        buildGenerateContentRequest(structuredPrompt, {
-          model: GEMINI_PRIMARY_MODEL,
-          safetySettings: getSafetySettings(),
-        }),
+      const result = await generateContentWithRetry(
+        genAI,
+        structuredPrompt,
+        getSafetySettings()
       );
       const rawTextResponse = (typeof result.text === "function" ? result.text() : result.text) || "";
       logger.info("generateArticleContent: Raw Gemini Response (first 500 chars):", rawTextResponse.substring(0, 500));
@@ -257,7 +256,7 @@ async function rephraseText(request) {
         if (!sdkLoaded || !GoogleGenAI) {
             throw new HttpsError("internal", "Core AI SDK (@google/genai) failed to load.");
         }
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         const models = [GEMINI_PRIMARY_MODEL, "gemini-3.5-flash"];
         let lastErr = null;
@@ -290,7 +289,7 @@ async function rephraseText(request) {
 // --- suggestArticleTopic (Enhanced with better randomization) ---
 async function suggestArticleTopic(request) {
     if (!request.auth) throw new HttpsError("unauthenticated", "Authentication required.");
-    const GROK_API_KEY = process.env.GROK_API_KEY;
+    const GROK_API_KEY = (process.env.GROK_API_KEY || "").trim();
     if (!GROK_API_KEY) throw new HttpsError("internal", "GROK_API_KEY secret is not configured.");
     
     // Enhanced randomization with timestamp and longer random string
@@ -426,7 +425,7 @@ async function generateArticleImage(request) {
             throw new HttpsError("internal", "Core AI SDK failed to load.");
         }
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         // Ask Gemini to create an SVG image
         const svgPrompt = `Create a simple SVG image for this article topic: "${prompt}".
@@ -545,7 +544,7 @@ async function generateTopTenArticle(request) {
         const { GoogleGenAI } = getGeminiSDK();
         if (!sdkLoaded || !GoogleGenAI) throw new HttpsError("internal", "Core AI SDK failed to load.");
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         const structuredPrompt = `Create a top ${count} list article about "${topic}" for a technology news website.
 
@@ -634,7 +633,7 @@ async function generateHowToArticle(request) {
         const { GoogleGenAI } = getGeminiSDK();
         if (!sdkLoaded || !GoogleGenAI) throw new HttpsError("internal", "Core AI SDK failed to load.");
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
 
         const structuredPrompt = `Create a step-by-step how-to article about "${topic}" for a technology news website.
 
@@ -723,7 +722,7 @@ async function readArticleAloud(request) {
         const { GoogleGenAI } = getGeminiSDK();
         if (!sdkLoaded || !GoogleGenAI) throw new HttpsError("internal", "Core AI SDK failed to load.");
 
-        const genAI = new GoogleGenAI({ project: process.env.GCLOUD_PROJECT || 'automationbymeir', location: process.env.GCLOUD_LOCATION || 'us-central1' });
+        const genAI = createGeminiClient();
         const result = await genAI.models.generateContent(
             buildGenerateContentRequest(text, {
                 model: 'tts-1-hd',

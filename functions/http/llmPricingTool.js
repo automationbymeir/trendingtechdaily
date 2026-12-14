@@ -388,7 +388,7 @@ async function serveLlmPricingPage(req, res, isHe) {
     ? 'שלום! אני סוכן ה-AI של המערכת. סכם עבור הלקוח את פרטי ההזמנה שלו, בדוק זכאות להחזר כספי, ונסח תשובה קצרה וברורה בעברית.'
     : 'Summarize this architecture RFC into 5 executive bullet points and compare the monthly token cost in English vs. Hebrew.';
 
-  const embedIframeSnippet = `<iframe src="${BASE_URL}${isHe ? '/he' : ''}/tools/llm-pricing-calculator?embed=1" width="100%" height="720" style="border:1px solid #222;border-radius:14px;" loading="lazy" title="${esc(meta.h1)}"></iframe>`;
+  const embedIframeSnippet = `<iframe src="${BASE_URL}${isHe ? '/he' : ''}/tools/llm-pricing-calculator?embed=1" width="100%" height="720" style="border:1px solid #222;border-radius:14px;" loading="lazy" title="${esc(meta.h1)}"></iframe>\n<p style="font-size:12px;margin-top:6px;">${isHe ? 'מופעל על ידי' : 'Powered by'} <a href="${canonicalUrl}" target="_blank" rel="noopener">${isHe ? 'מחשבון עלויות LLM של TrendingTech Daily' : 'TrendingTech Daily LLM Pricing Calculator'}</a></p>`;
 
   const catalogPayloadJson = JSON.stringify({
     lang: isHe ? 'he' : 'en',
@@ -489,6 +489,10 @@ async function serveLlmPricingPage(req, res, isHe) {
       </div>
 
       <div class="ttd-action-group">
+        <a id="calc-whatsapp-btn" class="ttd-btn-ghost" href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${meta.h1} — ${canonicalUrl}`)}" target="_blank" rel="noopener noreferrer" style="border-color:rgba(37,211,102,0.4);color:#4ade80;">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span>WhatsApp</span>
+        </a>
         <button type="button" id="calc-share-btn" class="ttd-btn-ghost">
           <i class="bi bi-link-45deg" aria-hidden="true"></i>
           <span>${isHe ? 'העתק קישור לחישוב' : 'Copy Shareable Link'}</span>
@@ -496,7 +500,7 @@ async function serveLlmPricingPage(req, res, isHe) {
         ${isEmbed ? '' : `
         <button type="button" id="calc-embed-toggle" class="ttd-btn-ghost">
           <i class="bi bi-code-slash" aria-hidden="true"></i>
-          <span>${isHe ? 'הטמעה באתר שלך' : 'Embed Calculator'}</span>
+          <span>${isHe ? 'הטמעת ווידג׳ט בחינם' : 'Embed Free Widget'}</span>
         </button>
         <a class="ttd-btn-ghost" href="${isHe ? enPath : hePath}">
           <i class="bi bi-translate" aria-hidden="true"></i>
@@ -506,10 +510,16 @@ async function serveLlmPricingPage(req, res, isHe) {
     </div>
 
     <div id="calc-embed-box" class="ttd-embed-box" hidden>
-      <label for="calc-embed-snippet" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:0.4rem;">
-        ${isHe ? 'העתיקו את קוד ה-iframe להטמעת המחשבון החי באתר או בבלוג שלכם:' : 'Copy this iframe snippet to embed the live calculator on your docs or engineering blog:'}
-      </label>
-      <input id="calc-embed-snippet" class="ttd-embed-code" type="text" readonly value="${esc(embedIframeSnippet)}" onclick="this.select()">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+        <label for="calc-embed-snippet" style="display:block;font-size:0.84rem;font-weight:700;margin:0;">
+          ${isHe ? 'העתיקו קוד HTML להטמעת המחשבון החי באתר או בבלוג שלכם (100% חינם):' : 'Copy this HTML snippet to embed the live calculator on your docs or blog (100% free):'}
+        </label>
+        <button type="button" id="calc-copy-embed-btn" class="ttd-btn-ghost" style="padding:0.28rem 0.65rem;font-size:0.78rem;">
+          <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+          <span>${isHe ? 'העתק קוד הטמעה' : 'Copy Embed HTML'}</span>
+        </button>
+      </div>
+      <textarea id="calc-embed-snippet" class="ttd-embed-code" rows="3" readonly onclick="this.select()" style="width:100%;font-family:monospace;resize:vertical;">${esc(embedIframeSnippet)}</textarea>
     </div>
 
     <!-- Interactive Monthly Production Simulator -->

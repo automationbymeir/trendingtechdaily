@@ -490,10 +490,16 @@ async function serveAiStatusRequest(req, res, isHe) {
           <button type="button" class="ttd-seg-btn" data-status-filter="Cloud & Edge Infra" aria-pressed="false">${isHe ? 'ענן ו-Edge' : 'Cloud & Edge'}</button>
         </div>
 
-        <a class="ttd-btn-ghost" href="https://t.me/trendingtechdaily_il" target="_blank" rel="noopener noreferrer">
-          <i class="bi bi-telegram" aria-hidden="true"></i>
-          <span>${isHe ? 'התראות תקלות חיות בטלגרם' : 'Live Outage Alerts on Telegram'}</span>
-        </a>
+        <div class="ttd-action-group">
+          <a class="ttd-btn-ghost" href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${meta.h1} — ${canonicalUrl}`)}" target="_blank" rel="noopener noreferrer" style="border-color:rgba(37,211,102,0.4);color:#4ade80;">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span>WhatsApp</span>
+          </a>
+          <a class="ttd-btn-ghost" href="https://t.me/trendingtechdaily_il" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-telegram" aria-hidden="true"></i>
+            <span>${isHe ? 'התראות תקלות חיות בטלגרם' : 'Live Outage Alerts on Telegram'}</span>
+          </a>
+        </div>
       </div>
 
       <section class="ttd-status-grid" aria-label="${isHe ? 'כרטיסי סטטוס שירותי AI' : 'Monitored AI services'}">

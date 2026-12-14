@@ -200,10 +200,16 @@ async function serveMcpDirectory(req, res, isHe) {
 
     <div class="ttd-toolbar">
       <input id="mcp-search-input" type="search" class="ttd-num-input" style="max-width:360px;margin-top:0;" placeholder="${isHe ? 'חיפוש שרת MCP (למשל GitHub, Figma, Postgres)...' : 'Filter MCP servers (GitHub, Figma, Postgres...)'}" aria-label="${isHe ? 'סינון שרתי MCP' : 'Filter MCP servers'}">
-      <a class="ttd-btn-ghost" href="${isHe ? enPath : hePath}">
-        <i class="bi bi-translate" aria-hidden="true"></i>
-        <span>${isHe ? 'English' : 'עברית'}</span>
-      </a>
+      <div class="ttd-action-group">
+        <a class="ttd-btn-ghost" href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${meta.h1} — ${BASE_URL}${canonicalPath}`)}" target="_blank" rel="noopener noreferrer" style="border-color:rgba(37,211,102,0.4);color:#4ade80;">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span>WhatsApp</span>
+        </a>
+        <a class="ttd-btn-ghost" href="${isHe ? enPath : hePath}">
+          <i class="bi bi-translate" aria-hidden="true"></i>
+          <span>${isHe ? 'English' : 'עברית'}</span>
+        </a>
+      </div>
     </div>
 
     <div class="ttd-mcp-layout">

@@ -202,18 +202,37 @@
     });
   }
 
+  function buildVramShareUrl() {
+    var u = new URL(window.location.href.split('?')[0]);
+    u.searchParams.set('model', state.modelSlug);
+    u.searchParams.set('hw', state.hardwareId);
+    u.searchParams.set('quant', state.quantId);
+    u.searchParams.set('ctx', String(state.contextTokens));
+    if (state.kvQ8) u.searchParams.set('kvq8', '1');
+    return u.toString();
+  }
+
+  var whatsappBtn = document.getElementById('vram-whatsapp-btn');
+  function syncWhatsappHref() {
+    if (!whatsappBtn) return;
+    var url = buildVramShareUrl();
+    var msg = lang === 'he'
+      ? ('בדיקת תאימות חומרה ו-VRAM להרצת מודל AI מקומי: ' + url)
+      : ('Check out this local LLM GPU / Mac VRAM compatibility check: ' + url);
+    whatsappBtn.setAttribute('href', 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg));
+  }
+  if (whatsappBtn) {
+    whatsappBtn.addEventListener('click', syncWhatsappHref);
+  }
+
   var shareBtn = document.getElementById('vram-share-btn');
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
-      var u = new URL(window.location.href.split('?')[0]);
-      u.searchParams.set('model', state.modelSlug);
-      u.searchParams.set('hw', state.hardwareId);
-      u.searchParams.set('quant', state.quantId);
-      u.searchParams.set('ctx', String(state.contextTokens));
-      if (state.kvQ8) u.searchParams.set('kvq8', '1');
-      window.history.replaceState(null, '', u.toString());
+      var url = buildVramShareUrl();
+      window.history.replaceState(null, '', url);
+      syncWhatsappHref();
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(u.toString()).then(function () {
+        navigator.clipboard.writeText(url).then(function () {
           var orig = shareBtn.textContent;
           shareBtn.textContent = lang === 'he' ? '✓ הקישור הועתק!' : '✓ Link Copied!';
           setTimeout(function () { shareBtn.textContent = orig; }, 2000);
@@ -222,5 +241,30 @@
     });
   }
 
+  var embedToggleBtn = document.getElementById('vram-embed-toggle');
+  var embedBox = document.getElementById('vram-embed-box');
+  var copyEmbedBtn = document.getElementById('vram-copy-embed-btn');
+  var embedSnippetEl = document.getElementById('vram-embed-snippet');
+  if (embedToggleBtn && embedBox) {
+    embedToggleBtn.addEventListener('click', function () {
+      var hidden = embedBox.hasAttribute('hidden');
+      if (hidden) embedBox.removeAttribute('hidden');
+      else embedBox.setAttribute('hidden', '');
+    });
+  }
+  if (copyEmbedBtn && embedSnippetEl) {
+    copyEmbedBtn.addEventListener('click', function () {
+      var code = embedSnippetEl.value || embedSnippetEl.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          var orig = copyEmbedBtn.textContent;
+          copyEmbedBtn.textContent = lang === 'he' ? '✓ קוד ההטמעה הועתק!' : '✓ Embed Code Copied!';
+          setTimeout(function () { copyEmbedBtn.textContent = orig; }, 2000);
+        });
+      }
+    });
+  }
+
   render();
+  syncWhatsappHref();
 })();

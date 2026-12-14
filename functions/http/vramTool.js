@@ -157,6 +157,10 @@ async function serveVramPage(req, res, isHe) {
     return;
   }
 
+  const isEmbed = req.query.embed === '1';
+  const canonicalUrl = `${BASE_URL}${canonicalPath}`;
+  const embedIframeSnippet = `<iframe src="${BASE_URL}${isHe ? '/he' : ''}/tools/vram-calculator?embed=1" width="100%" height="760" style="border:1px solid #222;border-radius:14px;" loading="lazy" title="${esc(meta.h1)}"></iframe>\n<p style="font-size:12px;margin-top:6px;">${isHe ? 'מופעל על ידי' : 'Powered by'} <a href="${canonicalUrl}" target="_blank" rel="noopener">${isHe ? 'סימולטור חומרה ו-VRAM של TrendingTech Daily' : 'TrendingTech Daily Local LLM VRAM Calculator'}</a></p>`;
+
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -206,12 +210,13 @@ async function serveVramPage(req, res, isHe) {
   }).join('');
 
   const mainInnerHtml = `
+    ${isEmbed ? '' : `
     <nav class="ttd-tool-breadcrumb" aria-label="Breadcrumb">
       <a href="${isHe ? '/he' : '/'}">${isHe ? 'ראשי' : 'Home'}</a>
       <span>/</span>
       <a href="${isHe ? '/he/tools/vram-calculator' : '/tools/vram-calculator'}">${isHe ? 'מחשבון VRAM ל-AI מקומי' : 'Local LLM VRAM Calculator'}</a>
       ${focusModel ? `<span>/</span><span aria-current="page">${esc(focusModel.name)}</span>` : ''}
-    </nav>
+    </nav>`}
 
     <section class="ttd-tool-hero">
       <div class="ttd-tool-kicker">
@@ -229,15 +234,37 @@ async function serveVramPage(req, res, isHe) {
 
     <div class="ttd-toolbar">
       <div class="ttd-action-group">
+        <a id="vram-whatsapp-btn" class="ttd-btn-ghost" href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${meta.h1} — ${canonicalUrl}`)}" target="_blank" rel="noopener noreferrer" style="border-color:rgba(37,211,102,0.4);color:#4ade80;">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span>WhatsApp</span>
+        </a>
         <button type="button" id="vram-share-btn" class="ttd-btn-ghost">
           <i class="bi bi-link-45deg" aria-hidden="true"></i>
           <span>${isHe ? 'העתק קישור למפרט זה' : 'Copy Hardware Link'}</span>
         </button>
+        ${isEmbed ? '' : `
+        <button type="button" id="vram-embed-toggle" class="ttd-btn-ghost">
+          <i class="bi bi-code-slash" aria-hidden="true"></i>
+          <span>${isHe ? 'הטמעת ווידג׳ט בחינם' : 'Embed Free Widget'}</span>
+        </button>
         <a class="ttd-btn-ghost" href="${isHe ? enPath : hePath}">
           <i class="bi bi-translate" aria-hidden="true"></i>
           <span>${isHe ? 'English' : 'עברית'}</span>
-        </a>
+        </a>`}
       </div>
+    </div>
+
+    <div id="vram-embed-box" class="ttd-embed-box" hidden>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+        <label for="vram-embed-snippet" style="display:block;font-size:0.84rem;font-weight:700;margin:0;">
+          ${isHe ? 'העתיקו קוד HTML להטמעת סימולטור ה-VRAM באתר או בבלוג שלכם (100% חינם):' : 'Copy this HTML snippet to embed the live VRAM simulator on your docs or blog (100% free):'}
+        </label>
+        <button type="button" id="vram-copy-embed-btn" class="ttd-btn-ghost" style="padding:0.28rem 0.65rem;font-size:0.78rem;">
+          <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+          <span>${isHe ? 'העתק קוד הטמעה' : 'Copy Embed HTML'}</span>
+        </button>
+      </div>
+      <textarea id="vram-embed-snippet" class="ttd-embed-code" rows="3" readonly onclick="this.select()" style="width:100%;font-family:monospace;resize:vertical;">${esc(embedIframeSnippet)}</textarea>
     </div>
 
     <div class="ttd-calc-grid">
@@ -361,6 +388,7 @@ async function serveVramPage(req, res, isHe) {
       </div>
     </section>
 
+    ${isEmbed ? '' : `
     <section aria-labelledby="vram-pills-heading">
       <h2 id="vram-pills-heading" style="font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;">
         ${isHe ? 'בדיקת דרישות VRAM לפי מודל קוד פתוח:' : 'Dedicated Local Model VRAM Guides:'}
@@ -377,7 +405,7 @@ async function serveVramPage(req, res, isHe) {
       <div class="ttd-faq-list">
         ${faqs.map((f) => `<article class="ttd-faq-item"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></article>`).join('')}
       </div>
-    </section>
+    </section>`}
   `;
 
   const payloadJson = JSON.stringify({
@@ -390,6 +418,7 @@ async function serveVramPage(req, res, isHe) {
 
   const html = renderToolPageShell({
     isHe,
+    isEmbed,
     title: meta.title,
     description: meta.description,
     enPath,

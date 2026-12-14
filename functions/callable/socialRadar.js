@@ -36,10 +36,11 @@ exports.runSocialRadarScan = onCall(
  * onRequest: HTTP Endpoint with admin key to trigger Social Radar
  */
 exports.triggerSocialRadarHttp = onRequest(
-  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 120, cors: true, secrets: ['GEMINI_API_KEY'] },
+  { region: 'us-central1', memory: '512MiB', timeoutSeconds: 180, cors: true, secrets: ['GEMINI_API_KEY', 'CARTOON_TEST_ADMIN_KEY'] },
   async (req, res) => {
     const adminKey = req.headers['x-admin-key'] || req.query.key;
-    if (adminKey !== process.env.CARTOON_TEST_ADMIN_KEY && adminKey !== 'trendingtech_admin_secret_2026') {
+    const expectedKey = (process.env.CARTOON_TEST_ADMIN_KEY || '').trim();
+    if (!expectedKey || adminKey !== expectedKey) {
       return res.status(403).json({ error: 'Unauthorized: Invalid admin key' });
     }
 

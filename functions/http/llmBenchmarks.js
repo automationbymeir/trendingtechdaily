@@ -242,6 +242,10 @@ async function serveBenchmarksPage(req, res, isHe) {
           <input id="bench-open-only-check" type="checkbox" style="accent-color:#e50914;">
           <span>${isHe ? 'קוד פתוח בלבד' : 'Open-Weights Only'}</span>
         </label>
+        <a class="ttd-btn-ghost" href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${meta.h1} — ${BASE_URL}${canonicalPath}`)}" target="_blank" rel="noopener noreferrer" style="border-color:rgba(37,211,102,0.4);color:#4ade80;">
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span>WhatsApp</span>
+        </a>
         <a class="ttd-btn-ghost" href="${isHe ? enPath : hePath}">
           <i class="bi bi-translate" aria-hidden="true"></i>
           <span>${isHe ? 'English' : 'עברית'}</span>

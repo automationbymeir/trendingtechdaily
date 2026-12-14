@@ -61,9 +61,9 @@ exports.handleArticleRouting = onRequest({
   memory: "512MiB",
 }, handleArticleRouting);
 
-exports.handleLegacyRedirects = onRequest({ region: "us-central1" }, handleLegacyRedirects);
+exports.handleLegacyRedirects = onRequest({ region: "us-central1", memory: "512MiB" }, handleLegacyRedirects);
 
-exports.handleDynamicRouting = onRequest({ region: "us-central1" }, handleDynamicRouting);
+exports.handleDynamicRouting = onRequest({ region: "us-central1", memory: "512MiB" }, handleDynamicRouting);
 
 // Debug function
 //exports.debugRouting = onRequest({ region: "us-central1" }, debugRouting);
@@ -97,9 +97,30 @@ exports.designSystemDetail     = onRequest({ region: "us-central1", memory: "512
 exports.heDesignSystemsLanding = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeDesignSystemsLanding);
 exports.heDesignSystemDetail   = onRequest({ region: "us-central1", memory: "512MiB" }, handleHeDesignSystemDetail);
 
-// Comparison admin callables
+// Comparison admin callables + CLI admin HTTP seeder
 exports.generateComparison = comparisonCallables.generateComparison;
 exports.bulkGenerateComparisons = comparisonCallables.bulkGenerateComparisons;
+exports.bulkGenerateComparisonsHttp = onRequest(
+  {
+    region: "us-central1",
+    secrets: ["GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "CARTOON_TEST_ADMIN_KEY"],
+    timeoutSeconds: 540,
+    memory: "1GiB",
+  },
+  async (req, res) => {
+    const adminKey = req.headers["x-admin-key"] || req.query.key;
+    if (!adminKey || adminKey !== process.env.CARTOON_TEST_ADMIN_KEY) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    try {
+      const result = await comparisonCallables.bulkCreateComparisonsInternal(req.body || {}, "admin-http");
+      return res.json(result);
+    } catch (err) {
+      logger.error("bulkGenerateComparisonsHttp failed:", err);
+      return res.status(500).json({ error: err.message || "bulk comparison generation failed" });
+    }
+  }
+);
 
 exports.yahooFinanceHistory = onRequest({ cors: true }, legacyProxies.yahooFinanceHistory);
 exports.yahooFinance = onRequest({ cors: true }, legacyProxies.yahooFinance);
@@ -841,15 +862,15 @@ exports.dailyComparisons = onSchedule({
   schedule: '0 7,19 * * *',
   timeZone: 'UTC',
   region: 'us-central1',
-  memory: '512MiB',
+  memory: '1GiB',
   timeoutSeconds: 540,
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'],
 }, dailyComparisonsCron);
 
 exports.triggerComparisons = onCall({
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'],
   region: 'us-central1',
-  memory: '512MiB',
+  memory: '1GiB',
   timeoutSeconds: 540,
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {

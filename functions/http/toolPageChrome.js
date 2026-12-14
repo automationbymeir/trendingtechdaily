@@ -5,7 +5,7 @@
 'use strict';
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261214_4';
+const ASSET_VER = '20261214_5';
 
 function esc(str) {
   if (str === undefined || str === null) return '';
@@ -109,10 +109,24 @@ function renderToolPageShell({
   jsonLd,
   mainInnerHtml,
   extraFooterScripts = '',
+  isEmbed = false,
 }) {
   const canonicalPath = isHe ? hePath : enPath;
   const canonicalUrl = `${BASE_URL}${canonicalPath}`;
   const stylesheet = isHe ? `/he/styles.css?v=${ASSET_VER}` : `/styles.css?v=${ASSET_VER}`;
+  const footerHtml = isEmbed
+    ? `<div style="text-align:center;font-size:0.8rem;color:#9ca7ba;padding:0.75rem 0;">
+        ${isHe ? 'מופעל על ידי' : 'Powered by'} <a href="${canonicalUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">TrendingTech Daily</a>
+      </div>`
+    : `<div id="footer-placeholder"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/js/config.js?v=20260829_v15" defer></script>
+  <script src="/js/app-base.js?v=2" defer></script>
+  <script src="/js/category-helper.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/nav-loader.js?v=${ASSET_VER}" defer></script>
+  <script src="/js/cookie-consent.js?v=${ASSET_VER}" defer></script>
+  <script src="/js/webmcp.js?v=${ASSET_VER}" defer></script>`;
 
   return `<!DOCTYPE html>
 <html lang="${isHe ? 'he' : 'en'}" dir="${isHe ? 'rtl' : 'ltr'}">
@@ -149,21 +163,13 @@ function renderToolPageShell({
   <link rel="stylesheet" href="/css/tools-hub.css?v=${ASSET_VER}">
   <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
 </head>
-<body class="dark-theme">
-  <div id="navbar-placeholder"></div>
+<body class="${isEmbed ? 'ttd-tool-embed-body' : 'dark-theme'}">
+  ${isEmbed ? '' : '<div id="navbar-placeholder"></div>'}
   <main id="main-content" class="ttd-tool-shell">
     ${mainInnerHtml}
   </main>
   ${extraFooterScripts}
-  <div id="footer-placeholder"></div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/js/config.js?v=20260829_v15" defer></script>
-  <script src="/js/app-base.js?v=2" defer></script>
-  <script src="/js/category-helper.js" defer></script>
-  <script src="/js/auth.js" defer></script>
-  <script src="/js/nav-loader.js?v=${ASSET_VER}" defer></script>
-  <script src="/js/cookie-consent.js?v=${ASSET_VER}" defer></script>
-  <script src="/js/webmcp.js?v=${ASSET_VER}" defer></script>
+  ${footerHtml}
 </body>
 </html>`;
 }

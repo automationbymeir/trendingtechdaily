@@ -351,11 +351,22 @@
     });
   }
 
+  var whatsappBtn = document.getElementById('calc-whatsapp-btn');
+  function syncWhatsappHref() {
+    if (!whatsappBtn) return;
+    var url = buildShareUrl();
+    var msg = lang === 'he'
+      ? ('חישבתי עלויות LLM API ומס טוקנים בעברית — הנה התוצאה: ' + url)
+      : ('Check out this live LLM API & token cost simulation: ' + url);
+    whatsappBtn.setAttribute('href', 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg));
+  }
+
   var shareBtn = document.getElementById('calc-share-btn');
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
       var url = buildShareUrl();
       window.history.replaceState(null, '', url);
+      syncWhatsappHref();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
           var orig = shareBtn.textContent;
@@ -365,9 +376,14 @@
       }
     });
   }
+  if (whatsappBtn) {
+    whatsappBtn.addEventListener('click', syncWhatsappHref);
+  }
 
   var embedToggleBtn = document.getElementById('calc-embed-toggle');
   var embedBox = document.getElementById('calc-embed-box');
+  var copyEmbedBtn = document.getElementById('calc-copy-embed-btn');
+  var embedSnippetEl = document.getElementById('calc-embed-snippet');
   if (embedToggleBtn && embedBox) {
     embedToggleBtn.addEventListener('click', function () {
       var hidden = embedBox.hasAttribute('hidden');
@@ -375,8 +391,21 @@
       else embedBox.setAttribute('hidden', '');
     });
   }
+  if (copyEmbedBtn && embedSnippetEl) {
+    copyEmbedBtn.addEventListener('click', function () {
+      var code = embedSnippetEl.value || embedSnippetEl.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          var orig = copyEmbedBtn.textContent;
+          copyEmbedBtn.textContent = lang === 'he' ? '✓ קוד ההטמעה הועתק!' : '✓ Embed Code Copied!';
+          setTimeout(function () { copyEmbedBtn.textContent = orig; }, 2200);
+        });
+      }
+    });
+  }
 
   syncControlsFromState();
   renderSimulator();
   renderTokenizer();
+  syncWhatsappHref();
 })();

@@ -6,8 +6,19 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 const { logger, db } = require('../config');
-const { loadGeminiSDK, getGeminiSDK, getSafetySettings } = require('../utils');
+const { loadGeminiSDK, getGeminiSDK, getSafetySettings, createGeminiClient } = require('../utils');
 const { generateContentWithRetry, generateArticleImage } = require('./ai');
+const { submitUrlsToIndexNow } = require('../services/indexNowService');
+
+const SITE_ORIGIN = 'https://www.trendingtechdaily.com';
+
+const DEC_2026_TECH_CONTEXT = `Current date context: December 2026.
+Verified active December 2026 products & specifications (use accurate facts when comparing these; never describe active Dec 2026 products as "unreleased" or revert to 2024 specs):
+- Frontier LLMs: Anthropic Claude Opus 5.5 ($5/$25 per 1M tokens, 1M context, top coding & RTL/Hebrew quality), Claude Sonnet 5.5 ($3/$15, 1M context), Claude Haiku 5.5 ($0.80/$4); Google Gemini 4 Ultra / Carbon ($3.50/$12, 2M context, native multimodal & high reasoning), Gemini 4 Pro ($1.25/$5, 2M context), Gemini 4 Flash & Gemini 3.8 Flash ($0.15/$0.60, 1M context, ultra-low latency & efficient SentencePiece multilingual tokenizer); OpenAI GPT-5.4 ($2.50/$10, 1M context, native unified reasoning), GPT-5 Mini ($0.25/$2); xAI Grok 4.5 ($3/$15, real-time X/web synthesis).
+- Open-Weight & Cost-Disruptor Models: DeepSeek V4 Pro ($0.28/$1.10 API, MoE open-weights coding/math leader), Alibaba Qwen 4 (Qwen 4 35B-A3B MoE & Qwen 4 235B, Apache-2.0), Google Gemma 4 (27B & 9B dense open weights, great on single 24GB/32GB GPU or Mac), Meta Llama 4 Maverick & Scout (MoE multimodal).
+- AI Coding IDEs & Agents: Cursor (Composer multi-file agent, tab autocomplete, VS Code fork), Windsurf (Codeium Cascade flow awareness), Claude Code (Anthropic terminal-native agentic CLI), Google Antigravity (agent-first IDE & multi-agent orchestration with MCP & browser subagents), GitHub Copilot Workspace.
+- AI Hardware & Silicon: NVIDIA GeForce RTX 5090 (32GB GDDR7, 1,792 GB/s bandwidth, Blackwell), RTX 4090 (24GB GDDR6X, 1,008 GB/s), Apple Mac Studio M4 Ultra (up to 192GB–512GB Unified Memory, ~819 GB/s), MacBook Pro M4 Max (up to 128GB Unified Memory, 546 GB/s), Snapdragon 8 Elite Gen 5 vs Apple A20 Pro.
+- Cloud & Dev Infrastructure: Cloudflare Workers (V8 isolates, Durable Objects, D1, R2, Workers AI, 0ms cold start) vs Vercel (Next.js DX, Fluid Compute, preview workflows); Supabase (managed Postgres, pgvector, Row-Level Security, Auth) vs Firebase Data Connect & Firestore (Google Cloud managed PostgreSQL GraphQL + real-time NoSQL sync).`;
 
 function slugify(s) {
   return String(s || '')
@@ -28,64 +39,68 @@ function makeComparisonSlug(itemA, itemB) {
 
 function buildPrompt(itemA, itemB, category, isHebrew) {
   if (isHebrew) {
-    return `כתוב השוואה מעמיקה ומועילה בין שני מוצרי טכנולוגיה לאתר חדשות טכנולוגיה בעברית. ההשוואה צריכה להיות עניינית, עובדתית ובעלת ערך SEO.
+    return `כתוב השוואה הנדסית ומעשית, מעמיקה ומועילה בין שני מוצרי טכנולוגיה לאתר חדשות ומדריכי טכנולוגיה בעברית (TrendingTech Daily). ההשוואה צריכה להיות עובדתית, עדכנית לדצמבר 2026, ללא שפה שיווקית מנופחת ובעלת ערך SEO ו-GEO גבוה.
+
+${DEC_2026_TECH_CONTEXT}
 
 מוצר א': ${itemA}
 מוצר ב': ${itemB}
-קטגוריה: ${category || 'general'}
+קטגוריה: ${category || 'ai'}
 
 החזר JSON בלבד (ללא markdown, ללא הסברים) במבנה הבא:
 {
-  "title": "כותרת SEO אטרקטיבית (עד 70 תווים, כוללת את שני המוצרים והמילה \\"השוואה\\" או \\"לעומת\\")",
-  "metaDescription": "תיאור מטא של 150-160 תווים",
-  "introduction": "פסקת פתיחה של 2-3 משפטים המציגה את ההשוואה",
-  "itemASummary": "סיכום של 3-4 משפטים על מוצר א'",
-  "itemBSummary": "סיכום של 3-4 משפטים על מוצר ב'",
+  "title": "כותרת SEO אטרקטיבית בעברית (עד 68 תווים, כוללת את שני המוצרים והמילה \\"מול\\" או \\"לעומת\\")",
+  "metaDescription": "תיאור מטא חד של 145-160 תווים המסכם את ההבדל המרכזי והשורה התחתונה",
+  "introduction": "פסקת פתיחה חדה (Answer-First) של 2-3 משפטים המציגה מיד את ההבדל המהותי ולמי כל אחד מיועד",
+  "itemASummary": "סיכום טכני ומעשי של 3-4 משפטים על מוצר א'",
+  "itemBSummary": "סיכום טכני ומעשי של 3-4 משפטים על מוצר ב'",
   "specRows": [
-    {"label": "תכונה", "a": "ערך עבור מוצר א'", "b": "ערך עבור מוצר ב'"}
+    {"label": "תכונה / פרמטר", "a": "ערך מדויק עבור מוצר א'", "b": "ערך מדויק עבור מוצר ב'"}
   ],
-  "prosA": ["יתרון 1", "יתרון 2", "יתרון 3"],
+  "prosA": ["יתרון 1", "יתרון 2", "יתרון 3", "יתרון 4"],
   "consA": ["חיסרון 1", "חיסרון 2"],
-  "prosB": ["יתרון 1", "יתרון 2", "יתרון 3"],
+  "prosB": ["יתרון 1", "יתרון 2", "יתרון 3", "יתרון 4"],
   "consB": ["חיסרון 1", "חיסרון 2"],
-  "verdict": "פסקת סיכום של 3-4 משפטים המסבירה לאיזה קהל כל מוצר מתאים יותר",
+  "verdict": "פסקת הכרעה של 3-4 משפטים המסבירה בצורה ברורה מתי לבחור במוצר א' ומתי במוצר ב' (כולל שיקולי עלות, ביצועים ותמיכה בעברית אם רלוונטי)",
   "faqs": [
-    {"question": "שאלה נפוצה?", "answer": "תשובה קצרה."}
+    {"question": "שאלה אמיתית שמפתחים ומשתמשים מחפשים בגוגל?", "answer": "תשובה קצרה, ישירה ועובדתית (1-3 משפטים)."}
   ],
-  "tags": ["תגית1", "תגית2"]
+  "tags": ["תגית1", "תגית2", "תגית3"]
 }
 
-חשוב: לפחות 8 שורות מפרט (specRows), 3-4 יתרונות וחסרונות לכל מוצר, ו-5-7 שאלות נפוצות אמיתיות שקוראים יחפשו בגוגל.`;
+חשוב: לפחות 8-10 שורות מפרט השוואתיות (specRows), 3-4 יתרונות ו-2-3 חסרונות לכל מוצר, ו-5-7 שאלות נפוצות אמיתיות.`;
   }
 
-  return `Write a thorough, genuinely useful comparison of two tech products for a tech news site. The comparison should be factual, non-promotional, and SEO-optimised.
+  return `Write a thorough, hands-on engineering & buyer comparison of two tech products for TrendingTech Daily. The comparison must be factual, answer-first, non-promotional, up-to-date as of December 2026, and optimised for both Google Search and AI answer engines.
+
+${DEC_2026_TECH_CONTEXT}
 
 Item A: ${itemA}
 Item B: ${itemB}
-Category: ${category || 'general'}
+Category: ${category || 'ai'}
 
 Return JSON only (no markdown, no explanation) in exactly this shape:
 {
-  "title": "SEO-friendly title under 70 chars with both product names and 'vs'",
-  "metaDescription": "150-160 char meta description",
-  "introduction": "2-3 sentence opening paragraph",
-  "itemASummary": "3-4 sentence summary of Item A",
-  "itemBSummary": "3-4 sentence summary of Item B",
+  "title": "SEO-friendly title under 68 chars with both product names and 'vs'",
+  "metaDescription": "145-160 char meta description summarizing the key trade-off and verdict",
+  "introduction": "2-3 sentence answer-first opening paragraph stating the core architectural/practical difference immediately",
+  "itemASummary": "3-4 sentence technical & practical summary of Item A",
+  "itemBSummary": "3-4 sentence technical & practical summary of Item B",
   "specRows": [
-    {"label": "Spec name", "a": "Value for A", "b": "Value for B"}
+    {"label": "Spec / Dimension", "a": "Value for A", "b": "Value for B"}
   ],
-  "prosA": ["Pro 1", "Pro 2", "Pro 3"],
+  "prosA": ["Pro 1", "Pro 2", "Pro 3", "Pro 4"],
   "consA": ["Con 1", "Con 2"],
-  "prosB": ["Pro 1", "Pro 2", "Pro 3"],
+  "prosB": ["Pro 1", "Pro 2", "Pro 3", "Pro 4"],
   "consB": ["Con 1", "Con 2"],
-  "verdict": "3-4 sentence closing paragraph — explain which product suits which audience",
+  "verdict": "3-4 sentence closing decision guide — clearly state which workload, budget, or team should pick Item A vs Item B",
   "faqs": [
-    {"question": "Real question users Google?", "answer": "Short factual answer."}
+    {"question": "Real high-intent question developers or buyers Google?", "answer": "Short, direct, factual 1-3 sentence answer."}
   ],
-  "tags": ["tag1", "tag2"]
+  "tags": ["tag1", "tag2", "tag3"]
 }
 
-Requirements: minimum 8 spec rows, 3-4 pros + 2-3 cons per item, 5-7 realistic FAQs that real readers would search for. Do not fabricate specific benchmark numbers — if uncertain, use qualitative terms.`;
+Requirements: minimum 8-10 spec rows, 3-4 pros + 2-3 cons per item, 5-7 realistic high-intent FAQs. Do not invent fake benchmark numbers — use verified specifications or clear qualitative comparisons.`;
 }
 
 function validateAndNormalize(parsed) {
@@ -134,7 +149,7 @@ async function generateComparisonDoc(itemA, itemB, category, language) {
   const { GoogleGenAI } = getGeminiSDK();
   if (!sdkLoaded || !GoogleGenAI) throw new Error('Gemini SDK unavailable');
 
-  const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const genAI = createGeminiClient();
   const prompt = buildPrompt(itemA, itemB, category, isHebrew);
 
   const result = await generateContentWithRetry(genAI, prompt, getSafetySettings());
@@ -149,30 +164,15 @@ async function generateComparisonDoc(itemA, itemB, category, language) {
 }
 
 /**
- * generateComparison — Admin callable. Creates one comparison doc in Firestore.
- *
- * Inputs:
- *   { itemA: string, itemB: string, category?: string, language?: 'en'|'he',
- *     slug?: string (override), alsoGenerateHebrew?: boolean,
- *     generateImage?: boolean (default true), publish?: boolean (default true) }
- *
- * Returns: { success, slug, id, heSlug?, heId? }
+ * createComparisonInternal — Shared inner generator used by admin callables,
+ * scheduled cron, and bulk HTTP seeders. Automatically pings IndexNow on publish.
  */
-exports.generateComparison = onCall({
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
-  region: 'us-central1',
-  timeoutSeconds: 240,
-  memory: '512MiB',
-}, async (request) => {
-  if (!request.auth || request.auth.token.admin !== true) {
-    throw new HttpsError('permission-denied', 'Admin required');
-  }
-
+async function createComparisonInternal(opts = {}, callerUid = 'admin') {
   const {
-    itemA, itemB, category = 'general', language = 'en',
+    itemA, itemB, category = 'ai', language = 'en',
     slug: slugOverride, alsoGenerateHebrew = false,
     generateImage = true, publish = true,
-  } = request.data || {};
+  } = opts;
   if (!itemA || !itemB) throw new HttpsError('invalid-argument', 'itemA and itemB are required');
 
   const slug = slugOverride ? slugify(slugOverride) : makeComparisonSlug(itemA, itemB);
@@ -180,7 +180,6 @@ exports.generateComparison = onCall({
 
   const primaryColl = language === 'he' ? 'he_comparisons' : 'comparisons';
 
-  // Prevent accidental overwrite
   const existing = await db.collection(primaryColl).where('slug', '==', slug).limit(1).get();
   if (!existing.empty) {
     throw new HttpsError('already-exists', `A ${language} comparison with slug "${slug}" already exists (id: ${existing.docs[0].id}).`);
@@ -193,7 +192,7 @@ exports.generateComparison = onCall({
   if (generateImage) {
     try {
       const img = await generateArticleImage({
-        auth: { uid: request.auth.uid },
+        auth: { uid: callerUid || 'admin', token: { admin: true } },
         data: { prompt: `${itemA} vs ${itemB} ${category}`, articleTitle: primary.title, articleSlug: slug },
       });
       imageUrl = (img && img.imageUrl) || '';
@@ -208,7 +207,7 @@ exports.generateComparison = onCall({
     slug,
     itemA: String(itemA).trim(),
     itemB: String(itemB).trim(),
-    category: String(category || 'general').trim(),
+    category: String(category || 'ai').trim(),
     language: language === 'he' ? 'he' : 'en',
     ...primary,
     featuredImage: imageUrl,
@@ -221,111 +220,119 @@ exports.generateComparison = onCall({
   logger.info('generateComparison: created', primaryColl, primaryRef.id, slug);
 
   const out = { success: true, slug, id: primaryRef.id };
+  const indexNowUrls = [];
+  if (publish) {
+    indexNowUrls.push(language === 'he' ? `${SITE_ORIGIN}/he/compare/${slug}` : `${SITE_ORIGIN}/compare/${slug}`);
+    indexNowUrls.push(language === 'he' ? `${SITE_ORIGIN}/he/compare` : `${SITE_ORIGIN}/compare`);
+  }
 
   // Optionally also generate Hebrew mirror when primary was EN
   if (alsoGenerateHebrew && language !== 'he') {
     try {
-      const he = await generateComparisonDoc(itemA, itemB, category, 'he');
-      const heDoc = {
-        slug, // keep the same slug for URL parity
-        itemA: String(itemA).trim(),
-        itemB: String(itemB).trim(),
-        category: String(category || 'general').trim(),
-        language: 'he',
-        ...he,
-        featuredImage: imageUrl,
-        imageAltText,
-        published: !!publish,
-        sourceComparisonId: primaryRef.id,
-        sourceSlug: slug,
-        createdAt: now,
-        updatedAt: now,
-      };
-      const heRef = await db.collection('he_comparisons').add(heDoc);
-      // Back-link
-      await primaryRef.update({ heComparisonId: heRef.id, heSlug: slug, updatedAt: now });
-      out.heId = heRef.id;
-      out.heSlug = slug;
-      logger.info('generateComparison: created he_comparisons', heRef.id, slug);
+      const existingHe = await db.collection('he_comparisons').where('slug', '==', slug).limit(1).get();
+      if (existingHe.empty) {
+        const he = await generateComparisonDoc(itemA, itemB, category, 'he');
+        const heDoc = {
+          slug,
+          itemA: String(itemA).trim(),
+          itemB: String(itemB).trim(),
+          category: String(category || 'ai').trim(),
+          language: 'he',
+          ...he,
+          featuredImage: imageUrl,
+          imageAltText,
+          published: !!publish,
+          sourceComparisonId: primaryRef.id,
+          sourceSlug: slug,
+          createdAt: now,
+          updatedAt: now,
+        };
+        const heRef = await db.collection('he_comparisons').add(heDoc);
+        await primaryRef.update({ heComparisonId: heRef.id, heSlug: slug, updatedAt: now });
+        out.heId = heRef.id;
+        out.heSlug = slug;
+        if (publish) {
+          indexNowUrls.push(`${SITE_ORIGIN}/he/compare/${slug}`);
+          indexNowUrls.push(`${SITE_ORIGIN}/he/compare`);
+        }
+        logger.info('generateComparison: created he_comparisons', heRef.id, slug);
+      } else {
+        out.heId = existingHe.docs[0].id;
+        out.heSlug = slug;
+      }
     } catch (e) {
       logger.warn('generateComparison: Hebrew mirror failed', e.message);
       out.hebrewError = e.message;
     }
   }
 
+  if (indexNowUrls.length > 0) {
+    submitUrlsToIndexNow(indexNowUrls).catch((err) => {
+      logger.warn('generateComparison: IndexNow ping failed', err.message);
+    });
+  }
+
   return out;
-});
+}
+
+exports.createComparisonInternal = createComparisonInternal;
+exports.makeComparisonSlug = makeComparisonSlug;
 
 /**
- * bulkGenerateComparisons — Admin callable. Processes an array of pairs.
- * Input: { pairs: [{itemA, itemB, category?}], language?, alsoGenerateHebrew?, generateImage? }
- * Returns per-pair outcome array.
+ * generateComparison — Admin callable. Creates one comparison doc in Firestore.
  */
-exports.bulkGenerateComparisons = onCall({
-  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY'],
+exports.generateComparison = onCall({
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'],
   region: 'us-central1',
-  timeoutSeconds: 540,
-  memory: '512MiB',
+  timeoutSeconds: 300,
+  memory: '1GiB',
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {
     throw new HttpsError('permission-denied', 'Admin required');
   }
-  const { pairs, language = 'en', alsoGenerateHebrew = false, generateImage = true } = request.data || {};
+  return createComparisonInternal(request.data || {}, request.auth.uid);
+});
+
+/**
+ * bulkCreateComparisonsInternal — Processes an array of pairs sequentially.
+ */
+async function bulkCreateComparisonsInternal({ pairs, language = 'en', alsoGenerateHebrew = true, generateImage = true } = {}, callerUid = 'admin') {
   if (!Array.isArray(pairs) || pairs.length === 0) {
     throw new HttpsError('invalid-argument', 'pairs[] is required');
   }
   const results = [];
   for (const p of pairs.slice(0, 20)) {
-    if (!p || !p.itemA || !p.itemB) { results.push({ ok: false, error: 'missing itemA/itemB' }); continue; }
+    if (!p || !p.itemA || !p.itemB) {
+      results.push({ ok: false, error: 'missing itemA/itemB' });
+      continue;
+    }
     try {
-      const r = await exports.generateComparison.run
-        ? await exports.generateComparison.run({ auth: request.auth, data: { ...p, language, alsoGenerateHebrew, generateImage } })
-        : null;
-      // The callable wrapper isn't directly callable; reuse inner logic via a helper:
-      // Fallback: call the same flow inline.
-      if (!r) {
-        const slug = makeComparisonSlug(p.itemA, p.itemB);
-        const existing = await db.collection(language === 'he' ? 'he_comparisons' : 'comparisons').where('slug', '==', slug).limit(1).get();
-        if (!existing.empty) { results.push({ ok: false, slug, error: 'already exists' }); continue; }
-        const primary = await generateComparisonDoc(p.itemA, p.itemB, p.category || 'general', language);
-        let imageUrl = ''; let imageAltText = '';
-        if (generateImage) {
-          try {
-            const img = await generateArticleImage({ auth: { uid: request.auth.uid }, data: { prompt: `${p.itemA} vs ${p.itemB}`, articleTitle: primary.title, articleSlug: slug } });
-            imageUrl = (img && img.imageUrl) || '';
-            imageAltText = (img && img.imageAltText) || `${p.itemA} vs ${p.itemB}`;
-          } catch (_e) { /* ignore */ }
-        }
-        const now = admin.firestore.FieldValue.serverTimestamp();
-        const primaryColl = language === 'he' ? 'he_comparisons' : 'comparisons';
-        const primaryRef = await db.collection(primaryColl).add({
-          slug, itemA: p.itemA, itemB: p.itemB, category: p.category || 'general',
-          language: language === 'he' ? 'he' : 'en',
-          ...primary, featuredImage: imageUrl, imageAltText, published: true,
-          createdAt: now, updatedAt: now,
-        });
-        let heId, heSlug;
-        if (alsoGenerateHebrew && language !== 'he') {
-          try {
-            const he = await generateComparisonDoc(p.itemA, p.itemB, p.category || 'general', 'he');
-            const heRef = await db.collection('he_comparisons').add({
-              slug, itemA: p.itemA, itemB: p.itemB, category: p.category || 'general',
-              language: 'he', ...he, featuredImage: imageUrl, imageAltText, published: true,
-              sourceComparisonId: primaryRef.id, sourceSlug: slug,
-              createdAt: now, updatedAt: now,
-            });
-            await primaryRef.update({ heComparisonId: heRef.id, heSlug: slug, updatedAt: now });
-            heId = heRef.id; heSlug = slug;
-          } catch (e) { /* record but continue */ }
-        }
-        results.push({ ok: true, slug, id: primaryRef.id, heId, heSlug });
-      } else {
-        results.push({ ok: true, ...r });
-      }
+      const r = await createComparisonInternal(
+        { ...p, language, alsoGenerateHebrew, generateImage, publish: true },
+        callerUid
+      );
+      results.push({ ok: true, ...r });
     } catch (e) {
-      results.push({ ok: false, itemA: p.itemA, itemB: p.itemB, error: e.message });
+      results.push({ ok: false, itemA: p.itemA, itemB: p.itemB, slug: makeComparisonSlug(p.itemA, p.itemB), error: e.message });
       logger.warn('bulkGenerateComparisons failure', p.itemA, p.itemB, e.message);
     }
   }
   return { success: true, results };
+}
+
+exports.bulkCreateComparisonsInternal = bulkCreateComparisonsInternal;
+
+/**
+ * bulkGenerateComparisons — Admin callable. Processes an array of pairs.
+ */
+exports.bulkGenerateComparisons = onCall({
+  secrets: ['GEMINI_API_KEY', 'UNSPLASH_ACCESS_KEY', 'PEXELS_API_KEY'],
+  region: 'us-central1',
+  timeoutSeconds: 540,
+  memory: '1GiB',
+}, async (request) => {
+  if (!request.auth || request.auth.token.admin !== true) {
+    throw new HttpsError('permission-denied', 'Admin required');
+  }
+  return bulkCreateComparisonsInternal(request.data || {}, request.auth.uid);
 });

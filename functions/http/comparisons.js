@@ -430,6 +430,21 @@ function buildComparisonPage(doc, isHebrew, canonicalUrl, alternateUrl) {
           <a href="${isHebrew ? '/he/about#ai-transparency' : '/about#ai-transparency'}" class="text-muted text-decoration-underline">${t('AI-Assisted Editorial Dispatch', 'סינתזה מערכתית בסיוע AI')}</a>
         </div>
         <h1 class="mb-3">${title}</h1>
+        <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded flex-wrap" style="background:var(--bg-surface-elevated, rgba(255,255,255,0.04)); border:1px solid var(--border-color, rgba(255,255,255,0.12));">
+          <span class="small fw-bold px-2" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted, #94a3b8);">${t('SHARE:', 'שיתוף:')}</span>
+          <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(`${rawBaseTitle} — ${canonicalUrl}`)}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1" style="font-size:0.78rem;">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> <span>WhatsApp</span>
+          </a>
+          <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(rawBaseTitle)}&url=${encodeURIComponent(canonicalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Share on X" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" style="font-size:0.78rem;">
+            <i class="bi bi-twitter-x" aria-hidden="true"></i> <span>X</span>
+          </a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" style="font-size:0.78rem;">
+            <i class="bi bi-linkedin" aria-hidden="true"></i> <span>LinkedIn</span>
+          </a>
+          <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 ms-auto" style="font-size:0.78rem;" onclick="navigator.clipboard && navigator.clipboard.writeText('${esc(canonicalUrl)}').then(() => { this.querySelector('span').textContent = '${t('Copied!', 'הועתק!')}'; });">
+            <i class="bi bi-link-45deg" aria-hidden="true"></i> <span>${t('Copy Link', 'העתק קישור')}</span>
+          </button>
+        </div>
         ${heroImg}
         <p class="lead">${esc(doc.introduction)}</p>
       </header>

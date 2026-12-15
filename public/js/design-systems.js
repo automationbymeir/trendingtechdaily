@@ -495,6 +495,36 @@
     ];
   }
 
+  // Normalize Firestore docs: `category` holds the audience bucket (big-tech / oss / modern / gov / niche)
+  // while `type` holds the structural kind (component-library / design-language / enterprise-system).
+  // The landing buckets & filters expect one of: big-tech, open-source, modern, government.
+  function bucketOf(s) {
+    const BUCKETS = ['big-tech', 'open-source', 'modern', 'government'];
+    if (BUCKETS.includes(s.type)) return s.type;
+    const cat = String(s.category || '').toLowerCase();
+    const map = {
+      'big-tech': 'big-tech',
+      'oss': 'open-source',
+      'open-source': 'open-source',
+      'modern': 'modern',
+      'modern-frameworks': 'modern',
+      'gov': 'government',
+      'government': 'government',
+      'niche': 'modern'
+    };
+    if (map[cat]) return map[cat];
+    if (s.hasOpenSource === true && s.type === 'component-library') return 'open-source';
+    if (s.type === 'enterprise-system') return 'big-tech';
+    return 'modern';
+  }
+
+  function normalizeSystems(list) {
+    return list.map(s => Object.assign({}, s, {
+      structuralType: s.structuralType || s.type || '',
+      type: bucketOf(s)
+    }));
+  }
+
   // Multi-tier data loader
   async function fetchDesignSystemsData() {
     const firestoreDb = window.db || (typeof db !== 'undefined' ? db : null);
@@ -505,9 +535,13 @@
         const snap = await firestoreDb.collection('design_systems').get();
         if (!snap.empty) {
           const list = [];
-          snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+          snap.forEach(doc => {
+            const data = doc.data();
+            if (data && data.published === false) return;
+            list.push({ id: doc.id, ...data });
+          });
           if (list.length >= 4) {
-            state.allSystems = list;
+            state.allSystems = normalizeSystems(list);
             return;
           }
         }
@@ -517,7 +551,7 @@
     }
 
     // Default to Master Curated Catalog
-    state.allSystems = [...MASTER_DESIGN_SYSTEMS];
+    state.allSystems = normalizeSystems([...MASTER_DESIGN_SYSTEMS]);
   }
 
   // ── Rendering ─────────────────────────────────────────────────
@@ -616,7 +650,11 @@
 
     // Type filter
     if (state.filters.type) {
-      list = list.filter(s => s.type === state.filters.type);
+      if (state.filters.type === 'enterprise') {
+        list = list.filter(s => s.structuralType === 'enterprise-system');
+      } else {
+        list = list.filter(s => s.type === state.filters.type);
+      }
     }
 
     // Capability filter

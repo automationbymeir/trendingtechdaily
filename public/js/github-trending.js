@@ -1,77 +1,84 @@
-// HTML-escape helper for values interpolated into innerHTML (XSS hardening)
-function escapeHtmlGt(str) {
-  return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
-}
+// github-trending.js — Populates #trending-github-list if not already SSR-hydrated.
+(function () {
+  'use strict';
 
-// github-trending.js
-// This script fetches trending GitHub repositories created within the last week
-// and displays them in the sidebar section. It uses GitHub's search API to
-// approximate trending repos by sorting new repositories by star count.
-
-document.addEventListener('DOMContentLoaded', () => {
-  const listEl = document.getElementById('trending-github-list');
-  const loaderEl = document.getElementById('trending-github-loader');
-  // Exit if container is not present (e.g., on pages without sidebar)
-  if (!listEl || !loaderEl) return;
-
-  // Compute date string for the last 7 days
-  const daysAgo = 7;
-  const date = new Date();
-  date.setDate(date.getDate() - daysAgo);
-  const dateString = date.toISOString().split('T')[0];
-
-  // GitHub Search API: fetch top repos created after dateString, sorted by stars
-  const apiUrl = `https://api.github.com/search/repositories?q=created:>${dateString}&sort=stars&order=desc&per_page=5`;
-
-  fetch(apiUrl)
-    .then(response => {
-      // Basic error handling for non-OK responses
-      if (!response.ok) {
-        throw new Error(`API request failed with status ${response.status}`);
-      }
-      return response.json();
-    })
-    .then(data => {
-      loaderEl.style.display = 'none';
-      const repos = data.items || [];
-      // Display message if no repos returned
-      if (repos.length === 0) {
-        const noItem = document.createElement('li');
-        noItem.textContent = 'No trending repositories found.';
-        noItem.classList.add('list-group-item');
-        listEl.appendChild(noItem);
-        return;
-      }
-      // Populate list with repos
-      repos.forEach(repo => {
-        const li = document.createElement('li');
-        li.classList.add('list-group-item');
-        // Build inner HTML with repository link, description and star count
-        const description = repo.description ? escapeHtmlGt(repo.description.substring(0, 80)) : '';
-        li.innerHTML = `
-          <div class="d-flex justify-content-between align-items-start">
-            <div class="flex-grow-1 me-2 repo-info">
-              <a href="${escapeHtmlGt(repo.html_url)}" target="_blank" rel="noopener" class="fw-semibold repo-name">
-                ${escapeHtmlGt(repo.full_name)}
-              </a>
-              <p class="small mb-0 text-muted repo-description">${description}</p>
-            </div>
-            <span class="badge bg-secondary flex-shrink-0">★ ${repo.stargazers_count}</span>
-          </div>
-        `;
-        listEl.appendChild(li);
-      });
-    })
-    .catch(error => {
-      // Hide loader and show error message on failure
-      loaderEl.style.display = 'none';
-      const errItem = document.createElement('li');
-      errItem.textContent = 'Error loading trending repositories.';
-      errItem.classList.add('list-group-item');
-      listEl.appendChild(errItem);
-      // Optionally log error to console
-      console.error('Error fetching trending repos:', error);
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-});
+  }
+
+  function formatStars(n) {
+    var num = Number(n) || 0;
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(num);
+  }
+
+  var CURATED_FALLBACK = [
+    { full_name: 'modelcontextprotocol/servers', html_url: 'https://github.com/modelcontextprotocol/servers', description: 'Official reference Model Context Protocol (MCP) servers for AI agents and IDEs.', stargazers_count: 42800, language: 'TypeScript' },
+    { full_name: 'ollama/ollama', html_url: 'https://github.com/ollama/ollama', description: 'Run Gemma 4, Qwen 4, DeepSeek V4, and Llama 4 locally on macOS, Linux, and Windows.', stargazers_count: 138000, language: 'Go' },
+    { full_name: 'langchain-ai/langgraph', html_url: 'https://github.com/langchain-ai/langgraph', description: 'Build resilient, stateful, multi-actor AI agent workflows as graphs.', stargazers_count: 14900, language: 'Python' },
+    { full_name: 'cloudflare/agents', html_url: 'https://github.com/cloudflare/agents', description: 'Build and deploy stateful AI agents on Cloudflare Workers and Durable Objects.', stargazers_count: 5400, language: 'TypeScript' },
+    { full_name: 'modjolt/modjolt', html_url: 'https://github.com/modjolt/modjolt', description: 'Local-first vibe modding for Claude Code with Red/Green behavioral verification.', stargazers_count: 25, language: 'JavaScript' }
+  ];
+
+  function renderRepos(listEl, loaderEl, repos) {
+    if (loaderEl) loaderEl.style.display = 'none';
+    listEl.className = 'd-flex flex-column gap-2 p-0 mb-0';
+    listEl.innerHTML = repos.slice(0, 5).map(function (repo, idx, arr) {
+      var rawDesc = String(repo.description || '');
+      var desc = rawDesc ? esc(rawDesc.slice(0, 88)) + (rawDesc.length > 88 ? '…' : '') : '';
+      var lang = repo.language ? '<span class="text-muted" style="font-family:var(--font-mono);font-size:0.7rem;">' + esc(repo.language) + '</span>' : '';
+      var borderCls = idx < arr.length - 1 ? ' pb-2 border-bottom' : '';
+      return (
+        '<li class="py-1' + borderCls + '" style="border-color:var(--border-color) !important; list-style:none;">' +
+          '<div class="d-flex justify-content-between align-items-start gap-2">' +
+            '<div style="min-width:0; flex:1;">' +
+              '<a href="' + esc(repo.html_url) + '" target="_blank" rel="noopener noreferrer" class="fw-bold d-block text-truncate" style="color:var(--text-main); text-decoration:none; font-size:0.86rem;">' + esc(repo.full_name) + '</a>' +
+              (desc ? '<p class="small text-muted mb-1" style="font-size:0.78rem; line-height:1.35;">' + desc + '</p>' : '') +
+              lang +
+            '</div>' +
+            '<span class="badge flex-shrink-0" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color); color:#facc15; font-family:var(--font-mono); font-size:0.72rem;">★ ' + esc(formatStars(repo.stargazers_count)) + '</span>' +
+          '</div>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function init() {
+    var listEl = document.getElementById('trending-github-list');
+    var loaderEl = document.getElementById('trending-github-loader');
+    if (!listEl) return;
+
+    // Skip network fetch if SSR already hydrated the list
+    if (listEl.children && listEl.children.length > 0) {
+      if (loaderEl) loaderEl.style.display = 'none';
+      return;
+    }
+
+    var since = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString().split('T')[0];
+    var q = encodeURIComponent('created:>' + since + ' stars:>25 (topic:ai OR topic:llm OR topic:mcp OR topic:agents OR topic:developer-tools)');
+    var apiUrl = 'https://api.github.com/search/repositories?q=' + q + '&sort=stars&order=desc&per_page=8';
+
+    fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var clean = (data.items || []).filter(function (r) {
+          return r && r.full_name && r.html_url && !/crack|cheat|spoof|bypass|hack-tool|casino|porn/i.test(r.full_name + ' ' + (r.description || ''));
+        });
+        renderRepos(listEl, loaderEl, clean.length >= 3 ? clean : CURATED_FALLBACK);
+      })
+      .catch(function () {
+        renderRepos(listEl, loaderEl, CURATED_FALLBACK);
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

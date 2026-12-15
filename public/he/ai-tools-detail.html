@@ -41,6 +41,22 @@
     gtag('set', 'url_passthrough', false);
 
     function loadGa4() {
+      // Human-signal gate: only load GA4 after real interaction or 2.5s of visible dwell (drops 0s headless bots)
+      if (isBot || w.__ga4Loaded || w.__ga4Pending) return;
+      w.__ga4Pending = true;
+      var evs = ['pointermove','scroll','keydown','touchstart','click'];
+      var go = function() {
+        if (w.__ga4Loaded) return;
+        evs.forEach(function(e){ w.removeEventListener(e, go, true); });
+        loadGa4Now();
+      };
+      evs.forEach(function(e){ w.addEventListener(e, go, { capture: true, passive: true, once: true }); });
+      setTimeout(function() {
+        if (d.visibilityState === 'visible') { go(); }
+        else { d.addEventListener('visibilitychange', function(){ if (d.visibilityState === 'visible') go(); }, { once: true }); }
+      }, 2500);
+    }
+    function loadGa4Now() {
       if (isBot || w.__ga4Loaded) return;
       w.__ga4Loaded = true;
       gtag('js', new Date());

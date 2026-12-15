@@ -1012,7 +1012,10 @@ async function renderArticleSSR(req, res, isHe = false) {
 
         <figure class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
           <img src="${esc(image)}" alt="${esc(articleData.imageAltText || rawTitle)}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
-          ${(articleData.imageProvider === "pexels" || String(image).includes("images.pexels.com")) ? `
+          ${articleData.imageProvider === "permissioned" ? `
+          <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
+            ${isHe ? "תמונה באדיבות:" : "Image Courtesy:"} <a href="${esc(articleData.imageCreditUrl || "https://github.com/")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Official Source")}</a>
+          </figcaption>` : (articleData.imageProvider === "pexels" || String(image).includes("images.pexels.com")) ? `
           <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
             ${isHe ? "צילום:" : "Photo:"} <a href="${esc(articleData.imageCreditUrl || "https://www.pexels.com/")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Pexels")}</a> · <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">Pexels</a>
           </figcaption>` : (articleData.imageProvider === "unsplash" || String(image).includes("images.unsplash.com")) ? `

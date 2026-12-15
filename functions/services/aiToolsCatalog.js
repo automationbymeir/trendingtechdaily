@@ -40,6 +40,18 @@ const CATALOG = [
     tags: ['plugins', 'extensibility', 'anthropic'],
   },
   {
+    slug: 'modjolt',
+    name: 'ModJolt',
+    type: 'github-repo',
+    category: 'coding',
+    homepage: 'https://github.com/modjolt/modjolt',
+    repoUrl: 'https://github.com/modjolt/modjolt',
+    installCommand: '/plugin install modjolt --marketplace modjolt/modjolt',
+    pricing: 'free',
+    bestFor: ['coding-agents', 'open-source', 'solo-founders'],
+    tags: ['vibe-modding', 'claude-code', 'open-source', 'verification', 'local-first'],
+  },
+  {
     slug: 'claude-skills-office',
     name: 'Claude Skills (PPTX/DOCX/XLSX/PDF)',
     type: 'claude-skill',

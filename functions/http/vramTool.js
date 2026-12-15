@@ -172,6 +172,7 @@ async function serveVramPage(req, res, isHe) {
       inLanguage: isHe ? 'he-IL' : 'en-US',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       description: meta.description,
+      publisher: { '@type': 'Organization', name: 'TrendingTech Daily', url: BASE_URL },
     },
     {
       '@context': 'https://schema.org',
@@ -180,7 +181,9 @@ async function serveVramPage(req, res, isHe) {
       description: meta.description,
       url: `${BASE_URL}${canonicalPath}`,
       dateModified: VRAM_LAST_UPDATED,
+      isAccessibleForFree: true,
       license: 'https://creativecommons.org/licenses/by/4.0/',
+      creator: { '@type': 'Organization', name: 'TrendingTech Daily', url: BASE_URL },
     },
     {
       '@context': 'https://schema.org',

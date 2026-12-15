@@ -55,7 +55,7 @@ function renderArticleCard(article, catName, catSlug) {
   const imgSrc = esc(article.featuredImage || '');
   const dateStr = formatHeDate(article.createdAt);
   const readTime = article.readingTimeMinutes ? article.readingTimeMinutes + ' דק\' קריאה' : '';
-  return '<div class="article-card">' +
+  return '<div class="article-card google-anno-skip" data-ad-exclude="true">' +
     '<a href="' + href + '" class="article-card-link">' +
     (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(article.imageAltText || article.title || '') + '" class="article-card-img" loading="lazy">' : '') +
     '</a>' +
@@ -76,7 +76,7 @@ function renderFeaturedArticle(article, catName, catSlug) {
   const imgSrc = esc(article.featuredImage || '');
   const dateStr = formatHeDate(article.createdAt);
   const readTime = article.readingTimeMinutes ? article.readingTimeMinutes + ' דק\' קריאה' : '';
-  return '<article class="featured-article">' +
+  return '<article class="featured-article google-anno-skip" data-ad-exclude="true">' +
     (imgSrc ? '<a href="' + href + '"><img src="' + imgSrc + '" alt="' + esc(article.imageAltText || article.title || '') + '" class="featured-article-img"></a>' : '') +
     '<div class="featured-article-body">' +
     '<div class="mb-3 d-flex gap-2 align-items-center">' +
@@ -100,7 +100,7 @@ function renderCompactCard(article, catName, catSlug) {
   const href = '/he/' + (catSlug || 'technology') + '/' + (article.slug || '');
   const imgSrc = esc(article.featuredImage || '');
   const dateStr = formatHeDate(article.createdAt);
-  return '<div class="d-flex gap-3 mb-3 pb-3 border-bottom">' +
+  return '<div class="article-compact-card google-anno-skip d-flex gap-3 mb-3 pb-3 border-bottom" data-ad-exclude="true">' +
     (imgSrc
       ? '<a href="' + href + '" style="flex-shrink:0;"><img src="' + imgSrc + '" alt="' + esc(article.title || '') + '" style="width:90px;height:65px;object-fit:cover;border-radius:8px;" loading="lazy"></a>'
       : '<div style="flex-shrink:0;width:90px;height:65px;border-radius:8px;background:linear-gradient(135deg,#1A1A2E,#2196F3);"></div>') +
@@ -434,10 +434,11 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/he/styles.css">
+  <link rel="stylesheet" href="/he/styles.css?v=20261215_1">
   <link rel="stylesheet" href="/css/cookie-consent.css">
   <link rel="stylesheet" href="/css/stories.css">
   <link rel="stylesheet" href="/css/ticker.css">
+  <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.featured-article .google-auto-placed,.article-seo-mesh .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">

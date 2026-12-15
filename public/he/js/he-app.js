@@ -555,6 +555,53 @@ function initHeWelcomePopup(auth) {
   });
 }
 
+// ── Active DOM shield against AdSense Auto-Ads inside cards/links ─────────────
+(function installHeAdCardGuard() {
+  if (typeof window === 'undefined' || window.__ttdAdCardGuardInstalled) return;
+  window.__ttdAdCardGuardInstalled = true;
+
+  var FORBIDDEN_CONTAINER = [
+    'a', 'button', '.card', '[class*="-card"]', '[class*="_card"]',
+    '.featured-article', '.article-seo-mesh', '.article-faq-section',
+    '.comparison-faq', '.accordion-item', '.ttd-faq-list', '.ttd-faq-item',
+    '.hero-figma-grid', '#featured-article-container', '.bento-intelligence-grid',
+    '.news-ticker-container', 'ul.trending-list', 'ul.trending-topics-list',
+    'figure', 'table', 'header', 'nav', 'footer', 'h1', 'h2', 'h3', 'h4'
+  ].join(', ');
+
+  function pruneMisplacedAutoAds(root) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = (root.matches && root.matches('.google-auto-placed'))
+      ? [root]
+      : Array.prototype.slice.call(root.querySelectorAll('.google-auto-placed'));
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var parent = node.parentElement;
+      if (!parent) continue;
+      if (parent === document.body || (parent.closest && parent.closest(FORBIDDEN_CONTAINER))) {
+        node.remove();
+      }
+    }
+  }
+
+  if (typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (added[j] && added[j].nodeType === 1) {
+            pruneMisplacedAutoAds(added[j]);
+          }
+        }
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { pruneMisplacedAutoAds(document); });
+  window.addEventListener('load', function () { pruneMisplacedAutoAds(document); });
+})();
+
 // ── Main entry point ───────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', function () {

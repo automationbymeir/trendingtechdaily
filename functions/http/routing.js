@@ -492,8 +492,8 @@ function renderInternalSeoMeshHtml(relatedArticles, hubs, catSlug, catDisplayNam
   const guideHref = isHe ? "/he/ai-tools/guide" : "/ai-tools/guide";
 
   const hubsHtml = hubs.map((h) => `
-    <div class="col-md-4">
-      <a href="${h.href}" class="d-block h-100 p-3 rounded-3 text-decoration-none" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color); transition:border-color 0.2s;">
+    <div class="col-md-4 google-anno-skip">
+      <a href="${h.href}" class="related-hub-card google-anno-skip d-block h-100 p-3 rounded-3 text-decoration-none" data-ad-exclude="true" style="background:var(--bg-surface-elevated); border:1px solid var(--border-color); transition:border-color 0.2s;">
         <span class="badge badge-ai mb-2" style="font-size:0.68rem;">${esc(h.badge)}</span>
         <h3 class="h6 fw-bold mb-1" style="color:var(--text-main); line-height:1.35;">${esc(h.title)}</h3>
         <p class="small mb-0" style="color:var(--text-secondary); line-height:1.5; font-size:0.82rem;">${esc(h.desc)}</p>
@@ -502,7 +502,7 @@ function renderInternalSeoMeshHtml(relatedArticles, hubs, catSlug, catDisplayNam
 
   const relatedHtml = Array.isArray(relatedArticles) && relatedArticles.length > 0
     ? `
-    <div class="mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;">
+    <div class="mt-4 pt-4 border-top google-anno-skip" style="border-color:var(--border-color) !important;">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <h2 class="h5 fw-bold mb-0" style="font-family:var(--font-display); color:var(--text-main);">
           ${isHe ? `עוד בקטגוריית ${esc(catDisplayNameRaw)}` : `More in ${esc(catDisplayNameRaw)}`}
@@ -511,14 +511,14 @@ function renderInternalSeoMeshHtml(relatedArticles, hubs, catSlug, catDisplayNam
           ${isHe ? "לכל הכתבות במדור ←" : "View all in category →"}
         </a>
       </div>
-      <div class="row g-3">
+      <div class="row g-3 google-anno-skip">
         ${relatedArticles.map((ra) => {
           const rSlug = esc(ra.slug || ra.id);
           const rCat = esc(ra.normCat || catSlug || "ai");
           const rHref = isHe ? `/he/${rCat}/${rSlug}` : `/${rCat}/${rSlug}`;
           return `
-          <div class="col-md-6">
-            <a href="${rHref}" class="d-block h-100 p-3 rounded-3 text-decoration-none" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+          <div class="col-md-6 google-anno-skip">
+            <a href="${rHref}" class="related-article-card google-anno-skip d-block h-100 p-3 rounded-3 text-decoration-none" data-ad-exclude="true" style="background:var(--bg-surface); border:1px solid var(--border-color);">
               <h3 class="h6 fw-bold mb-1" style="color:var(--text-main); line-height:1.4;">${esc(ra.title || "")}</h3>
               ${ra.excerpt ? `<p class="small text-muted mb-0" style="font-size:0.82rem; line-height:1.5;">${esc(String(ra.excerpt).slice(0, 120))}${String(ra.excerpt).length > 120 ? "…" : ""}</p>` : ""}
             </a>
@@ -529,7 +529,7 @@ function renderInternalSeoMeshHtml(relatedArticles, hubs, catSlug, catDisplayNam
     : "";
 
   return `
-    <section class="article-seo-mesh mt-4 pt-4 border-top" style="border-color:var(--border-color) !important;" aria-label="${isHe ? "כלים וכתבות קשורות" : "Related Tools and Dispatches"}">
+    <section class="article-seo-mesh google-anno-skip mt-4 pt-4 border-top" data-ad-exclude="true" style="border-color:var(--border-color) !important;" aria-label="${isHe ? "כלים וכתבות קשורות" : "Related Tools and Dispatches"}">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <h2 class="h5 fw-bold mb-0" style="font-family:var(--font-display); color:var(--text-main);">
           ${isHe ? "כלים אינטראקטיביים ומדדים קשורים" : "Related Interactive Tools & Benchmarks"}
@@ -589,7 +589,7 @@ function renderCategoryArticlesHtml(articles, cleanSlug, isHe) {
     const img = esc(a.featuredImage || "");
     const readMin = a.readingTimeMinutes || 3;
     return `
-      <article class="feed-article-card mb-4 p-3 rounded" style="background:var(--bg-surface); border:1px solid var(--border-color);">
+      <article class="feed-article-card google-anno-skip mb-4 p-3 rounded" data-ad-exclude="true" style="background:var(--bg-surface); border:1px solid var(--border-color);">
         <div class="d-flex flex-column flex-md-row gap-3">
           ${img ? `<a href="${href}" style="flex-shrink:0;"><img src="${img}" alt="${title}" loading="lazy" style="width:200px; height:125px; object-fit:cover; border-radius:8px;"></a>` : ""}
           <div>
@@ -701,7 +701,10 @@ async function renderCategorySSR(req, res, categorySlug, isHe = false) {
         },
       ],
     };
-    const catSchemaTag = `<script type="application/ld+json">${JSON.stringify(catBreadcrumbLd)}</script>`;
+    const adCardShieldCss = `<style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.featured-article .google-auto-placed,.article-seo-mesh .google-auto-placed,.article-faq-section .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>`;
+    const catSchemaTag = `<script type="application/ld+json">${JSON.stringify(catBreadcrumbLd)}</script>\n  ${adCardShieldCss}`;
+    html = html.replace(/styles\.css(\?v=[^"']+)?/g, "styles.css?v=20261215_1");
+    html = html.replace(/nav-loader\.js(\?v=[^"']+)?/g, "nav-loader.js?v=20261215_1");
     if (html.includes("</head>")) {
       html = html.replace("</head>", `  ${catSchemaTag}\n</head>`);
     }
@@ -1151,6 +1154,7 @@ async function renderArticleSSR(req, res, isHe = false) {
     html = html.replace(/<link id="canonicalLink"[\s\S]*?>/i, `<link id="canonicalLink" rel="canonical" href="${canonicalUrl}" />\n  <link rel="alternate" type="text/markdown" href="${markdownPath}" />`);
     html = html.replace(/<meta name="description"[\s\S]*?>/i, `<meta name="description" content="${esc(cleanExcerpt)}" />`);
 
+    const adCardShieldCss = `<style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.featured-article .google-auto-placed,.article-seo-mesh .google-auto-placed,.article-faq-section .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>`;
     const ogTags = `
   <meta property="og:title" id="ogTitle" content="${title}" />
   <meta property="og:description" id="ogDescription" content="${esc(cleanExcerpt)}" />
@@ -1161,8 +1165,11 @@ async function renderArticleSSR(req, res, isHe = false) {
   <meta name="twitter:title" id="twitterTitle" content="${title}" />
   <meta name="twitter:description" id="twitterDescription" content="${esc(cleanExcerpt)}" />
   <meta name="twitter:image" content="${esc(image)}" />
-  ${structuredDataScript}`;
+  ${structuredDataScript}
+  ${adCardShieldCss}`;
 
+    html = html.replace(/styles\.css(\?v=[^"']+)?/g, "styles.css?v=20261215_1");
+    html = html.replace(/nav-loader\.js(\?v=[^"']+)?/g, "nav-loader.js?v=20261215_1");
     if (html.includes("</head>")) {
       html = html.replace("</head>", `${ogTags}\n</head>`);
     }
@@ -1175,7 +1182,7 @@ async function renderArticleSSR(req, res, isHe = false) {
 
     setAgentDiscoveryHeaders(res, { canonicalPath, markdownPath });
     res.set("Content-Type", "text/html; charset=utf-8");
-    res.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=900, stale-while-revalidate=1800");
     return res.status(200).send(html);
   } catch (error) {
     logger.error("Error in renderArticleSSR:", error);

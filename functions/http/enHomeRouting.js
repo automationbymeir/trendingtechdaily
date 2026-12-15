@@ -154,6 +154,14 @@ async function handleEnHomepage(req, res) {
     }
 
     html = injectLiveArticlesIntoTemplate(html, articles);
+    html = html.replace(/styles\.css(\?v=[^"']+)?/g, "styles.css?v=20261215_1");
+    html = html.replace(/nav-loader\.js(\?v=[^"']+)?/g, "nav-loader.js?v=20261215_1");
+    if (html.includes("</head>") && !html.includes("ttd-ad-card-shield")) {
+      html = html.replace(
+        "</head>",
+        `  <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.featured-article .google-auto-placed,.article-seo-mesh .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>\n</head>`
+      );
+    }
 
     res.set("Content-Type", "text/html; charset=utf-8");
     res.set("Cache-Control", "public, max-age=60, s-maxage=180");

@@ -138,8 +138,9 @@ const EN_HEAD_ASSETS = `
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261214_4">
+  <link rel="stylesheet" href="/styles.css?v=20261215_1">
   <link rel="stylesheet" href="/css/cookie-consent.css">
+  <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.comparison-faq .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 
@@ -149,7 +150,7 @@ const EN_FOOTER_SCRIPTS = `
   <script src="/js/app-base.js?v=20261207_1" defer></script>
   <script src="/js/category-helper.js" defer></script>
   <script src="/js/auth.js?v=20261207_1" defer></script>
-  <script src="/js/nav-loader.js?v=20261214_4" defer></script>
+  <script src="/js/nav-loader.js?v=20261215_1" defer></script>
   <script src="/js/cookie-consent.js" defer></script>`;
 
 const EN_SIDEBAR_HTML = `
@@ -188,8 +189,9 @@ const HE_HEAD_ASSETS = `
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;900&family=Orbitron:wght@900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/he/styles.css">
+  <link rel="stylesheet" href="/he/styles.css?v=20261215_1">
   <link rel="stylesheet" href="/css/cookie-consent.css">
+  <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.comparison-faq .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 
@@ -223,7 +225,7 @@ const HE_FOOTER_HTML = `
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script src="/he/js/he-app.js" defer></script>
+  <script src="/he/js/he-app.js?v=20261215_1" defer></script>
   <script src="/he/js/he-cookie-consent.js" defer></script>`;
 
 const HE_SIDEBAR_HTML = `

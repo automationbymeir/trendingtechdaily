@@ -837,9 +837,21 @@
 
 /* ==========================================================================
    GOOGLE AUTO-ADS SHIELDING & AD CONTAINMENT RULES
-   Prevents Auto-Ads from breaking headlines, hero grids, navigation, or reading flow
+   Prevents Auto-Ads from breaking cards, links, headlines, hero grids, navigation, or reading flow
    ========================================================================== */
 body > .google-auto-placed,
+a .google-auto-placed,
+button .google-auto-placed,
+.card .google-auto-placed,
+[class*="-card"] .google-auto-placed,
+[class*="_card"] .google-auto-placed,
+.featured-article .google-auto-placed,
+.article-seo-mesh .google-auto-placed,
+.article-faq-section .google-auto-placed,
+.comparison-faq .google-auto-placed,
+.accordion-item .google-auto-placed,
+.ttd-faq-list .google-auto-placed,
+.ttd-faq-item .google-auto-placed,
 .site-header .google-auto-placed,
 .subnav-ribbon .google-auto-placed,
 .stories-ribbon .google-auto-placed,
@@ -854,6 +866,11 @@ body > .google-auto-placed,
 .article-social-quote .google-auto-placed,
 .bento-intelligence-grid .google-auto-placed,
 .read-aloud-bar .google-auto-placed,
+.news-ticker-container .google-auto-placed,
+ul.trending-list .google-auto-placed,
+ul.trending-topics-list .google-auto-placed,
+figure .google-auto-placed,
+table .google-auto-placed,
 h1 .google-auto-placed,
 h2 .google-auto-placed,
 h3 .google-auto-placed,

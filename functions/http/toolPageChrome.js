@@ -5,7 +5,7 @@
 'use strict';
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
-const ASSET_VER = '20261214_5';
+const ASSET_VER = '20261215_1';
 
 function esc(str) {
   if (str === undefined || str === null) return '';
@@ -161,6 +161,7 @@ function renderToolPageShell({
   <link rel="stylesheet" href="${stylesheet}">
   <link rel="stylesheet" href="/css/cookie-consent.css?v=${ASSET_VER}">
   <link rel="stylesheet" href="/css/tools-hub.css?v=${ASSET_VER}">
+  <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.ttd-faq-list .google-auto-placed,.ttd-faq-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="${isEmbed ? 'ttd-tool-embed-body' : 'dark-theme'}">

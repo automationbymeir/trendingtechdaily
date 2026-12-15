@@ -25,7 +25,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger, db } = require('./config');
 const { loadGeminiSDK, createGeminiClient, getSafetySettings, getGeminiSDK, buildGenerateContentRequest } = require('./utils');
 const { resolveEditorialArticleImage } = require('./services/editorialImageService');
-const { submitArticleToIndexNow } = require('./services/indexNowService');
+const { submitArticleToIndexNow, buildCanonicalArticleUrl } = require('./services/indexNowService');
 const admin = require('firebase-admin');
 
 const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -34,7 +34,7 @@ const BOT_USER_AGENT = 'TrendingTechDaily-Bot/1.0 (+https://www.trendingtechdail
 const DEFAULT_HEBREW_CHANNEL = process.env.TELEGRAM_HEBREW_CHANNEL || '-1003974217518';
 const DEFAULT_ENGLISH_CHANNEL = process.env.TELEGRAM_ENGLISH_CHANNEL || '-1004492428380';
 const DEFAULT_ADMIN_CHAT_ID = process.env.TELEGRAM_ADMIN_CHAT_ID || '1041616345';
-const SITE_BASE_URL = 'https://trendingtechdaily.com';
+const SITE_BASE_URL = 'https://www.trendingtechdaily.com';
 const VIDEO_THROTTLE_MS = 4 * 60 * 60 * 1000; // 4 hours cadence shield to prevent AWS Lambda rate limit
 
 function truncateWords(str, maxWords = 10) {
@@ -382,9 +382,10 @@ async function postToTelegramApi(channelTarget, article, isHe, botToken = TELEGR
     return { success: false, skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
   }
   const slug = article.slug || article.id;
-  const articleUrl = article.url || article.externalUrl || (isHe 
-    ? `${SITE_BASE_URL}/he/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(article.id || '')}`
-    : `${SITE_BASE_URL}/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(article.id || '')}`);
+  const canonicalBuilt = buildCanonicalArticleUrl(article, article.id || slug || '', isHe);
+  const articleUrl = article.url || article.externalUrl || canonicalBuilt || (isHe
+    ? `${SITE_BASE_URL}/he/ai/${encodeURIComponent(slug)}`
+    : `${SITE_BASE_URL}/ai/${encodeURIComponent(slug)}`);
 
   const caption = formatTelegramCaption(article, isHe);
   const readBtnText = isHe ? '🌐 לקריאת הכתבה המלאה' : '🌐 Read Full Article';
@@ -497,19 +498,9 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
     return { skipped: true, reason: 'Article not published' };
   }
 
-  // Deduplication check 1: Article document level
-  if (articleData.telegramPosted === true && !channelOverride) {
-    return { skipped: true, reason: 'Already posted to Telegram' };
-  }
-
-  // Deduplication check 2: Title & content fingerprint
-  const titleKey = cleanText(articleData.title || '').toLowerCase().replace(/[^\w\u0590-\u05FF]/g, '').slice(0, 45);
-  if (!channelOverride && titleKey) {
-    const titleDispatchDoc = await db.collection('telegram_dispatches').doc(`title-${titleKey}`).get();
-    if (titleDispatchDoc.exists) {
-      logger.info(`[Telegram Deduplication] Title "${articleData.title}" was already dispatched.`);
-      return { skipped: true, reason: 'Duplicate article title already posted' };
-    }
+  // Fast pre-check before config/transaction
+  if (!channelOverride && (articleData.telegramPosted === true || articleData.telegramClaimed === true)) {
+    return { skipped: true, reason: 'Already posted or claimed for Telegram' };
   }
 
   const config = await getTelegramConfig();
@@ -519,6 +510,64 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
   if (!config.botToken) {
     logger.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN; skipping publishArticleToTelegram.');
     return { skipped: true, reason: 'Missing TELEGRAM_BOT_TOKEN' };
+  }
+
+  const titleKey = cleanText(articleData.title || '').toLowerCase().replace(/[^\w\u0590-\u05FF]/g, '').slice(0, 45);
+  const lockRef = docRef && docRef.id ? db.collection('telegram_dispatches').doc(`article-${docRef.id}`) : null;
+  const titleRef = titleKey ? db.collection('telegram_dispatches').doc(`title-${titleKey}`) : null;
+
+  // Atomic Firestore transaction lock so concurrent triggers (hourly + onDocumentWritten + video status updates)
+  // can NEVER double-send the same article or poll.
+  if (!channelOverride && docRef && lockRef) {
+    let skipReason = null;
+    await db.runTransaction(async (tx) => {
+      const reads = [tx.get(docRef), tx.get(lockRef)];
+      if (titleRef) reads.push(tx.get(titleRef));
+      const [freshDoc, lockDoc, titleDoc] = await Promise.all(reads);
+
+      const freshData = freshDoc.exists ? (freshDoc.data() || {}) : {};
+      if (freshData.telegramPosted === true || freshData.telegramClaimed === true || lockDoc.exists) {
+        skipReason = 'Already posted or claimed by concurrent worker';
+        return;
+      }
+      if (titleDoc && titleDoc.exists) {
+        skipReason = 'Duplicate article title already posted';
+        return;
+      }
+
+      const nowTs = admin.firestore.FieldValue.serverTimestamp();
+      if (freshDoc.exists) {
+        tx.update(docRef, {
+          telegramClaimed: true,
+          telegramClaimedAt: nowTs,
+        });
+      }
+      tx.set(lockRef, {
+        type: 'article-lock',
+        articleId: docRef.id,
+        title: articleData.title || '',
+        slug: articleData.slug || docRef.id,
+        isHebrew: !!isHe,
+        status: 'sending',
+        claimedAt: nowTs,
+      });
+      if (titleRef) {
+        tx.set(titleRef, {
+          type: 'article-broadcast',
+          articleId: docRef.id,
+          title: articleData.title || '',
+          slug: articleData.slug || docRef.id,
+          isHebrew: !!isHe,
+          status: 'sending',
+          dispatchedAt: nowTs,
+        });
+      }
+    });
+
+    if (skipReason) {
+      logger.info(`[Telegram Deduplication] Skipping ${docRef.id}: ${skipReason}`);
+      return { skipped: true, reason: skipReason };
+    }
   }
 
   const targetChannel = channelOverride || (isHe ? config.hebrewChannel : config.englishChannel);
@@ -542,18 +591,37 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
       }
     }
 
-    // Mark as posted in Firestore doc
-    await docRef.update({
-      telegramPosted: true,
-      telegramPostTime: admin.firestore.FieldValue.serverTimestamp(),
-      telegramChannel: targetChannel,
-      telegramMessageId: result.messageId || null,
-      telegramPollId: pollResult?.pollId || null
-    });
+    const doneTs = admin.firestore.FieldValue.serverTimestamp();
+    if (docRef) {
+      await docRef.update({
+        telegramPosted: true,
+        telegramClaimed: true,
+        telegramPostTime: doneTs,
+        telegramChannel: targetChannel,
+        telegramMessageId: result.messageId || null,
+        telegramPollId: pollResult?.pollId || null,
+        telegramPollMessageId: pollResult?.messageId || null,
+      });
+    }
 
-    // Save in deduplication registry
-    if (titleKey) {
-      await db.collection('telegram_dispatches').doc(`title-${titleKey}`).set({
+    if (!channelOverride && lockRef) {
+      await lockRef.set({
+        type: 'article-lock',
+        articleId: docRef.id,
+        title: articleData.title || '',
+        slug: articleData.slug || docRef.id,
+        channel: targetChannel,
+        messageId: result.messageId || null,
+        pollId: pollResult?.pollId || null,
+        pollMessageId: pollResult?.messageId || null,
+        isHebrew: !!isHe,
+        status: 'sent',
+        dispatchedAt: doneTs,
+      }, { merge: true });
+    }
+
+    if (!channelOverride && titleRef) {
+      await titleRef.set({
         type: 'article-broadcast',
         articleId: docRef.id,
         title: articleData.title,
@@ -561,9 +629,11 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
         channel: targetChannel,
         messageId: result.messageId || null,
         pollId: pollResult?.pollId || null,
-        isHebrew: isHe,
-        dispatchedAt: admin.firestore.FieldValue.serverTimestamp()
-      });
+        pollMessageId: pollResult?.messageId || null,
+        isHebrew: !!isHe,
+        status: 'sent',
+        dispatchedAt: doneTs,
+      }, { merge: true });
     }
 
     // Notify Bing / ChatGPT Search / IndexNow engines immediately (non-blocking)
@@ -572,6 +642,11 @@ async function publishArticleToTelegram(docRef, articleData, isHe, channelOverri
     return { success: true, channel: targetChannel, messageId: result.messageId, pollId: pollResult?.pollId };
   } catch (err) {
     logger.error(`[Telegram] Failed to post article ${docRef.id} to ${targetChannel}:`, err);
+    if (!channelOverride && docRef) {
+      await docRef.update({ telegramClaimed: false }).catch(() => {});
+      if (lockRef) await lockRef.delete().catch(() => {});
+      if (titleRef) await titleRef.delete().catch(() => {});
+    }
     return { success: false, error: err.message };
   }
 }
@@ -610,9 +685,9 @@ async function publishMorningDigest(isHe = true, channelOverride = null) {
   articles.forEach((art, idx) => {
     const numEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'][idx] || '🔹';
     const slug = art.slug || art.id;
-    const artUrl = isHe 
-      ? `${SITE_BASE_URL}/he/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(art.id)}`
-      : `${SITE_BASE_URL}/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(art.id)}`;
+    const artUrl = buildCanonicalArticleUrl(art, art.id || slug, isHe) || (isHe
+      ? `${SITE_BASE_URL}/he/ai/${encodeURIComponent(slug)}`
+      : `${SITE_BASE_URL}/ai/${encodeURIComponent(slug)}`);
     
     digestText += `${numEmoji} <a href="${artUrl}"><b>${escapeHtml(art.title)}</b></a>\n${escapeHtml(cleanText(art.excerpt || '').slice(0, 105))}...\n\n`;
   });
@@ -695,9 +770,9 @@ async function publishDailyDigest(isHe = true, channelOverride = null) {
   articles.forEach((art, idx) => {
     const numEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'][idx] || '🔹';
     const slug = art.slug || art.id;
-    const artUrl = isHe 
-      ? `${SITE_BASE_URL}/he/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(art.id)}`
-      : `${SITE_BASE_URL}/article.html?slug=${encodeURIComponent(slug)}&id=${encodeURIComponent(art.id)}`;
+    const artUrl = buildCanonicalArticleUrl(art, art.id || slug, isHe) || (isHe
+      ? `${SITE_BASE_URL}/he/ai/${encodeURIComponent(slug)}`
+      : `${SITE_BASE_URL}/ai/${encodeURIComponent(slug)}`);
     
     digestText += `${numEmoji} <a href="${artUrl}"><b>${escapeHtml(art.title)}</b></a>\n${escapeHtml(cleanText(art.excerpt || '').slice(0, 105))}...\n\n`;
   });
@@ -1056,6 +1131,7 @@ Return ONLY a valid JSON object:
     views: 0,
     likes: 0,
     telegramPosted: false,
+    skipTelegramTrigger: true,
     generateVideo: shouldGenerateVideo,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -1089,7 +1165,7 @@ async function dispatchHourlyTelegramNews(isHe = true, channelOverride = null) {
 
     for (const doc of unpostedSnap.docs) {
       const data = doc.data();
-      if (!data.telegramPosted) {
+      if (!data.telegramPosted && !data.telegramClaimed) {
         logger.info(`[Hourly Dispatch] Posting unposted Firestore article: ${doc.id}`);
         return await publishArticleToTelegram(doc.ref, data, isHe, channelOverride);
       }
@@ -1187,12 +1263,15 @@ exports.onHebrewArticlePublishedToTelegram = onDocumentWritten(
     const afterData = event.data?.after?.data() || null;
 
     if (!afterData) return; // Deleted doc
+    if (afterData.telegramPosted === true || afterData.telegramClaimed === true || afterData.skipTelegramTrigger === true) {
+      return;
+    }
 
     const wasPublished = beforeData && beforeData.published === true;
     const isNowPublished = afterData.published === true;
 
-    if (isNowPublished && (!wasPublished || !afterData.telegramPosted)) {
-      logger.info(`[Telegram] Hebrew article triggered: ${event.params.articleId}`);
+    if (!wasPublished && isNowPublished) {
+      logger.info(`[Telegram] Hebrew article newly published: ${event.params.articleId}`);
       await publishArticleToTelegram(event.data.after.ref, afterData, true);
     }
   }
@@ -1208,13 +1287,16 @@ exports.onEnglishArticlePublishedToTelegram = onDocumentWritten(
     const afterData = event.data?.after?.data() || null;
 
     if (!afterData) return; // Deleted doc
+    if (afterData.telegramPosted === true || afterData.telegramClaimed === true || afterData.skipTelegramTrigger === true) {
+      return;
+    }
 
     const wasPublished = beforeData && beforeData.published === true;
     const isNowPublished = afterData.published === true;
     const isHeArticle = afterData.language === 'he' || afterData.isHebrew === true;
 
-    if (isNowPublished && (!wasPublished || !afterData.telegramPosted)) {
-      logger.info(`[Telegram] Article triggered: ${event.params.articleId} (isHe: ${isHeArticle})`);
+    if (!wasPublished && isNowPublished) {
+      logger.info(`[Telegram] Article newly published: ${event.params.articleId} (isHe: ${isHeArticle})`);
       await publishArticleToTelegram(event.data.after.ref, afterData, isHeArticle);
     }
   }

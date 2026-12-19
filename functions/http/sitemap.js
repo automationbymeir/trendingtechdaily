@@ -42,13 +42,21 @@ const KNOWN_CATEGORY_SLUGS = [
   "gadgets",
 ];
 
+const LEGACY_SLUG_ALIASES = {
+  "stock-market": "markets",
+  "websites": "chips",
+  "guides": "ai",
+  "world": "top-stories",
+};
+
 function resolveSectionSlug(rawCategory, sectionMap) {
   if (!rawCategory) return "ai";
   const str = String(rawCategory).trim();
-  if (sectionMap[str]) return sectionMap[str];
-  if (LEGACY_SECTION_ID_TO_SLUG[str]) return LEGACY_SECTION_ID_TO_SLUG[str];
+  const mapped = sectionMap[str] || LEGACY_SECTION_ID_TO_SLUG[str];
+  if (mapped) return LEGACY_SLUG_ALIASES[mapped] || mapped;
   if (/^[A-Za-z0-9_-]{16,}$/.test(str)) return "ai";
-  return str.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ai";
+  const normalized = str.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ai";
+  return LEGACY_SLUG_ALIASES[normalized] || normalized;
 }
 
 function toIsoDate(val) {
@@ -259,12 +267,15 @@ async function serveSitemap(req, res) {
       db.collection("design_systems").select("slug", "published", "updatedAt", "createdAt").limit(500).get().catch(() => ({ forEach: () => {} })),
     ]);
 
+    const knownCategorySet = new Set(KNOWN_CATEGORY_SLUGS);
     const sectionMap = {};
     sectionsSnapshot.forEach((doc) => {
       const slug = getSafe(() => doc.data().slug, "");
       if (slug) {
         sectionMap[doc.id] = slug;
-        addUrl(`${baseUrl}/${slug}`, "<changefreq>daily</changefreq><priority>0.9</priority>");
+        if (knownCategorySet.has(slug)) {
+          addUrl(`${baseUrl}/${slug}`, "<changefreq>daily</changefreq><priority>0.9</priority>");
+        }
       }
     });
     const heSectionMap = {};
@@ -272,7 +283,9 @@ async function serveSitemap(req, res) {
       const slug = getSafe(() => doc.data().slug, "");
       if (slug) {
         heSectionMap[doc.id] = slug;
-        addUrl(`${baseUrl}/he/${slug}`, "<changefreq>daily</changefreq><priority>0.85</priority>");
+        if (knownCategorySet.has(slug)) {
+          addUrl(`${baseUrl}/he/${slug}`, "<changefreq>daily</changefreq><priority>0.85</priority>");
+        }
       }
     });
 

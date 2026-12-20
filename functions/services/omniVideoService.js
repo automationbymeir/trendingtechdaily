@@ -133,21 +133,29 @@ async function uploadImageToGeminiFiles(buffer, mimeType, apiKey) {
 }
 
 /**
- * Extracts output video URI from an Interactions API response object.
+ * Extracts output video (either { uri } or { base64 }) from an Interactions API response object.
  */
-function extractOutputVideoUri(interaction) {
+function extractOutputVideo(interaction) {
   if (!interaction) return null;
-  if (interaction.output_video && interaction.output_video.uri) {
-    return interaction.output_video.uri;
+  if (interaction.output_video && (interaction.output_video.uri || interaction.output_video.data)) {
+    return { uri: interaction.output_video.uri || null, base64: interaction.output_video.data || null };
+  }
+  const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
+  for (const step of steps) {
+    const content = Array.isArray(step && step.content) ? step.content : [];
+    for (const item of content) {
+      if (item && item.type === 'video' && (item.uri || item.data)) {
+        return { uri: item.uri || null, base64: item.data || null };
+      }
+    }
   }
   const outputs = Array.isArray(interaction.outputs) ? interaction.outputs : [];
   for (const out of outputs) {
-    if (out && out.type === 'video' && out.uri) return out.uri;
-    if (out && out.video && out.video.uri) return out.video.uri;
-    if (Array.isArray(out && out.parts)) {
-      for (const p of out.parts) {
-        if (p && p.type === 'video' && p.uri) return p.uri;
-      }
+    if (out && out.type === 'video' && (out.uri || out.data)) {
+      return { uri: out.uri || null, base64: out.data || null };
+    }
+    if (out && out.video && (out.video.uri || out.video.data)) {
+      return { uri: out.video.uri || null, base64: out.video.data || null };
     }
   }
   return null;
@@ -202,8 +210,8 @@ async function generateOmniHookClip({
 
     const basePrompt = (prompt || 'Subtle cinematic slow push-in over sleek futuristic technology hardware with soft glowing light pulses, ultra-clean broadcast editorial look, no text or watermarks.').trim();
     const finalPrompt = hasFirstFrame
-      ? `${basePrompt} Use this image as the starting frame. Keep the composition sharp and add smooth cinematic motion without adding any text.`
-      : `${basePrompt} Vertical 9:16 framing, no text overlays.`;
+      ? `${basePrompt} Use this image as the starting frame. Vertical ${aspectRatio} framing, ${duration} seconds, ${resolution} crisp broadcast motion, no text overlays.`
+      : `${basePrompt} Vertical ${aspectRatio} framing, ${duration} seconds, ${resolution} crisp broadcast motion, no text overlays.`;
 
     inputParts.push({ type: 'text', text: finalPrompt });
 
@@ -211,13 +219,7 @@ async function generateOmniHookClip({
       model: OMNI_MODEL,
       input: inputParts,
       background: true,
-      response_format: {
-        type: 'video',
-        delivery: 'uri',
-        aspect_ratio: aspectRatio,
-        resolution,
-        duration,
-      },
+      response_modalities: ['video'],
     };
 
     logger.info(`[omniVideoService] Requesting ${duration}s ${aspectRatio} ${resolution} Hook clip via ${OMNI_MODEL} (firstFrame=${hasFirstFrame})...`);
@@ -239,12 +241,12 @@ async function generateOmniHookClip({
     }
 
     let interaction = await createRes.json();
-    let videoUri = extractOutputVideoUri(interaction);
+    let videoAsset = extractOutputVideo(interaction);
     const interactionId = interaction.id;
 
     // Poll async background interaction if not immediately completed
     const started = Date.now();
-    while (!videoUri && interactionId && (Date.now() - started) < maxWaitMs) {
+    while (!videoAsset && interactionId && (Date.now() - started) < maxWaitMs) {
       const status = String(interaction.status || '').toLowerCase();
       if (status === 'failed' || status === 'cancelled' || status === 'error') {
         logger.warn(`[omniVideoService] Interaction ${interactionId} ended with status=${status}`);
@@ -255,31 +257,35 @@ async function generateOmniHookClip({
       await new Promise((r) => setTimeout(r, 6000));
       const pollRes = await fetch(`${INTERACTIONS_BASE}/${encodeURIComponent(interactionId)}`, {
         headers: { 'x-goog-api-key': apiKey },
-        timeout: 20000,
+        timeout: 30000,
       });
       if (!pollRes.ok) continue;
       interaction = await pollRes.json();
-      videoUri = extractOutputVideoUri(interaction);
+      videoAsset = extractOutputVideo(interaction);
     }
 
-    if (!videoUri) {
-      logger.warn(`[omniVideoService] No video URI returned within ${Math.round(maxWaitMs / 1000)}s; falling back to static image.`);
+    if (!videoAsset) {
+      logger.warn(`[omniVideoService] No video returned within ${Math.round(maxWaitMs / 1000)}s; falling back to static image.`);
       return null;
     }
 
-    // Download generated MP4 from Gemini Files URI
-    const downloadUrl = videoUri.includes('alt=media')
-      ? videoUri
-      : `${videoUri}${videoUri.includes('?') ? '&' : '?'}alt=media`;
-    const vidRes = await fetch(downloadUrl, {
-      headers: { 'x-goog-api-key': apiKey },
-      timeout: 60000,
-    });
-    if (!vidRes.ok) {
-      logger.warn(`[omniVideoService] Failed to download Omni clip (${vidRes.status})`);
-      return null;
+    let mp4Buf = null;
+    if (videoAsset.base64) {
+      mp4Buf = Buffer.from(videoAsset.base64, 'base64');
+    } else if (videoAsset.uri) {
+      const downloadUrl = videoAsset.uri.includes('alt=media')
+        ? videoAsset.uri
+        : `${videoAsset.uri}${videoAsset.uri.includes('?') ? '&' : '?'}alt=media`;
+      const vidRes = await fetch(downloadUrl, {
+        headers: { 'x-goog-api-key': apiKey },
+        timeout: 60000,
+      });
+      if (!vidRes.ok) {
+        logger.warn(`[omniVideoService] Failed to download Omni clip (${vidRes.status})`);
+        return null;
+      }
+      mp4Buf = await vidRes.buffer();
     }
-    const mp4Buf = await vidRes.buffer();
     if (!mp4Buf || mp4Buf.length < 10000) {
       logger.warn(`[omniVideoService] Downloaded Omni clip too small (${mp4Buf ? mp4Buf.length : 0} bytes)`);
       return null;

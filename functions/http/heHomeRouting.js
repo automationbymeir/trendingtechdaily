@@ -455,9 +455,11 @@ function buildHeHomepageHtml(featuredHtml, mainGridHtml, categorySectionsHtml, c
   <link rel="stylesheet" href="/css/stories.css">
   <link rel="stylesheet" href="/css/ticker.css">
   <style id="ttd-ad-card-shield">a .google-auto-placed,button .google-auto-placed,.card .google-auto-placed,[class*="-card"] .google-auto-placed,[class*="_card"] .google-auto-placed,.featured-article .google-auto-placed,.article-seo-mesh .google-auto-placed,.accordion-item .google-auto-placed,figure .google-auto-placed,table .google-auto-placed{display:none!important;}</style>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261220">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261220">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220">
+  <link rel="shortcut icon" href="/favicon.ico?v=20261220">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261220">
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">דלג לתוכן המרכזי</a>

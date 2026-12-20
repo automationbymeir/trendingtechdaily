@@ -428,6 +428,12 @@ async function postDailyAiToolsCarousel({
       }
     }));
 
+    if (autoPublish && !getIgToken()) {
+      logger.warn('[aiToolsCarousel] Fail-fast: IG_ACCESS_TOKEN missing — aborting BEFORE Remotion Lambda render to avoid wasted cost.');
+      await logRef.update({ status: 'skipped', error: 'Missing IG_ACCESS_TOKEN' });
+      return { success: false, skipped: true, error: 'Missing IG_ACCESS_TOKEN', runId };
+    }
+
     await logRef.update({ status: 'rendering' });
 
     // 3. render slides on Remotion Lambda (single-frame stills, 1080x1080)

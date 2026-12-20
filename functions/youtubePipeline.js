@@ -8,6 +8,7 @@ const fetch = require("node-fetch");
 const os = require("os");
 const { classifyArticleConcept } = require("./services/videoConcept");
 const { fetchClipsForConcept, buildAttribution } = require("./services/pexelsService");
+const { generateViralReelScript, generateOmniHookClip } = require("./services/omniVideoService");
 
 // Human-friendly category label for the cover thumbnail.
 function prettyCat(c) {
@@ -218,7 +219,7 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
 
   const db = after.ref.firestore;
 
-  // ── RATE LIMITING / THROTTLE: 3.5 Hours Between Automated Renders ─────
+  // ── RATE LIMITING / THROTTLE: 18 Hours Between Automated Renders (~1 EN + 1 HE/day) ──
   const throttleDocRef = db.doc(`system_state/video_throttle_${language}`);
   if (!isExplicitRequest) {
     try {
@@ -226,8 +227,8 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
       if (throttleSnap.exists) {
         const lastRun = throttleSnap.data().lastRenderTimestamp || 0;
         const elapsedHours = (Date.now() - lastRun) / (1000 * 60 * 60);
-        if (elapsedHours < 3.5) {
-          logger.info(`Video generation throttled for ${language}. Last render was ${elapsedHours.toFixed(2)}h ago (min 3.5h required). Skipping.`);
+        if (elapsedHours < 18) {
+          logger.info(`Video generation throttled for ${language}. Last render was ${elapsedHours.toFixed(2)}h ago (min 18h required for daily premium cadence). Skipping.`);
           return;
         }
       }
@@ -345,7 +346,7 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
       ? `https://www.trendingtechdaily.com/he/${categorySlug}/${slug}`
       : `https://www.trendingtechdaily.com/${categorySlug}/${slug}`;
 
-    // --- GENERATE MULTI-SCENE AUDIO & ASSETS FOR VIRAL TECH REEL ---
+    // --- GENERATE VIRAL SCRIPT, OMNI 1.2 FLASH HOOK CLIP & MULTI-SCENE TTS ---
     const isHe = language === 'he' || /[\u0590-\u05FF]/.test(title);
     const archetype = resolveCategoryArchetype(article);
 
@@ -354,26 +355,54 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
       .map(s => s.trim())
       .filter(Boolean);
 
-    const scene1Script = title;
-    const scene2Script = sentences[0] || summary.slice(0, 140);
-    const scene3Script = sentences[1] || (isHe ? "ארכיטקטורה הנדסית מתקדמת שנחשפת עכשיו." : "Cutting-edge architectural specifications revealed.");
-    const scene4Script = isHe
-      ? "הדיווח המלא, הנתונים והמקורות מחכים לכם עכשיו באתר טרנדינג טק דיילי."
-      : "Read the full intelligence report and benchmark metrics on TrendingTechDaily.com.";
+    let viralPlan = null;
+    try {
+      const { GoogleGenAI } = require('@google/genai');
+      const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      viralPlan = await generateViralReelScript(genAI, {
+        title,
+        summary,
+        content: article.content,
+        language: isHe ? 'he' : 'en',
+        domainName: archetype.domainName,
+      });
+    } catch (sErr) {
+      logger.warn(`Viral script generation fallback: ${sErr.message}`);
+    }
+
+    const planScenes = (viralPlan && Array.isArray(viralPlan.scenes) && viralPlan.scenes.length >= 4)
+      ? viralPlan.scenes
+      : null;
+
+    const scene1Script = (planScenes && planScenes[0].script) || title;
+    const scene2Script = (planScenes && planScenes[1].script) || sentences[0] || summary.slice(0, 140);
+    const scene3Script = (planScenes && planScenes[2].script) || sentences[1] || (isHe ? "ארכיטקטורה הנדסית מתקדמת שנחשפת עכשיו." : "Cutting-edge architectural specifications revealed.");
+    const scene4Script = (planScenes && planScenes[3].script) || (isHe
+      ? "הדיווח המלא, הנתונים והמחשבונים החינמיים מחכים לכם עכשיו באתר טרנדינג טק דיילי."
+      : "Read the full intelligence report and try our free AI calculators on TrendingTechDaily.com.");
 
     const ttsCall = isHe ? generateAndUploadHebrewAudio : generateAndUploadEnglishAudio;
-    logger.info(`Synthesizing Google Cloud Neural TTS voiceovers for 4 scenes...`);
+    logger.info(`Synthesizing Google Cloud Neural TTS voiceovers + Gemini Omni 1.2 Flash 6s Hook clip in parallel...`);
 
-    let audioScene1 = null, audioScene2 = null, audioScene3 = null, audioScene4 = null;
+    let audioScene1 = null, audioScene2 = null, audioScene3 = null, audioScene4 = null, omniHookUrl = null;
     try {
-      [audioScene1, audioScene2, audioScene3, audioScene4] = await Promise.all([
+      [audioScene1, audioScene2, audioScene3, audioScene4, omniHookUrl] = await Promise.all([
         ttsCall(scene1Script).catch(e => { logger.warn("TTS Scene 1 error:", e.message); return null; }),
         ttsCall(scene2Script).catch(e => { logger.warn("TTS Scene 2 error:", e.message); return null; }),
         ttsCall(scene3Script).catch(e => { logger.warn("TTS Scene 3 error:", e.message); return null; }),
         ttsCall(scene4Script).catch(e => { logger.warn("TTS Scene 4 error:", e.message); return null; }),
+        generateOmniHookClip({
+          prompt: viralPlan && viralPlan.omniMotionPrompt,
+          firstFrameUrl: imageUrl,
+          duration: 6,
+          aspectRatio: '9:16',
+          resolution: '720p',
+          apiKey: process.env.GEMINI_API_KEY,
+          articleId,
+        }).catch(e => { logger.warn("Omni Hook clip error:", e.message); return null; }),
       ]);
     } catch (ttsErr) {
-      logger.warn(`Audio synthesis warning: ${ttsErr.message}`);
+      logger.warn(`Audio/Omni synthesis warning: ${ttsErr.message}`);
     }
 
     // Dynamic scene 2 & scene 3 visuals from Pexels b-roll or owned schematic illustration
@@ -384,51 +413,59 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
       ? bRollClips[1].url
       : 'generated_illustrations/omni_tpu_v6_schematic.jpg';
 
-    // ── BUILD 4-SCENE VIRAL REEL PROPS ──────────────────────────────
+    // ── BUILD 4-SCENE VIRAL REEL PROPS (~30.3s high-retention pacing) ────
     const scenes = [
-      // Scene 1: The Breaking Hook (Licensed Editorial Image)
+      // Scene 1: The Breaking Hook (Gemini Omni 1.2 Flash 6s living video, or static cover fallback)
       {
-        videoSrc: imageUrl,
+        videoSrc: omniHookUrl || imageUrl,
         audioSrc: audioScene1 || (isHe ? "he_scene1.mp3" : "en_scene1.mp3"),
-        durationFrames: 190, // ~6.3s
-        headline: title,
+        durationFrames: 185, // ~6.1s
+        headline: (planScenes && planScenes[0].headline) || title,
         subtext: scene1Script,
         statBadge: isHe ? 'BREAKING // מבזק ראשוני' : 'BREAKING // TECH DISPATCH',
         mediaBadge: isHe ? `מבזק רשמי // ${archetype.domainName}` : `OFFICIAL DISPATCH // ${archetype.domainName}`,
-        highlightWords: isHe ? ['חשיפה', 'חדש', 'בינה מלאכותית', 'סייבר', 'הודעה'] : ['Breaking', 'Revealed', 'Next-Gen', 'Official']
+        highlightWords: (planScenes && Array.isArray(planScenes[0].highlightWords) && planScenes[0].highlightWords.length)
+          ? planScenes[0].highlightWords
+          : (isHe ? ['חשיפה', 'חדש', 'בינה מלאכותית', 'סייבר', 'הודעה'] : ['Breaking', 'Revealed', 'Next-Gen', 'Official'])
       },
       // Scene 2: Deep Technical Analysis (Domain-Matched B-Roll)
       {
         videoSrc: scene2Media,
         audioSrc: audioScene2 || (isHe ? "he_scene2.mp3" : "en_scene2.mp3"),
-        durationFrames: 280, // ~9.3s
-        headline: isHe ? 'ניתוח טכנולוגי מעמיק' : 'Deep Technical Analysis',
+        durationFrames: 250, // ~8.3s
+        headline: (planScenes && planScenes[1].headline) || (isHe ? 'ניתוח טכנולוגי מעמיק' : 'Deep Technical Analysis'),
         subtext: scene2Script,
         statBadge: isHe ? 'ANALYSIS // ממצאי הדוח' : 'ANALYSIS // CORE METRICS',
         mediaBadge: archetype.scene2Badge,
-        highlightWords: isHe ? ['ביצועים', 'מערכת', 'פיתוח', 'נתונים'] : ['Architecture', 'System', 'Data', 'Security']
+        highlightWords: (planScenes && Array.isArray(planScenes[1].highlightWords) && planScenes[1].highlightWords.length)
+          ? planScenes[1].highlightWords
+          : (isHe ? ['ביצועים', 'מערכת', 'פיתוח', 'נתונים'] : ['Architecture', 'System', 'Data', 'Security'])
       },
       // Scene 3: Topic-Matched B-Roll or Owned Technical Schematic
       {
         videoSrc: scene3Media,
         audioSrc: audioScene3 || (isHe ? "he_scene3.mp3" : "en_scene3.mp3"),
-        durationFrames: 280, // ~9.3s
-        headline: isHe ? 'ארכיטקטורה ופירוט הנדסי' : 'Architecture & Blueprint',
+        durationFrames: 250, // ~8.3s
+        headline: (planScenes && planScenes[2].headline) || (isHe ? 'למה זה משנה עכשיו' : 'Why It Matters Now'),
         subtext: scene3Script,
-        statBadge: isHe ? 'BLUEPRINT // שרטוט טכנולוגי' : 'BLUEPRINT // 3D SCHEMATIC',
-        mediaBadge: isHe ? 'סכמה הנדסית // TRENDINGTECH LAB' : 'SCHEMATIC BLUEPRINT // TRENDINGTECH LAB',
-        highlightWords: isHe ? ['ארכיטקטורה', 'מבנה', 'טכנולוגיה'] : ['Blueprint', 'Logic', 'Network']
+        statBadge: isHe ? 'IMPACT // ההשפעה בשטח' : 'IMPACT // INDUSTRY SHIFT',
+        mediaBadge: isHe ? 'תובנה הנדסית // TRENDINGTECH LAB' : 'ENGINEERING INTEL // TRENDINGTECH LAB',
+        highlightWords: (planScenes && Array.isArray(planScenes[2].highlightWords) && planScenes[2].highlightWords.length)
+          ? planScenes[2].highlightWords
+          : (isHe ? ['ארכיטקטורה', 'מבנה', 'טכנולוגיה'] : ['Blueprint', 'Logic', 'Network'])
       },
       // Scene 4: Global Deployment & Call-to-Action
       {
         videoSrc: archetype.scene4Media,
         audioSrc: audioScene4 || (isHe ? "he_scene4.mp3" : "en_scene4.mp3"),
-        durationFrames: 280, // ~9.3s
-        headline: isHe ? 'הדיווח המלא מחכה לכם באתר' : 'Read Full Intel On TrendingTech',
+        durationFrames: 225, // ~7.5s
+        headline: (planScenes && planScenes[3].headline) || (isHe ? 'הדיווח המלא והכלים באתר' : 'Full Intel & AI Tools'),
         subtext: scene4Script,
         statBadge: isHe ? 'TRENDING // כנסו לאתר' : 'TRENDING // READ FULL REPORT',
         mediaBadge: archetype.scene4Badge,
-        highlightWords: isHe ? ['טרנדינג טק', 'באתר'] : ['TrendingTech', 'Report']
+        highlightWords: (planScenes && Array.isArray(planScenes[3].highlightWords) && planScenes[3].highlightWords.length)
+          ? planScenes[3].highlightWords
+          : (isHe ? ['טרנדינג טק', 'באתר'] : ['TrendingTech', 'Report'])
       }
     ];
 
@@ -820,11 +857,11 @@ const handleArticleVideoGeneration = async (event, language = 'en') => {
 };
 
 exports.onEnglishArticlePublished = onDocumentWritten(
-  { document: "articles/{articleId}", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["REMOTION_AWS_ACCESS_KEY_ID", "REMOTION_AWS_SECRET_ACCESS_KEY", "GEMINI_API_KEY", "PEXELS_API_KEY", "YOUTUBE_CLIENT_SECRET_JSON", "YOUTUBE_TOKENS_JSON", "DEEPDUB_API_KEY"] },
+  { document: "articles/{articleId}", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["REMOTION_AWS_ACCESS_KEY_ID", "REMOTION_AWS_SECRET_ACCESS_KEY", "GEMINI_API_KEY", "PEXELS_API_KEY", "YOUTUBE_CLIENT_SECRET_JSON", "YOUTUBE_TOKENS_JSON", "DEEPDUB_API_KEY", "IG_ACCESS_TOKEN", "FB_ACCESS_TOKEN"] },
   (event) => handleArticleVideoGeneration(event, 'en')
 );
 
 exports.onHebrewArticlePublished = onDocumentWritten(
-  { document: "he_articles/{articleId}", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["REMOTION_AWS_ACCESS_KEY_ID", "REMOTION_AWS_SECRET_ACCESS_KEY", "GEMINI_API_KEY", "PEXELS_API_KEY", "YOUTUBE_CLIENT_SECRET_JSON", "YOUTUBE_TOKENS_JSON", "DEEPDUB_API_KEY"] },
+  { document: "he_articles/{articleId}", region: "us-central1", timeoutSeconds: 540, memory: "1GiB", secrets: ["REMOTION_AWS_ACCESS_KEY_ID", "REMOTION_AWS_SECRET_ACCESS_KEY", "GEMINI_API_KEY", "PEXELS_API_KEY", "YOUTUBE_CLIENT_SECRET_JSON", "YOUTUBE_TOKENS_JSON", "DEEPDUB_API_KEY", "IG_ACCESS_TOKEN", "FB_ACCESS_TOKEN"] },
   (event) => handleArticleVideoGeneration(event, 'he')
 );

@@ -77,17 +77,29 @@ function estimateAudioFrames(text, language, fps = 30) {
 
 // ─── Public ────────────────────────────────────────────────────────────────
 // ─── News-show intro music sting ───────────────────────────────────────────
-// 5-second cinematic broadcast opener via ElevenLabs sound-generation. The
-// sting underlays the animated logo reveal, then BIT starts speaking.
-async function generateIntroSting(runId) {
-  const xiKey = (process.env.ELEVENLABS_API_KEY || '').trim();
-  if (!xiKey) return '';
+// 5-second cinematic broadcast opener — cached permanently in Firebase Storage
+// across 3 rotating slots so ElevenLabs sound-generation is never paid for repeatedly.
+async function generateIntroSting(_runId) {
   const POOLS = [
     'Cinematic news broadcast intro sting, 5 seconds, urgent orchestral hit, swelling brass, deep bass impact, electronic synth swoosh, modern news network signature. Punchy resolved ending. Instrumental, no vocals.',
     'Modern tech-news intro sting, 5 seconds, energetic synthwave hit, rising electronic pulse, crisp percussion punch, futuristic edge. Bold confident ending. Instrumental, no vocals.',
     'Premium broadcast news opener, 5 seconds, powerful orchestral percussion, glowing synth bell, deep cinematic boom, anticipation buildup. Clean resolved finish. Instrumental, no vocals.',
   ];
-  const prompt = POOLS[Math.floor(Math.random() * POOLS.length)];
+  const slot = Math.floor(Math.random() * POOLS.length);
+  const bucket = admin.storage().bucket();
+  const dest = `cartoon-tts/shared/intro_sting_v1_${slot}.mp3`;
+  const file = bucket.file(dest);
+  try {
+    const [exists] = await file.exists();
+    if (exists) {
+      logger.info(`[weeklyDigest] Reusing cached intro sting slot=${slot} ($0 ElevenLabs cost)`);
+      return `https://storage.googleapis.com/${bucket.name}/${dest}`;
+    }
+  } catch (_) { /* fall through to generate once */ }
+
+  const xiKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+  if (!xiKey) return '';
+  const prompt = POOLS[slot];
   try {
     const axios = require('axios');
     const res = await axios.post(
@@ -95,14 +107,11 @@ async function generateIntroSting(runId) {
       { text: prompt, duration_seconds: 5, prompt_influence: 0.6 },
       { headers: { 'xi-api-key': xiKey, 'Content-Type': 'application/json' }, responseType: 'arraybuffer', timeout: 90000 }
     );
-    const bucket = admin.storage().bucket();
-    const dest = `cartoon-tts/${runId}/sting_${Date.now()}.mp3`;
-    const file = bucket.file(dest);
     await file.save(Buffer.from(res.data), {
       contentType: 'audio/mpeg',
       resumable: false,
       public: true,
-      metadata: { cacheControl: 'public, max-age=86400' },
+      metadata: { cacheControl: 'public, max-age=31536000' },
     });
     try { await file.makePublic(); } catch (_) { /* ignore */ }
     return `https://storage.googleapis.com/${bucket.name}/${dest}`;

@@ -296,7 +296,7 @@ exports.dailyComparisonCarousel = onSchedule({
   region: 'us-central1',
   timeoutSeconds: 540,
   memory: '1GiB',                                   // sharp + Gemini image-gen
-  secrets: ['GEMINI_API_KEY', 'REMOTION_AWS_ACCESS_KEY_ID', 'REMOTION_AWS_SECRET_ACCESS_KEY'],
+  secrets: ['GEMINI_API_KEY', 'IG_ACCESS_TOKEN', 'REMOTION_AWS_ACCESS_KEY_ID', 'REMOTION_AWS_SECRET_ACCESS_KEY'],
 }, async () => {
   logger.info('[dailyComparisonCarousel] cron fired');
   const result = await postComparisonCarousel({ trigger: 'scheduled' });
@@ -307,7 +307,7 @@ exports.triggerInstagramCarousel = onCall({
   region: 'us-central1',
   timeoutSeconds: 540,
   memory: '1GiB',
-  secrets: ['GEMINI_API_KEY', 'REMOTION_AWS_ACCESS_KEY_ID', 'REMOTION_AWS_SECRET_ACCESS_KEY'],
+  secrets: ['GEMINI_API_KEY', 'IG_ACCESS_TOKEN', 'REMOTION_AWS_ACCESS_KEY_ID', 'REMOTION_AWS_SECRET_ACCESS_KEY'],
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {
     throw new HttpsError('permission-denied', 'Admin privileges required');
@@ -331,6 +331,7 @@ const { postDailyAiToolsCarousel } = require('./aiToolsCarouselPipeline');
 // gates the HTTP variant.
 const AI_TOOLS_CAROUSEL_SECRETS = [
   'GEMINI_API_KEY',
+  'IG_ACCESS_TOKEN',
   'CARTOON_TEST_ADMIN_KEY',
   'REMOTION_AWS_ACCESS_KEY_ID',
   'REMOTION_AWS_SECRET_ACCESS_KEY',
@@ -418,6 +419,7 @@ const { postWeeklyDigest: _cronPostDigest } = require('./weeklyDigestPipeline');
 
 const WEEKLY_DIGEST_CRON_SECRETS = [
   'GEMINI_API_KEY',
+  'IG_ACCESS_TOKEN',
   'ELEVENLABS_API_KEY',
   'REMOTION_AWS_ACCESS_KEY_ID',
   'REMOTION_AWS_SECRET_ACCESS_KEY',
@@ -459,6 +461,7 @@ exports.triggerWeeklyDigestAdmin = onCall({
   memory: '4GiB',
   secrets: [
     'GEMINI_API_KEY',
+    'IG_ACCESS_TOKEN',
     'ELEVENLABS_API_KEY',
     'REMOTION_AWS_ACCESS_KEY_ID',
     'REMOTION_AWS_SECRET_ACCESS_KEY',
@@ -488,6 +491,7 @@ exports.publishExistingDigest = onCall({
   memory: '1GiB',
   secrets: [
     'GEMINI_API_KEY',
+    'IG_ACCESS_TOKEN',
   ],
 }, async (request) => {
   if (!request.auth || request.auth.token.admin !== true) {

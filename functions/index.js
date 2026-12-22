@@ -1648,3 +1648,47 @@ exports.heLlmBenchmarksHub = onRequest(
   { region: 'us-central1', timeoutSeconds: 30, memory: '512MiB' },
   handleHeLlmBenchmarks
 );
+
+// === Automated Canonical Syndication (Dev.to & Hashnode) ===================
+// Cross-posts 1 top English developer/AI article per day with rel="canonical"
+// pointing back to https://www.trendingtechdaily.com.
+const { syndicateArticle } = require('./services/syndicationService');
+
+const SYNDICATION_SECRETS = [
+  'DEVTO_API_KEY',
+];
+
+exports.dailySyndicationCron = onSchedule(
+  {
+    schedule: '0 16 * * *',
+    timeZone: 'Asia/Jerusalem',
+    region: 'us-central1',
+    timeoutSeconds: 120,
+    memory: '512MiB',
+    secrets: SYNDICATION_SECRETS,
+  },
+  async () => {
+    logger.info('[dailySyndicationCron] firing');
+    const result = await syndicateArticle();
+    logger.info('[dailySyndicationCron] result:', JSON.stringify(result).slice(0, 600));
+  }
+);
+
+exports.triggerSyndication = onCall(
+  {
+    region: 'us-central1',
+    timeoutSeconds: 120,
+    memory: '512MiB',
+    secrets: SYNDICATION_SECRETS,
+  },
+  async (request) => {
+    if (!request.auth || request.auth.token.admin !== true) {
+      throw new HttpsError('permission-denied', 'Admin privileges required');
+    }
+    const data = request.data || {};
+    return syndicateArticle({
+      articleId: typeof data.articleId === 'string' && data.articleId.trim() ? data.articleId.trim() : null,
+      force: data.force === true,
+    });
+  }
+);

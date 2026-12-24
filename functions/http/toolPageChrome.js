@@ -83,6 +83,14 @@ const GTM_HEAD = `<!-- Google Consent Mode v2 (Advanced Region-Aware) + Clean GA
       var f = d.getElementsByTagName(s)[0];
       if (f && f.parentNode) f.parentNode.insertBefore(g, f);
       else d.head.appendChild(g);
+      if (!w.__clarityLoaded && !gpc && c !== 'necessary') {
+        w.__clarityLoaded = true;
+        w.clarity = w.clarity || function(){(w.clarity.q=w.clarity.q||[]).push(arguments);};
+        var cl = d.createElement(s); cl.async = true;
+        cl.src = 'https://www.clarity.ms/tag/sxa3i2w5n3';
+        if (f && f.parentNode) f.parentNode.insertBefore(cl, f);
+        else d.head.appendChild(cl);
+      }
     }
 
     w.__ttdLoadConsentedTags = function() {

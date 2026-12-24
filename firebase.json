@@ -236,6 +236,46 @@
     ],
     "redirects": [
       {
+        "source": "/world",
+        "destination": "/top-stories",
+        "type": 301
+      },
+      {
+        "source": "/he/world",
+        "destination": "/he/top-stories",
+        "type": 301
+      },
+      {
+        "source": "/guides",
+        "destination": "/ai-tools/guide",
+        "type": 301
+      },
+      {
+        "source": "/he/guides",
+        "destination": "/he/ai-tools/guide",
+        "type": 301
+      },
+      {
+        "source": "/stock-market",
+        "destination": "/markets",
+        "type": 301
+      },
+      {
+        "source": "/he/stock-market",
+        "destination": "/he/markets",
+        "type": 301
+      },
+      {
+        "source": "/websites",
+        "destination": "/chips",
+        "type": 301
+      },
+      {
+        "source": "/he/websites",
+        "destination": "/he/chips",
+        "type": 301
+      },
+      {
         "source": "/about.html",
         "destination": "/about",
         "type": 301

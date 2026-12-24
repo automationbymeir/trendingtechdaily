@@ -236,6 +236,16 @@
     ],
     "redirects": [
       {
+        "source": "/ai/next-gen-test-time-compute",
+        "destination": "/ai",
+        "type": 301
+      },
+      {
+        "source": "/he/dev/reasoning-models-advancements-he",
+        "destination": "/he/dev",
+        "type": 301
+      },
+      {
         "source": "/world",
         "destination": "/top-stories",
         "type": 301

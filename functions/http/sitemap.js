@@ -47,16 +47,29 @@ const LEGACY_SLUG_ALIASES = {
   "websites": "chips",
   "guides": "ai",
   "world": "top-stories",
+  "technology": "ai",
+  "tech": "ai",
+  "security": "cybersecurity",
+  "hardware": "chips",
+  "mobile": "gadgets",
+  "finance": "markets",
+  "business": "markets",
 };
+
+const KNOWN_CATEGORY_SET = new Set(KNOWN_CATEGORY_SLUGS);
 
 function resolveSectionSlug(rawCategory, sectionMap) {
   if (!rawCategory) return "ai";
   const str = String(rawCategory).trim();
   const mapped = sectionMap[str] || LEGACY_SECTION_ID_TO_SLUG[str];
-  if (mapped) return LEGACY_SLUG_ALIASES[mapped] || mapped;
+  if (mapped) {
+    const resolved = LEGACY_SLUG_ALIASES[mapped] || mapped;
+    return KNOWN_CATEGORY_SET.has(resolved) ? resolved : "ai";
+  }
   if (/^[A-Za-z0-9_-]{16,}$/.test(str)) return "ai";
   const normalized = str.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ai";
-  return LEGACY_SLUG_ALIASES[normalized] || normalized;
+  const resolved = LEGACY_SLUG_ALIASES[normalized] || normalized;
+  return KNOWN_CATEGORY_SET.has(resolved) ? resolved : "ai";
 }
 
 function toIsoDate(val) {

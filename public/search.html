@@ -50,11 +50,8 @@
         evs.forEach(function(e){ w.removeEventListener(e, go, true); });
         loadGa4Now();
       };
+      // Search pages: require real human interaction (no auto-timer) to eliminate search-probing bots in GA4
       evs.forEach(function(e){ w.addEventListener(e, go, { capture: true, passive: true, once: true }); });
-      setTimeout(function() {
-        if (d.visibilityState === 'visible') { go(); }
-        else { d.addEventListener('visibilitychange', function(){ if (d.visibilityState === 'visible') go(); }, { once: true }); }
-      }, 2500);
     }
     function loadGa4Now() {
       if (isBot || w.__ga4Loaded) return;

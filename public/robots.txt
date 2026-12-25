@@ -11,6 +11,8 @@ Disallow: /forgot-password
 Disallow: /he/login
 Disallow: /he/signup
 Disallow: /he/profile
+Disallow: /search
+Disallow: /he/search
 
 User-agent: OAI-SearchBot
 Allow: /

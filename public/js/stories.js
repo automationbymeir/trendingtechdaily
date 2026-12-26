@@ -1,425 +1,337 @@
-// HTML-escape helper for values interpolated into innerHTML (XSS hardening)
-function escapeHtmlSt(str) {
-  return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
-}
+// js/stories.js — Live Auto-Updating Editorial Stories Engine for TrendingTech Daily (EN & HE)
+// Pulls the latest live published articles directly from Firestore REST API
+// (zero broken Unsplash thumbnails, zero stale hardcoded titles, instant load).
+(function () {
+  'use strict';
 
-// js/stories.js — Interactive Video Stories & Reels Engine with Real-Time Updates for TrendingTech Daily
+  var PROJECT_ID = 'trendingtech-daily';
+  var RUN_QUERY_URL = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents:runQuery';
+  var LEGACY_CAT_MAP = {
+    o2EUdZWBkGHIt4wPqHQj: 'ai',
+    xVFGnQ5Dl69ax7zpumKb: 'computing',
+    '87XGkoj2MILKxDUIevHj': 'markets',
+    eO8mkIWvuVKYlovLnWh7: 'startups',
+    SxITT4djiI0ok6WHE2io: 'chips',
+    yC9gB7sJVxTMUIMoovwB: 'cybersecurity',
+    xQkWIa01VBVxjw6aG3aE: 'gadgets',
+    technology: 'ai',
+    security: 'cybersecurity',
+    'stock-market': 'markets',
+    websites: 'chips',
+    world: 'top-stories',
+  };
 
-let storiesData = [];
-let currentStoryIndex = 0;
-let progressInterval = null;
+  var storiesData = [];
+  var currentIndex = 0;
+  var progressTimer = null;
+  var STORY_DURATION_MS = 7000;
 
-document.addEventListener('DOMContentLoaded', () => {
-  const wrapper = document.getElementById('stories-wrapper');
-  if (!wrapper) return;
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
-  const isHebrew = window.location.pathname.startsWith('/he') || document.documentElement.getAttribute('dir') === 'rtl';
+  function decodeVal(v) {
+    if (!v || typeof v !== 'object') return '';
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('timestampValue' in v) return v.timestampValue;
+    return '';
+  }
 
-  // Default Master Stories Dataset (Dynamic Reels)
-  const defaultStories = isHebrew ? [
-    {
-      id: 'he-promo',
-      title: 'מהדורת מגזין',
-      subtitle: 'TrendingTech Daily',
-      videoSrc: '/videos/trendingtechdaily_promo_reel.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=160&auto=format&fit=crop&q=80',
-      badge: 'LIVE'
-    },
-    {
-      id: 'he-deepseek',
-      title: 'DeepSeek V3',
-      subtitle: 'מודל היסק פתוח',
-      videoSrc: '/videos/stories/hebrewPromo.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=160&auto=format&fit=crop&q=80',
-      badge: 'NEW'
-    },
-    {
-      id: 'he-figma',
-      title: 'Figma UI3',
-      subtitle: 'מערכות עיצוב וטוקנים',
-      videoSrc: '/videos/brandPromoHebrew.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=160&auto=format&fit=crop&q=80',
-      badge: 'UI/UX'
-    },
-    {
-      id: 'he-chips',
-      title: 'מפעלי 2nm',
-      subtitle: 'NVIDIA ו-TSMC',
-      videoSrc: '/videos/trendingtechdaily_promo_reel.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=160&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'he-agents',
-      title: 'סוכני AI',
-      subtitle: 'פיתוח תוכנה אוטונומי',
-      videoSrc: '/videos/stories/hebrewPromo.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=160&auto=format&fit=crop&q=80'
+  function normalizeCategory(raw) {
+    if (!raw) return 'ai';
+    var s = String(raw).trim();
+    if (LEGACY_CAT_MAP[s]) return LEGACY_CAT_MAP[s];
+    if (/^[A-Za-z0-9_-]{16,}$/.test(s)) return 'ai';
+    var norm = s.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    return LEGACY_CAT_MAP[norm] || norm || 'ai';
+  }
+
+  function shortLabel(title) {
+    if (!title) return 'Trending';
+    var clean = String(title).replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+    var words = clean.split(/\s+/).slice(0, 2).join(' ');
+    return words.length > 15 ? words.slice(0, 14) + '…' : words;
+  }
+
+  function buildArticleUrl(item, isHe) {
+    var cat = normalizeCategory(item.category);
+    var slug = item.slug || item.id;
+    return (isHe ? '/he/' : '/') + encodeURIComponent(cat) + '/' + encodeURIComponent(slug);
+  }
+
+  async function fetchLiveStories(isHe) {
+    var collection = isHe ? 'he_articles' : 'articles';
+    var resp = await fetch(RUN_QUERY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: collection }],
+          orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
+          limit: 10,
+        },
+      }),
+    });
+    if (!resp.ok) throw new Error('Firestore HTTP ' + resp.status);
+    var rows = await resp.json();
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var doc = rows[i] && rows[i].document;
+      if (!doc || !doc.fields) continue;
+      var f = doc.fields;
+      var parts = String(doc.name || '').split('/');
+      var id = parts[parts.length - 1];
+      var published = 'published' in f ? decodeVal(f.published) : true;
+      if (published === false) continue;
+
+      var title = decodeVal(f.title);
+      if (!title) continue;
+      var excerpt = decodeVal(f.excerpt) || decodeVal(f.summary) || '';
+      var img = decodeVal(f.featuredImage) || decodeVal(f.imageUrl) || decodeVal(f.image) || '';
+      if (img && img.charAt(0) === '/') img = window.location.origin + img;
+      var cat = normalizeCategory(decodeVal(f.category));
+      var slug = decodeVal(f.slug) || id;
+      var video = decodeVal(f.featuredVideo) || decodeVal(f.videoUrl) || '';
+
+      out.push({
+        id: id,
+        slug: slug,
+        category: cat,
+        title: title,
+        shortTitle: shortLabel(title),
+        excerpt: excerpt,
+        thumbnail: img || '/apple-touch-icon.png',
+        videoSrc: video,
+        url: buildArticleUrl({ id: id, slug: slug, category: cat }, isHe),
+        badge: out.length === 0 ? (isHe ? 'חדש' : 'LIVE') : (out.length === 1 ? (isHe ? 'חם' : 'NEW') : ''),
+      });
+      if (out.length >= 8) break;
     }
-  ] : [
-    {
-      id: 'en-promo',
-      title: 'Tech Daily Reel',
-      subtitle: 'TrendingTech Daily',
-      videoSrc: '/videos/trendingtechdaily_promo_reel.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=160&auto=format&fit=crop&q=80',
-      badge: 'LIVE'
-    },
-    {
-      id: 'en-deepseek',
-      title: 'DeepSeek V3',
-      subtitle: 'Open Reasoning Architecture',
-      videoSrc: '/videos/stories/englishPromo.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=160&auto=format&fit=crop&q=80',
-      badge: 'NEW'
-    },
-    {
-      id: 'en-figma',
-      title: 'Figma UI3',
-      subtitle: 'Design Systems Decoded',
-      videoSrc: '/videos/trendingtechdaily_promo_reel.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=160&auto=format&fit=crop&q=80',
-      badge: 'DESIGN'
-    },
-    {
-      id: 'en-chips',
-      title: '2nm Foundries',
-      subtitle: 'Blackwell & Silicon Giants',
-      videoSrc: '/videos/stories/englishPromo.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=160&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'en-agents',
-      title: 'AI Copilots',
-      subtitle: 'Autonomous Agent Workflows',
-      videoSrc: '/videos/trendingtechdaily_promo_reel.mp4',
-      thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=160&auto=format&fit=crop&q=80'
+    return out;
+  }
+
+  function injectViewerStyles() {
+    if (document.getElementById('ttd-story-viewer-styles')) return;
+    var style = document.createElement('style');
+    style.id = 'ttd-story-viewer-styles';
+    style.textContent = [
+      '.ttd-sv-backdrop{position:fixed;inset:0;background:rgba(5,7,12,0.92);backdrop-filter:blur(10px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;}',
+      '.ttd-sv-backdrop.open{display:flex;}',
+      '.ttd-sv-card{position:relative;width:100%;max-width:420px;height:min(760px,90vh);background:#0c0f16;border:1px solid rgba(255,255,255,0.14);border-radius:20px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,0.75);display:flex;flex-direction:column;}',
+      '.ttd-sv-bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:5px;z-index:30;}',
+      '.ttd-sv-bar{flex:1;height:3px;background:rgba(255,255,255,0.28);border-radius:999px;overflow:hidden;}',
+      '.ttd-sv-bar-fill{height:100%;width:0%;background:#ffffff;border-radius:999px;}',
+      '.ttd-sv-top{position:absolute;top:24px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;z-index:30;gap:10px;}',
+      '.ttd-sv-brand{display:flex;align-items:center;gap:9px;min-width:0;}',
+      '.ttd-sv-brand img{width:34px;height:34px;border-radius:50%;border:2px solid #e63946;object-fit:cover;background:#090a0e;flex-shrink:0;}',
+      '.ttd-sv-brand-txt{min-width:0;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.85);}',
+      '.ttd-sv-brand-name{font-size:0.86rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.ttd-sv-brand-cat{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:#fca5a5;font-weight:700;}',
+      '.ttd-sv-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(0,0,0,0.58);color:#fff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:35;}',
+      '.ttd-sv-close:hover{background:#e63946;border-color:#e63946;}',
+      '.ttd-sv-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#090a0e;}',
+      '.ttd-sv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,14,0.72) 0%,rgba(7,9,14,0.18) 38%,rgba(7,9,14,0.88) 72%,rgba(7,9,14,0.98) 100%);z-index:10;}',
+      '.ttd-sv-body{position:absolute;left:20px;right:20px;bottom:22px;z-index:30;display:flex;flex-direction:column;gap:10px;color:#f8fafc;}',
+      '.ttd-sv-title{font-size:1.35rem;font-weight:900;line-height:1.25;margin:0;color:#ffffff;}',
+      '.ttd-sv-excerpt{font-size:0.9rem;line-height:1.5;color:#cbd5e1;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.ttd-sv-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;padding:12px 18px;border-radius:12px;background:#e63946;color:#fff !important;font-weight:800;font-size:0.92rem;text-decoration:none;box-shadow:0 8px 24px rgba(230,57,70,0.38);}',
+      '.ttd-sv-cta:hover{background:#dc2626;}',
+      '.ttd-sv-nav{position:absolute;top:72px;bottom:175px;left:0;right:0;display:flex;z-index:20;}',
+      '.ttd-sv-nav-prev{width:38%;height:100%;cursor:pointer;}',
+      '.ttd-sv-nav-next{width:62%;height:100%;cursor:pointer;}',
+      '.story-card{cursor:pointer;transition:transform 0.16s ease;}',
+      '.story-card:hover{transform:translateY(-2px);}',
+      '.story-card.story-seen .story-avatar{opacity:0.65;filter:grayscale(0.25);}',
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  function ensureViewerModal(isHe) {
+    injectViewerStyles();
+    var existing = document.getElementById('ttd-story-viewer');
+    if (existing) return existing;
+
+    var old = document.getElementById('story-viewer-modal');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var el = document.createElement('div');
+    el.id = 'ttd-story-viewer';
+    el.className = 'ttd-sv-backdrop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('dir', isHe ? 'rtl' : 'ltr');
+    el.innerHTML =
+      '<div class="ttd-sv-card">' +
+        '<div class="ttd-sv-bars" id="ttd-sv-bars"></div>' +
+        '<div class="ttd-sv-top">' +
+          '<div class="ttd-sv-brand">' +
+            '<img src="/apple-touch-icon.png" alt="TrendingTech Daily">' +
+            '<div class="ttd-sv-brand-txt">' +
+              '<div class="ttd-sv-brand-name">TrendingTech Daily</div>' +
+              '<div class="ttd-sv-brand-cat" id="ttd-sv-cat">AI</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="ttd-sv-close" id="ttd-sv-close" aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<img class="ttd-sv-media" id="ttd-sv-img" alt="" />' +
+        '<video class="ttd-sv-media" id="ttd-sv-video" playsinline muted style="display:none;"></video>' +
+        '<div class="ttd-sv-scrim"></div>' +
+        '<div class="ttd-sv-nav">' +
+          '<div class="ttd-sv-nav-prev" id="ttd-sv-prev" title="Previous"></div>' +
+          '<div class="ttd-sv-nav-next" id="ttd-sv-next" title="Next"></div>' +
+        '</div>' +
+        '<div class="ttd-sv-body">' +
+          '<h3 class="ttd-sv-title" id="ttd-sv-title"></h3>' +
+          '<p class="ttd-sv-excerpt" id="ttd-sv-excerpt"></p>' +
+          '<a class="ttd-sv-cta" id="ttd-sv-cta" href="/">' + (isHe ? 'לקריאת הכתבה המלאה ←' : 'Read Full Story →') + '</a>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(el);
+
+    el.addEventListener('click', function (e) {
+      if (e.target === el) closeViewer();
+    });
+    document.getElementById('ttd-sv-close').addEventListener('click', closeViewer);
+    document.getElementById('ttd-sv-prev').addEventListener('click', function () {
+      showStory(currentIndex > 0 ? currentIndex - 1 : 0, isHe);
+    });
+    document.getElementById('ttd-sv-next').addEventListener('click', function () {
+      if (currentIndex < storiesData.length - 1) showStory(currentIndex + 1, isHe);
+      else closeViewer();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!el.classList.contains('open')) return;
+      if (e.key === 'Escape') closeViewer();
+      else if (e.key === 'ArrowRight') {
+        if (isHe) showStory(Math.max(0, currentIndex - 1), isHe);
+        else if (currentIndex < storiesData.length - 1) showStory(currentIndex + 1, isHe);
+        else closeViewer();
+      } else if (e.key === 'ArrowLeft') {
+        if (isHe) {
+          if (currentIndex < storiesData.length - 1) showStory(currentIndex + 1, isHe);
+          else closeViewer();
+        } else showStory(Math.max(0, currentIndex - 1), isHe);
+      }
+    });
+
+    return el;
+  }
+
+  function closeViewer() {
+    clearInterval(progressTimer);
+    progressTimer = null;
+    var modal = document.getElementById('ttd-story-viewer');
+    if (modal) modal.classList.remove('open');
+    var vid = document.getElementById('ttd-sv-video');
+    if (vid) { vid.pause(); vid.removeAttribute('src'); }
+    document.body.style.overflow = '';
+  }
+
+  function showStory(idx, isHe) {
+    if (!storiesData[idx]) return;
+    currentIndex = idx;
+    clearInterval(progressTimer);
+
+    var story = storiesData[idx];
+    var modal = ensureViewerModal(isHe);
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // Mark seen in ribbon
+    var card = document.querySelector('#stories-wrapper .story-card[data-story-index="' + idx + '"]');
+    if (card) card.classList.add('story-seen');
+
+    // Progress bars
+    var bars = document.getElementById('ttd-sv-bars');
+    bars.innerHTML = storiesData.map(function (_, i) {
+      var w = i < idx ? '100%' : '0%';
+      return '<div class="ttd-sv-bar"><div class="ttd-sv-bar-fill" id="ttd-sv-fill-' + i + '" style="width:' + w + ';"></div></div>';
+    }).join('');
+
+    document.getElementById('ttd-sv-cat').textContent = (story.category || 'AI').toUpperCase();
+    document.getElementById('ttd-sv-title').textContent = story.title;
+    document.getElementById('ttd-sv-excerpt').textContent = story.excerpt || '';
+    var cta = document.getElementById('ttd-sv-cta');
+    cta.href = story.url;
+
+    var imgEl = document.getElementById('ttd-sv-img');
+    var vidEl = document.getElementById('ttd-sv-video');
+    if (story.videoSrc) {
+      imgEl.style.display = 'none';
+      vidEl.style.display = 'block';
+      vidEl.src = story.videoSrc;
+      vidEl.play().catch(function () {});
+    } else {
+      vidEl.pause();
+      vidEl.style.display = 'none';
+      imgEl.style.display = 'block';
+      imgEl.src = story.thumbnail || '/apple-touch-icon.png';
+      imgEl.onerror = function () { imgEl.src = '/apple-touch-icon.png'; };
     }
-  ];
 
-  storiesData = defaultStories;
+    var start = Date.now();
+    var activeFill = document.getElementById('ttd-sv-fill-' + idx);
+    progressTimer = setInterval(function () {
+      var pct = Math.min(100, ((Date.now() - start) / STORY_DURATION_MS) * 100);
+      if (activeFill) activeFill.style.width = pct + '%';
+      if (pct >= 100) {
+        clearInterval(progressTimer);
+        if (currentIndex < storiesData.length - 1) showStory(currentIndex + 1, isHe);
+        else closeViewer();
+      }
+    }, 60);
+  }
 
-  // Render Story Cards in Track
-  function renderStoryCards() {
+  function renderRibbon(wrapper, isHe) {
     wrapper.innerHTML = '';
-    storiesData.forEach((story, idx) => {
-      const card = document.createElement('div');
+    storiesData.forEach(function (story, idx) {
+      var card = document.createElement('div');
       card.className = 'story-card';
-      card.setAttribute('data-story-index', idx);
+      card.setAttribute('data-story-index', String(idx));
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `Watch story: ${story.title}`);
+      card.setAttribute('aria-label', story.title);
 
-      card.innerHTML = `
-        <div class="story-avatar">
-          <img src="${escapeHtmlSt(story.thumbnail) || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=160&auto=format&fit=crop&q=80'}" alt="${escapeHtmlSt(story.title)}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=160&auto=format&fit=crop&q=80'" />
-          ${story.badge ? `<span class="story-badge">${escapeHtmlSt(story.badge)}</span>` : ''}
-        </div>
-        <span class="story-title">${escapeHtmlSt(story.title)}</span>
-      `;
+      card.innerHTML =
+        '<div class="story-avatar">' +
+          '<img src="' + esc(story.thumbnail) + '" alt="' + esc(story.shortTitle) + '" loading="eager" onerror="this.onerror=null;this.src=\'/apple-touch-icon.png\'" />' +
+          (story.badge ? '<span class="story-badge">' + esc(story.badge) + '</span>' : '') +
+        '</div>' +
+        '<span class="story-title">' + esc(story.shortTitle) + '</span>';
 
-      card.addEventListener('click', (e) => {
+      card.addEventListener('click', function (e) {
         e.preventDefault();
-        openStory(idx);
+        showStory(idx, isHe);
       });
-
-      card.addEventListener('keydown', (e) => {
+      card.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openStory(idx);
+          showStory(idx, isHe);
         }
       });
-
       wrapper.appendChild(card);
     });
   }
 
-  // Ensure Story Viewer Modal exists in DOM
-  ensureModalExists();
-  renderStoryCards();
+  document.addEventListener('DOMContentLoaded', function () {
+    var wrapper = document.getElementById('stories-wrapper');
+    if (!wrapper) return;
+    var isHe = window.location.pathname.startsWith('/he') || document.documentElement.getAttribute('dir') === 'rtl';
 
-  // ── Real-Time Snapshot Listener for Stories & Breaking Dispatches ──────────
-  function setupRealtimeStories() {
-    if (typeof firebase === 'undefined' || !firebase.firestore) {
-      setTimeout(setupRealtimeStories, 300);
-      return;
-    }
-
-    const db = firebase.firestore();
-    const lang = isHebrew ? 'he' : 'en';
-
-    try {
-      // 1. Listen in real-time to stories collection
-      db.collection('stories')
-        .where('language', '==', lang)
-        .limit(10)
-        .onSnapshot(snap => {
-          const dynamicStories = [];
-          if (snap && !snap.empty) {
-            snap.forEach(doc => {
-              dynamicStories.push({ id: doc.id, ...doc.data() });
-            });
-          }
-          storiesData = [...dynamicStories, ...defaultStories];
-          renderStoryCards();
-        }, err => {
-          console.warn('Real-time stories snapshot note:', err);
-        });
-
-      // 2. Also listen in real-time to published articles with story tags / reels
-      const articlesColl = isHebrew ? 'he_articles' : 'articles';
-      db.collection(articlesColl)
-        .where('published', '==', true)
-        .orderBy('createdAt', 'desc')
-        .limit(6)
-        .onSnapshot(snap => {
-          if (snap && !snap.empty) {
-            const articleStories = [];
-            snap.forEach(doc => {
-              const d = doc.data();
-              if (d.featuredVideo || d.videoUrl || d.isStory) {
-                articleStories.push({
-                  id: `art-story-${doc.id}`,
-                  title: d.title ? (d.title.length > 20 ? d.title.slice(0, 18) + '...' : d.title) : 'Dispatch',
-                  subtitle: d.author || 'TrendingTech Daily',
-                  videoSrc: d.featuredVideo || d.videoUrl || '/videos/trendingtechdaily_promo_reel.mp4',
-                  thumbnail: d.featuredImage || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=160&auto=format&fit=crop&q=80',
-                  badge: isHebrew ? 'מבזק' : 'BREAKING'
-                });
-              }
-            });
-
-            if (articleStories.length > 0) {
-              const existingIds = new Set(storiesData.map(s => s.id));
-              const newStories = articleStories.filter(s => !existingIds.has(s.id));
-              if (newStories.length > 0) {
-                storiesData = [...newStories, ...storiesData];
-                renderStoryCards();
-              }
-            }
-          }
-        }, () => {});
-
-    } catch (e) {
-      console.warn('Real-time stories setup note:', e);
-    }
-  }
-
-  setupRealtimeStories();
-});
-
-function ensureModalExists() {
-  let modal = document.getElementById('story-viewer-modal');
-  if (!modal) {
-    const isHebrew = window.location.pathname.startsWith('/he') || document.documentElement.getAttribute('dir') === 'rtl';
-    const modalHtml = `
-      <div class="story-viewer-modal" id="story-viewer-modal" role="dialog" aria-modal="true" aria-label="Story Viewer" dir="${isHebrew ? 'rtl' : 'ltr'}">
-        <!-- Top Screen Close Button -->
-        <button class="story-viewer-close" id="story-viewer-close" data-action="close-story" aria-label="Close Story">
-          <i class="bi bi-x-lg" data-action="close-story" style="pointer-events:none;"></i>
-        </button>
-        
-        <div class="story-viewer-content">
-          <!-- Progress Bars -->
-          <div id="story-progress-container" style="position:absolute; top:12px; left:12px; right:12px; display:flex; gap:5px; z-index:40;"></div>
-          
-          <!-- Story Header with in-card Close Button -->
-          <div id="story-viewer-header" style="position:absolute; top:24px; left:14px; right:14px; display:flex; align-items:center; justify-content:space-between; z-index:40; color:#ffffff; text-shadow:0 2px 6px rgba(0,0,0,0.9);">
-            <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
-              <img id="story-header-avatar" src="/favicon.svg" alt="Avatar" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #E63946; background:#000; flex-shrink:0;" onerror="this.src='/favicon.svg'">
-              <div style="overflow:hidden;">
-                <div id="story-header-title" style="font-family:var(--font-heading, sans-serif); font-weight:800; font-size:0.95rem; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">TrendingTech Daily</div>
-                <div id="story-header-sub" style="font-size:0.75rem; opacity:0.85;">Featured Reel</div>
-              </div>
-            </div>
-            
-            <!-- In-Header Close Button (Always visible on mobile/desktop) -->
-            <button type="button" class="btn btn-icon btn-sm text-white" id="story-header-close-btn" data-action="close-story" style="background:rgba(0,0,0,0.6); border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,0.3); cursor:pointer; flex-shrink:0;" title="Close Story" aria-label="Close Story">
-              <i class="bi bi-x-lg" data-action="close-story" style="font-size:1rem; pointer-events:none;"></i>
-            </button>
-          </div>
-
-          <!-- Video Player -->
-          <video id="story-video-player" playsinline preload="auto" style="width:100%; height:100%; object-fit:cover; background:#000;"></video>
-          
-          <!-- Tap Navigation Zones -->
-          <div style="position:absolute; top:75px; bottom:0; left:0; right:0; display:flex; z-index:20;">
-            <div id="story-tap-prev" style="width:40%; height:100%; cursor:pointer;" title="Previous"></div>
-            <div id="story-tap-next" style="width:60%; height:100%; cursor:pointer;" title="Next"></div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-  }
-
-  setupStoryEventListeners();
-}
-
-let listenersBound = false;
-function setupStoryEventListeners() {
-  if (listenersBound) return;
-  listenersBound = true;
-
-  const tapPrev = document.getElementById('story-tap-prev');
-  const tapNext = document.getElementById('story-tap-next');
-  const videoPlayer = document.getElementById('story-video-player');
-
-  if (tapPrev) tapPrev.onclick = playPrevStory;
-  if (tapNext) tapNext.onclick = playNextStory;
-
-  if (videoPlayer) {
-    videoPlayer.onended = playNextStory;
-  }
-
-  // Global delegated click listener for ALL close actions
-  document.addEventListener('click', (e) => {
-    const target = e.target;
-    if (
-      target.closest('[data-action="close-story"]') ||
-      target.closest('#story-viewer-close') ||
-      target.closest('#story-header-close-btn') ||
-      target.id === 'story-viewer-modal'
-    ) {
-      e.preventDefault();
-      e.stopPropagation();
-      closeStory();
-    }
+    fetchLiveStories(isHe)
+      .then(function (items) {
+        if (!items || !items.length) return;
+        storiesData = items;
+        renderRibbon(wrapper, isHe);
+      })
+      .catch(function (err) {
+        console.warn('[stories] Live stories fetch failed:', err);
+      });
   });
-
-  // Global keydown listener for keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    const modal = document.getElementById('story-viewer-modal');
-    if (modal && (modal.classList.contains('active') || modal.classList.contains('open'))) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeStory();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        playNextStory();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        playPrevStory();
-      }
-    }
-  });
-}
-
-function openStory(index) {
-  ensureModalExists();
-  if (index < 0 || index >= storiesData.length) return;
-  currentStoryIndex = index;
-
-  const modal = document.getElementById('story-viewer-modal');
-  const videoPlayer = document.getElementById('story-video-player');
-  const progressContainer = document.getElementById('story-progress-container');
-  const headerTitle = document.getElementById('story-header-title');
-  const headerSub = document.getElementById('story-header-sub');
-  const headerAvatar = document.getElementById('story-header-avatar');
-
-  if (!modal || !videoPlayer) return;
-
-  modal.classList.add('active', 'open');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-
-  const currentStory = storiesData[currentStoryIndex];
-
-  // Update Header Metadata
-  if (headerTitle) headerTitle.textContent = currentStory.title;
-  if (headerSub) headerSub.textContent = currentStory.subtitle || 'Featured Reel';
-  if (headerAvatar) headerAvatar.src = currentStory.thumbnail || '/favicon.svg';
-
-  // Setup Progress Indicators
-  if (progressContainer) {
-    progressContainer.innerHTML = '';
-    storiesData.forEach((_, i) => {
-      const bar = document.createElement('div');
-      bar.className = 'story-progress-bar';
-      
-      const fill = document.createElement('div');
-      fill.className = 'story-progress-fill';
-      fill.id = `story-progress-fill-${i}`;
-      
-      if (i < currentStoryIndex) {
-        fill.style.width = '100%';
-      } else {
-        fill.style.width = '0%';
-      }
-      
-      bar.appendChild(fill);
-      progressContainer.appendChild(bar);
-    });
-  }
-
-  // Set Video Source and Play
-  const src = currentStory.videoSrc || currentStory.videoUrl || '/videos/trendingtechdaily_promo_reel.mp4';
-  videoPlayer.src = src;
-  videoPlayer.currentTime = 0;
-
-  videoPlayer.play().catch(err => {
-    console.warn('Auto-play blocked or video failed, trying muted:', err);
-    videoPlayer.muted = true;
-    videoPlayer.play().catch(() => {});
-  });
-
-  // Track progress with smooth RAF / interval
-  if (progressInterval) clearInterval(progressInterval);
-  progressInterval = setInterval(() => {
-    if (videoPlayer.duration && videoPlayer.duration > 0) {
-      const pct = (videoPlayer.currentTime / videoPlayer.duration) * 100;
-      const fill = document.getElementById(`story-progress-fill-${currentStoryIndex}`);
-      if (fill) fill.style.width = `${pct}%`;
-    }
-  }, 50);
-}
-
-function closeStory() {
-  const modal = document.getElementById('story-viewer-modal');
-  const videoPlayer = document.getElementById('story-video-player');
-
-  if (progressInterval) {
-    clearInterval(progressInterval);
-    progressInterval = null;
-  }
-
-  if (modal) {
-    modal.classList.remove('active', 'open');
-    modal.style.display = 'none';
-  }
-  document.body.style.overflow = '';
-
-  if (videoPlayer) {
-    videoPlayer.pause();
-    videoPlayer.src = '';
-  }
-}
-
-function playNextStory() {
-  if (currentStoryIndex + 1 < storiesData.length) {
-    const currentFill = document.getElementById(`story-progress-fill-${currentStoryIndex}`);
-    if (currentFill) currentFill.style.width = '100%';
-    openStory(currentStoryIndex + 1);
-  } else {
-    closeStory();
-  }
-}
-
-function playPrevStory() {
-  if (currentStoryIndex - 1 >= 0) {
-    const currentFill = document.getElementById(`story-progress-fill-${currentStoryIndex}`);
-    if (currentFill) currentFill.style.width = '0%';
-    openStory(currentStoryIndex - 1);
-  } else {
-    const videoPlayer = document.getElementById('story-video-player');
-    if (videoPlayer) {
-      videoPlayer.currentTime = 0;
-      videoPlayer.play();
-    }
-  }
-}
-
-window.openStory = openStory;
-window.closeStory = closeStory;
+})();

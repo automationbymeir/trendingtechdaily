@@ -31,7 +31,7 @@ exports.api = onRequest(
 // === HTTP Triggers ===
 const searchCallables = require('./callable/search');
 const { fetchNewsManually } = require("./http/newsFetcher");
-const { serveSitemap } = require("./http/sitemap");
+const { serveSitemap, serveRssFeed } = require("./http/sitemap");
 const legacyProxies = require("./http/legacy");
 const { handleArticleRouting, handleLegacyRedirects, handleDynamicRouting } = require("./http/routing");
 const { handleComparison, handleHeComparison } = require("./http/comparisons");
@@ -74,6 +74,7 @@ exports.fetchNewsManually = onRequest({ secrets: ["NEWS_API_KEY"], region: "us-c
 });
 
 exports.serveSitemap = onRequest({ region: "us-central1", memory: "512MiB", timeoutSeconds: 60 }, serveSitemap);
+exports.serveRssFeed = onRequest({ region: "us-central1", memory: "512MiB", timeoutSeconds: 30 }, serveRssFeed);
 
 // Comparison SSR routes ("X vs Y" pages)
 exports.handleComparison = onRequest({ region: "us-central1", memory: "512MiB" }, handleComparison);

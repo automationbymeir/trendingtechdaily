@@ -605,6 +605,20 @@
         }
       },
       {
+        "source": "/rss.xml",
+        "run": {
+          "serviceId": "serverssfeed",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/he/rss.xml",
+        "run": {
+          "serviceId": "serverssfeed",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/he/article.html",
         "run": {
           "serviceId": "handlelegacyredirects",

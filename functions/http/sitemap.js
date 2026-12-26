@@ -430,4 +430,94 @@ async function serveSitemap(req, res) {
   }
 }
 
-module.exports = { serveSitemap, serveNewsSitemap };
+async function serveRssFeed(req, res) {
+  try {
+    const reqPath = String(req.path || req.originalUrl || "").toLowerCase();
+    const isHe = reqPath.startsWith("/he/");
+    const baseUrl = "https://www.trendingtechdaily.com";
+    const selfUrl = isHe ? `${baseUrl}/he/rss.xml` : `${baseUrl}/rss.xml`;
+    const homeUrl = isHe ? `${baseUrl}/he` : `${baseUrl}/`;
+    const coll = isHe ? "he_articles" : "articles";
+
+    const escXml = (s) =>
+      String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+
+    const snap = await db
+      .collection(coll)
+      .orderBy("createdAt", "desc")
+      .limit(40)
+      .get();
+
+    const items = [];
+    snap.forEach((doc) => {
+      const d = doc.data() || {};
+      if (d.published === false || !d.title) return;
+      const slug = String(d.slug || doc.id).trim();
+      const rawCat = String(d.category || "ai").trim();
+      const cat = /^[A-Za-z0-9_-]{16,}$/.test(rawCat)
+        ? "ai"
+        : (rawCat.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ai");
+      const link = isHe
+        ? `${baseUrl}/he/${encodeURIComponent(cat)}/${encodeURIComponent(slug)}`
+        : `${baseUrl}/${encodeURIComponent(cat)}/${encodeURIComponent(slug)}`;
+      const dt = d.createdAt && typeof d.createdAt.toDate === "function"
+        ? d.createdAt.toDate()
+        : new Date();
+      let img = String(d.featuredImage || d.imageUrl || "").trim();
+      if (img.startsWith("/")) img = `${baseUrl}${img}`;
+      items.push({
+        title: d.title,
+        link,
+        category: cat,
+        pubDate: dt.toUTCString(),
+        description: d.excerpt || d.summary || d.title,
+        image: img,
+      });
+    });
+
+    const topItems = items.slice(0, 30);
+    const lastBuild = topItems[0] ? topItems[0].pubDate : new Date().toUTCString();
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n`;
+    xml += `  <channel>\n`;
+    xml += `    <title>${escXml(isHe ? "TrendingTech Daily — חדשות AI, שבבים וטכנולוגיה" : "TrendingTech Daily — AI, Semiconductors & Tech Intelligence")}</title>\n`;
+    xml += `    <link>${escXml(homeUrl)}</link>\n`;
+    xml += `    <atom:link href="${escXml(selfUrl)}" rel="self" type="application/rss+xml" />\n`;
+    xml += `    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />\n`;
+    xml += `    <description>${escXml(isHe ? "חדשות טכנולוגיה, בינה מלאכותית, חומרה, שבבים וכלי פיתוח בזמן אמת." : "Real-time technology news, frontier AI research, semiconductor analysis, developer tools, and tech market dispatches.")}</description>\n`;
+    xml += `    <language>${isHe ? "he-il" : "en-us"}</language>\n`;
+    xml += `    <lastBuildDate>${escXml(lastBuild)}</lastBuildDate>\n`;
+
+    for (const it of topItems) {
+      xml += `    <item>\n`;
+      xml += `      <title>${escXml(it.title)}</title>\n`;
+      xml += `      <link>${escXml(it.link)}</link>\n`;
+      xml += `      <guid isPermaLink="true">${escXml(it.link)}</guid>\n`;
+      xml += `      <category>${escXml(it.category)}</category>\n`;
+      xml += `      <pubDate>${escXml(it.pubDate)}</pubDate>\n`;
+      xml += `      <description>${escXml(it.description)}</description>\n`;
+      if (it.image) {
+        xml += `      <media:content url="${escXml(it.image)}" medium="image" />\n`;
+      }
+      xml += `    </item>\n`;
+    }
+
+    xml += `  </channel>\n`;
+    xml += `</rss>\n`;
+
+    res.set("Content-Type", "application/rss+xml; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=900, stale-while-revalidate=3600");
+    return res.status(200).send(xml);
+  } catch (error) {
+    logger.error("Error generating RSS feed:", error);
+    return res.status(500).send("Error generating RSS feed.");
+  }
+}
+
+module.exports = { serveSitemap, serveNewsSitemap, serveRssFeed };

@@ -85,15 +85,40 @@ async function submitUrlsToIndexNow(urls = []) {
   }
 }
 
+async function pingWebSub(isHe = false) {
+  if (process.env.NODE_ENV === "test") return { skipped: true, reason: "test-env" };
+  const feedUrl = isHe ? `${SITE_ORIGIN}/he/rss.xml` : `${SITE_ORIGIN}/rss.xml`;
+  try {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    const res = await fetch("https://pubsubhubbub.appspot.com/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `hub.mode=publish&hub.url=${encodeURIComponent(feedUrl)}`,
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    if (timer) clearTimeout(timer);
+    logger.info(`[WebSub] Pinged hub for ${feedUrl} -> HTTP ${res.status}`);
+    return { ok: res.status >= 200 && res.status < 300, status: res.status, feedUrl };
+  } catch (err) {
+    logger.warn(`[WebSub] Non-critical ping warning: ${err.message}`);
+    return { ok: false, error: err.message };
+  }
+}
+
 async function submitArticleToIndexNow(articleData = {}, docId = "", isHe = false) {
   const articleUrl = buildCanonicalArticleUrl(articleData, docId, isHe);
   if (!articleUrl) return { skipped: true, reason: "missing-slug" };
   const homeUrl = isHe ? `${SITE_ORIGIN}/he` : `${SITE_ORIGIN}/`;
-  return submitUrlsToIndexNow([
-    articleUrl,
-    homeUrl,
-    `${SITE_ORIGIN}/news-sitemap.xml`,
+  const [idxRes, webSubRes] = await Promise.all([
+    submitUrlsToIndexNow([
+      articleUrl,
+      homeUrl,
+      `${SITE_ORIGIN}/news-sitemap.xml`,
+    ]),
+    pingWebSub(isHe),
   ]);
+  return { ...idxRes, webSub: webSubRes };
 }
 
 module.exports = {
@@ -102,4 +127,5 @@ module.exports = {
   buildCanonicalArticleUrl,
   submitUrlsToIndexNow,
   submitArticleToIndexNow,
+  pingWebSub,
 };

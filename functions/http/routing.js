@@ -265,6 +265,75 @@ function renderSingleSocialEmbedHtml(item, isHe) {
   return renderAnalystTakeawayCardHtml({ quote: item.quote || item.text || item.content }, isHe);
 }
 
+// Smart contextual internal linker: turns up to 3 first-occurrence AI/engineering
+// terms inside paragraph text nodes into subtle links to the Glossary & Calculators
+// (never modifies existing <a>, <code>, <pre>, or heading tags).
+function injectContextualInternalLinks(html, isHe) {
+  if (!html || typeof html !== "string") return html;
+  const p = isHe ? "/he" : "";
+  const rules = isHe
+    ? [
+        { re: /\b(Model Context Protocol|MCP)\b/, href: `${p}/mcp-servers`, title: "ספריית שרתי MCP רשמיים" },
+        { re: /\b(VRAM)\b/, href: `${p}/tools/vram-calculator`, title: "מחשבון VRAM למודלים מקומיים" },
+        { re: /\b(RAG)\b/, href: `${p}/ai-tools/glossary#rag`, title: "מילון AI: מה זה RAG?" },
+        { re: /\b(LLM|מודל שפה גדול)\b/, href: `${p}/tools/llm-pricing-calculator`, title: "מחשבון עלויות LLM API" },
+        { re: /\b(LoRA)\b/, href: `${p}/ai-tools/glossary#lora`, title: "מילון AI: LoRA" },
+        { re: /\b(RLHF)\b/, href: `${p}/ai-tools/glossary#rlhf`, title: "מילון AI: RLHF" },
+        { re: /\b(Chain of Thought|שרשרת מחשבה)\b/i, href: `${p}/ai-tools/glossary#chain-of-thought`, title: "מילון AI: שרשרת מחשבה" },
+        { re: /\b(Fine-Tuning|אימון עדין)\b/i, href: `${p}/ai-tools/glossary#fine-tuning`, title: "מילון AI: Fine-Tuning" },
+        { re: /\b(Context Window|חלון הקשר)\b/i, href: `${p}/ai-tools/glossary#context-window`, title: "מילון AI: חלון הקשר" },
+        { re: /\b(AI Agent|סוכן AI|סוכני AI)\b/i, href: `${p}/ai-tools/glossary#ai-agent`, title: "מילון AI: סוכני AI" },
+      ]
+    : [
+        { re: /\b(Model Context Protocol|MCP)\b/, href: `${p}/mcp-servers`, title: "Official MCP Servers Directory" },
+        { re: /\b(VRAM)\b/, href: `${p}/tools/vram-calculator`, title: "Local LLM VRAM Calculator" },
+        { re: /\b(RAG)\b/, href: `${p}/ai-tools/glossary#rag`, title: "AI Glossary: Retrieval-Augmented Generation" },
+        { re: /\b(API pricing|token pricing|LLM pricing)\b/i, href: `${p}/tools/llm-pricing-calculator`, title: "LLM API Pricing Calculator" },
+        { re: /\b(LoRA)\b/, href: `${p}/ai-tools/glossary#lora`, title: "AI Glossary: LoRA" },
+        { re: /\b(RLHF)\b/, href: `${p}/ai-tools/glossary#rlhf`, title: "AI Glossary: RLHF" },
+        { re: /\b(Chain of Thought)\b/i, href: `${p}/ai-tools/glossary#chain-of-thought`, title: "AI Glossary: Chain of Thought" },
+        { re: /\b(fine-tuning)\b/i, href: `${p}/ai-tools/glossary#fine-tuning`, title: "AI Glossary: Fine-Tuning" },
+        { re: /\b(context window)\b/i, href: `${p}/ai-tools/glossary#context-window`, title: "AI Glossary: Context Window" },
+        { re: /\b(vector database)\b/i, href: `${p}/ai-tools/glossary#vector-database`, title: "AI Glossary: Vector Database" },
+        { re: /\b(hallucinations?)\b/i, href: `${p}/ai-tools/glossary#hallucination`, title: "AI Glossary: Hallucination" },
+      ];
+
+  let linked = 0;
+  const usedHrefs = new Set();
+  const MAX_LINKS = 3;
+
+  return html.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, (full, attrs, inner) => {
+    if (linked >= MAX_LINKS) return full;
+    // Split into HTML tags vs plain text chunks so we never edit inside <a>, <code>, or attributes
+    const parts = inner.split(/(<[^>]+>)/g);
+    let insideSkip = 0;
+    for (let i = 0; i < parts.length && linked < MAX_LINKS; i++) {
+      const seg = parts[i];
+      if (!seg) continue;
+      if (seg.startsWith("<")) {
+        if (/^<(a|code|pre|script|style|button)\b/i.test(seg)) insideSkip++;
+        else if (/^<\/(a|code|pre|script|style|button)>/i.test(seg)) insideSkip = Math.max(0, insideSkip - 1);
+        continue;
+      }
+      if (insideSkip > 0) continue;
+      for (const rule of rules) {
+        if (linked >= MAX_LINKS) break;
+        if (usedHrefs.has(rule.href)) continue;
+        if (rule.re.test(seg)) {
+          parts[i] = seg.replace(
+            rule.re,
+            (m) => `<a href="${rule.href}" title="${esc(rule.title)}" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(230,57,70,0.55);text-underline-offset:3px;">${m}</a>`
+          );
+          usedHrefs.add(rule.href);
+          linked++;
+          break;
+        }
+      }
+    }
+    return `<p${attrs}>${parts.join("")}</p>`;
+  });
+}
+
 function formatArticleBody(content, isHe, socialMentions = [], analystTakeaway = null) {
   const embeds = [];
   if (analystTakeaway && (analystTakeaway.quote || analystTakeaway.insight || analystTakeaway.text)) {
@@ -1011,7 +1080,7 @@ async function renderArticleSSR(req, res, isHe = false) {
         </div>
 
         <figure class="article-featured-media mb-4" style="border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-color); background:#000;">
-          <img src="${esc(image)}" alt="${esc(articleData.imageAltText || rawTitle)}" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
+          <img src="${esc(image)}" alt="${esc(articleData.imageAltText || rawTitle)}" fetchpriority="high" decoding="async" style="width:100%; max-height:540px; object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200&auto=format&fit=crop&q=80'">
           ${articleData.imageProvider === "permissioned" ? `
           <figcaption class="px-3 py-2 small" style="background:var(--bg-surface); color:var(--text-muted); font-family:var(--font-mono); font-size:0.75rem; border-top:1px solid var(--border-color);">
             ${isHe ? "תמונה באדיבות:" : "Image Courtesy:"} <a href="${esc(articleData.imageCreditUrl || "https://github.com/")}" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary);">${esc(articleData.imageCreditName || "Official Source")}</a>
@@ -1030,7 +1099,7 @@ async function renderArticleSSR(req, res, isHe = false) {
         ${articleData.excerpt ? `<p class="article-standfirst fs-5 fw-bold mb-4 pb-3 border-bottom" style="color:var(--text-main); line-height:1.6; border-color:var(--border-color) !important;">${esc(articleData.excerpt)}</p>` : ""}
 
         <div class="article-body-content mb-4" style="font-size:1.125rem; line-height:1.8; color:var(--text-main);">
-          ${formatArticleBody(articleData.content || "", isHe, articleData.socialMentions, articleData.analystTakeaway)}
+          ${injectContextualInternalLinks(formatArticleBody(articleData.content || "", isHe, articleData.socialMentions, articleData.analystTakeaway), isHe)}
         </div>
 
         ${renderSourcesBoxHtml(articleData.sources, isHe)}

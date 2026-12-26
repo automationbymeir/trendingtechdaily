@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { db, logger } = require('../config');
 const { serveAiToolsGuidePage } = require('./aiToolsGuidePage');
+const { serveAiToolsGlossaryPage } = require('./aiToolsGlossaryPage');
 
 const BASE_URL = 'https://www.trendingtechdaily.com';
 const GLOSSARY_COLL = 'ai_glossary';
@@ -425,12 +426,7 @@ function buildGuidePage(isHebrew) {
 
 async function handleAiToolsGlossary(req, res) {
   try {
-    const items = await loadGlossary();
-    res.set('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    let html = buildGlossaryPage(items, false);
-    html = await injectExplainer(html, 'glossary', false);
-    return res.status(200).send(html);
+    return await serveAiToolsGlossaryPage(req, res, false, loadGlossary);
   } catch (e) {
     logger.error('handleAiToolsGlossary error', e);
     return res.status(500).send('Internal error');
@@ -438,12 +434,7 @@ async function handleAiToolsGlossary(req, res) {
 }
 async function handleHeAiToolsGlossary(req, res) {
   try {
-    const items = await loadGlossary();
-    res.set('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    let html = buildGlossaryPage(items, true);
-    html = await injectExplainer(html, 'glossary', true);
-    return res.status(200).send(html);
+    return await serveAiToolsGlossaryPage(req, res, true, loadGlossary);
   } catch (e) {
     logger.error('handleHeAiToolsGlossary error', e);
     return res.status(500).send('Internal error');

@@ -371,6 +371,16 @@
         "type": 301
       },
       {
+        "source": "/he/ai/multi-agent-swarms-consensus-he",
+        "destination": "/he/ai",
+        "type": 301
+      },
+      {
+        "source": "/ai-status",
+        "destination": "/status",
+        "type": 301
+      },
+      {
         "source": "/article.html",
         "destination": "/article",
         "type": 301
@@ -454,6 +464,16 @@
           "serviceId": "handlehebrewrouting",
           "region": "us-central1"
         }
+      },
+      {
+        "source": "/he/ai/multi-agent-swarms-consensus-he",
+        "destination": "/he/ai",
+        "type": 301
+      },
+      {
+        "source": "/ai-status",
+        "destination": "/status",
+        "type": 301
       },
       {
         "source": "/article.html",

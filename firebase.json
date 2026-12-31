@@ -466,16 +466,6 @@
         }
       },
       {
-        "source": "/he/ai/multi-agent-swarms-consensus-he",
-        "destination": "/he/ai",
-        "type": 301
-      },
-      {
-        "source": "/ai-status",
-        "destination": "/status",
-        "type": 301
-      },
-      {
         "source": "/article.html",
         "run": {
           "serviceId": "handlelegacyredirects",

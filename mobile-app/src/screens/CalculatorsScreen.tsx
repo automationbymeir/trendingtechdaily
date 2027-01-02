@@ -17,6 +17,7 @@ import {
   recommendGpu,
 } from '../data/calculatorsData';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 const REQ_PRESETS = [100, 500, 2000, 10000];
 const TOK_PRESETS = [
@@ -39,8 +40,7 @@ export const CalculatorsScreen: React.FC = () => {
   const [quantIdx, setQuantIdx] = useState<number>(0);
   const [ctxK, setCtxK] = useState<number>(16);
 
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
 
   const tok = TOK_PRESETS[tokIdx];
   const monthlyReqs = reqsPerDay * 30;
@@ -62,10 +62,10 @@ export const CalculatorsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={[styles.title, { textAlign: align }]}>
+        <Text style={[styles.title, { textAlign: align, writingDirection }]}>
           {isHe ? 'מחשבוני AI אופליין' : 'Offline AI Calculators'}
         </Text>
-        <Text style={[styles.subtitle, { textAlign: align }]}>
+        <Text style={[styles.subtitle, { textAlign: align, writingDirection }]}>
           {isHe ? 'מודלי דצמבר 2026 · חישוב מיידי ללא אינטרנט' : 'Dec 2026 frontier models · Instant offline math'}
         </Text>
 
@@ -96,10 +96,10 @@ export const CalculatorsScreen: React.FC = () => {
         {tab === 'pricing' ? (
           <>
             <View style={styles.panel}>
-              <Text style={[styles.label, { textAlign: align }]}>
+              <Text style={[styles.label, { textAlign: align, writingDirection }]}>
                 {isHe ? 'בקשות ביום (×30 ימים)' : 'Requests per Day (×30 days)'}
               </Text>
-              <View style={styles.chipRow}>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
                 {REQ_PRESETS.map((r) => (
                   <TouchableOpacity
                     key={r}
@@ -113,10 +113,10 @@ export const CalculatorsScreen: React.FC = () => {
                 ))}
               </View>
 
-              <Text style={[styles.label, { textAlign: align, marginTop: 14 }]}>
+              <Text style={[styles.label, { textAlign: align, writingDirection, marginTop: 14 }]}>
                 {isHe ? 'פרופיל טוקנים (קלט / פלט)' : 'Token Profile (Input / Output)'}
               </Text>
-              <View style={styles.chipRow}>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
                 {TOK_PRESETS.map((p, i) => (
                   <TouchableOpacity
                     key={p.label}
@@ -130,7 +130,7 @@ export const CalculatorsScreen: React.FC = () => {
                 ))}
               </View>
 
-              <Text style={[styles.volumeNote, { textAlign: align }]}>
+              <Text style={[styles.volumeNote, { textAlign: align, writingDirection }]}>
                 {isHe
                   ? `נפח חודשי: ${monthlyInM.toFixed(1)}M קלט · ${monthlyOutM.toFixed(1)}M פלט`
                   : `Monthly volume: ${monthlyInM.toFixed(1)}M input · ${monthlyOutM.toFixed(1)}M output tokens`}
@@ -141,12 +141,12 @@ export const CalculatorsScreen: React.FC = () => {
               <View key={m.id} style={[styles.resultCard, idx === 0 && styles.bestCard]}>
                 <View style={[styles.resultTop, { flexDirection: rowDir }]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.modelName, { textAlign: align }]}>{m.name}</Text>
-                    <Text style={[styles.modelMeta, { textAlign: align }]}>
+                    <Text style={[styles.modelName, { textAlign: align, writingDirection }]}>{m.name}</Text>
+                    <Text style={[styles.modelMeta, { textAlign: align, writingDirection }]}>
                       {m.provider} · ${m.inputPer1M}/{m.outputPer1M} per 1M · {m.contextK}K ctx
                     </Text>
                   </View>
-                  <View style={{ alignItems: isHe ? 'flex-start' : 'flex-end' }}>
+                  <View style={{ alignItems: endAlignItems }}>
                     <Text style={styles.priceVal}>${m.monthlyCost.toFixed(2)}</Text>
                     <Text style={styles.priceUnit}>{isHe ? 'לחודש' : '/ month'}</Text>
                   </View>
@@ -166,7 +166,7 @@ export const CalculatorsScreen: React.FC = () => {
             </View>
 
             <View style={styles.panel}>
-              <Text style={[styles.label, { textAlign: align }]}>
+              <Text style={[styles.label, { textAlign: align, writingDirection }]}>
                 {isHe ? 'בחר גודל מודל מקומי' : 'Select Open-Weight Model'}
               </Text>
               <View style={styles.colList}>
@@ -184,10 +184,10 @@ export const CalculatorsScreen: React.FC = () => {
                 ))}
               </View>
 
-              <Text style={[styles.label, { textAlign: align, marginTop: 16 }]}>
+              <Text style={[styles.label, { textAlign: align, writingDirection, marginTop: 16 }]}>
                 {isHe ? 'קוונטיזציה (Quantization)' : 'Quantization Precision'}
               </Text>
-              <View style={styles.chipRow}>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
                 {QUANT_OPTIONS.map((q, i) => (
                   <TouchableOpacity
                     key={q.id}
@@ -199,10 +199,10 @@ export const CalculatorsScreen: React.FC = () => {
                 ))}
               </View>
 
-              <Text style={[styles.label, { textAlign: align, marginTop: 16 }]}>
+              <Text style={[styles.label, { textAlign: align, writingDirection, marginTop: 16 }]}>
                 {isHe ? 'חלון הקשר (Context Window)' : 'Context Length'}
               </Text>
-              <View style={styles.chipRow}>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
                 {CTX_PRESETS.map((c) => (
                   <TouchableOpacity
                     key={c}

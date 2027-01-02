@@ -14,13 +14,13 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { COLORS } from '../theme';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 export const SettingsScreen: React.FC = () => {
   const { lang, isHe, setLang } = useApp();
   const [notifEnabled, setNotifEnabled] = useState(false);
 
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
 
   const handleToggleNotif = async (val: boolean) => {
     if (!val) {
@@ -55,14 +55,14 @@ export const SettingsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={[styles.title, { textAlign: align }]}>
+        <Text style={[styles.title, { textAlign: align, writingDirection }]}>
           {isHe ? 'הגדרות ואודות' : 'Settings & About'}
         </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign: align }]}>
+          <Text style={[styles.sectionTitle, { textAlign: align, writingDirection }]}>
             {isHe ? 'שפת האפליקציה' : 'Edition Language'}
           </Text>
           <View style={styles.langRow}>
@@ -84,10 +84,10 @@ export const SettingsScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={[styles.row, { flexDirection: rowDir }]}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.itemTitle, { textAlign: align }]}>
+              <Text style={[styles.itemTitle, { textAlign: align, writingDirection }]}>
                 {isHe ? 'תזכורת מבזק יומי (09:00)' : 'Daily Briefing Reminder (9:00 AM)'}
               </Text>
-              <Text style={[styles.itemSub, { textAlign: align }]}>
+              <Text style={[styles.itemSub, { textAlign: align, writingDirection }]}>
                 {isHe ? 'עדכון יומי קצר על פריצות דרך ב-AI ופיתוח' : 'One crisp daily alert for top AI & dev breakthroughs'}
               </Text>
             </View>
@@ -101,7 +101,7 @@ export const SettingsScreen: React.FC = () => {
         </View>
 
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign: align }]}>
+          <Text style={[styles.sectionTitle, { textAlign: align, writingDirection }]}>
             {isHe ? 'קישורים ומידע משפטי' : 'Links & Legal'}
           </Text>
           {[
@@ -115,14 +115,14 @@ export const SettingsScreen: React.FC = () => {
               style={[styles.linkRow, { flexDirection: rowDir }]}
               onPress={() => Linking.openURL(link.url)}
             >
-              <Text style={[styles.linkText, { textAlign: align }]}>{link.label}</Text>
+              <Text style={[styles.linkText, { textAlign: align, writingDirection }]}>{link.label}</Text>
               <Ionicons name="open-outline" size={17} color={COLORS.textMuted} />
             </TouchableOpacity>
           ))}
         </View>
 
         <View style={styles.aboutBox}>
-          <Text style={styles.aboutBrand}>TrendingTech Daily v1.0.0</Text>
+          <Text style={styles.aboutBrand}>TrendingTech Daily v1.0.1</Text>
           <Text style={styles.aboutSub}>Operated by Automation by Meir · Jerusalem, Israel</Text>
         </View>
       </ScrollView>

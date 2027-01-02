@@ -11,17 +11,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../theme';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 export const SavedScreen: React.FC = () => {
   const { isHe, bookmarks, toggleBookmark } = useApp();
   const navigation = useNavigation<any>();
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={[styles.title, { textAlign: align }]}>
+        <Text style={[styles.title, { textAlign: align, writingDirection }]}>
           {isHe ? 'כתבות שמורות' : 'Saved Reading List'}
         </Text>
       </View>
@@ -50,8 +50,8 @@ export const SavedScreen: React.FC = () => {
             >
               <View style={[styles.row, { flexDirection: rowDir }]}>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={[styles.cat, { textAlign: align }]}>{item.category.toUpperCase()}</Text>
-                  <Text style={[styles.cardTitle, { textAlign: align }]} numberOfLines={2}>
+                  <Text style={[styles.cat, { textAlign: align, writingDirection }]}>{item.category.toUpperCase()}</Text>
+                  <Text style={[styles.cardTitle, { textAlign: align, writingDirection }]} numberOfLines={2}>
                     {item.title}
                   </Text>
                 </View>

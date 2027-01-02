@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { CATEGORIES, COLORS } from '../theme';
 import { ArticleItem, fetchArticles } from '../services/firestoreApi';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 export const FeedScreen: React.FC = () => {
   const { lang, isHe, toggleLang, isBookmarked, toggleBookmark } = useApp();
@@ -49,8 +50,7 @@ export const FeedScreen: React.FC = () => {
     ? articles
     : articles.filter((a) => a.category === selectedCat || (selectedCat === 'ai' && (a.category === 'ai-models' || a.category === 'autonomous-agents')));
 
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
 
   const renderItem = ({ item, index }: { item: ArticleItem; index: number }) => {
     const saved = isBookmarked(item.id);
@@ -78,7 +78,7 @@ export const FeedScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => toggleBookmark(item)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              style={isHe ? { marginRight: 'auto' } : { marginLeft: 'auto' }}
+              style={autoStartMargin}
             >
               <Ionicons
                 name={saved ? 'bookmark' : 'bookmark-outline'}
@@ -89,14 +89,14 @@ export const FeedScreen: React.FC = () => {
           </View>
 
           <Text
-            style={[isHero ? styles.heroTitle : styles.cardTitle, { textAlign: align }]}
+            style={[isHero ? styles.heroTitle : styles.cardTitle, { textAlign: align, writingDirection }]}
             numberOfLines={3}
           >
             {item.title}
           </Text>
 
           {!!item.excerpt && (
-            <Text style={[styles.excerpt, { textAlign: align }]} numberOfLines={2}>
+            <Text style={[styles.excerpt, { textAlign: align, writingDirection }]} numberOfLines={2}>
               {item.excerpt}
             </Text>
           )}
@@ -115,8 +115,8 @@ export const FeedScreen: React.FC = () => {
             <View style={styles.logoStem} />
           </View>
           <View>
-            <Text style={[styles.brandTitle, { textAlign: align }]}>TrendingTech Daily</Text>
-            <Text style={[styles.brandSub, { textAlign: align }]}>
+            <Text style={[styles.brandTitle, { textAlign: align, writingDirection }]}>TrendingTech Daily</Text>
+            <Text style={[styles.brandSub, { textAlign: align, writingDirection }]}>
               {isHe ? 'חדשות AI, פיתוח וטכנולוגיה' : 'AI, Dev & Tech Intelligence'}
             </Text>
           </View>
@@ -133,7 +133,7 @@ export const FeedScreen: React.FC = () => {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.catBar, isHe && { flexDirection: 'row-reverse' }]}
+          contentContainerStyle={[styles.catBar, { flexDirection: rowDir }]}
         >
           {CATEGORIES.map((c) => {
             const active = selectedCat === c.id;

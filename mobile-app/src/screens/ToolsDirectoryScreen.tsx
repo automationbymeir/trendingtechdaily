@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme';
 import { AiToolItem, fetchAiTools } from '../services/firestoreApi';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 export const ToolsDirectoryScreen: React.FC = () => {
   const { isHe } = useApp();
@@ -28,8 +29,7 @@ export const ToolsDirectoryScreen: React.FC = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
 
   const q = query.trim().toLowerCase();
   const filtered = q
@@ -45,7 +45,7 @@ export const ToolsDirectoryScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={[styles.title, { textAlign: align }]}>
+        <Text style={[styles.title, { textAlign: align, writingDirection }]}>
           {isHe ? 'מדריך כלי AI ו-MCP' : 'AI Tools & MCP Directory'}
         </Text>
         <View style={[styles.searchBox, { flexDirection: rowDir }]}>
@@ -55,7 +55,7 @@ export const ToolsDirectoryScreen: React.FC = () => {
             onChangeText={setQuery}
             placeholder={isHe ? 'חפש כלי, MCP או קטגוריה...' : 'Search AI tools, MCP servers...'}
             placeholderTextColor={COLORS.textMuted}
-            style={[styles.searchInput, { textAlign: align }]}
+            style={[styles.searchInput, { textAlign: align, writingDirection }]}
           />
         </View>
       </View>
@@ -72,12 +72,12 @@ export const ToolsDirectoryScreen: React.FC = () => {
           renderItem={({ item }) => (
             <View style={styles.card}>
               <View style={[styles.cardTop, { flexDirection: rowDir }]}>
-                <Text style={[styles.name, { textAlign: align }]}>{item.name}</Text>
+                <Text style={[styles.name, { textAlign: align, writingDirection }]}>{item.name}</Text>
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{item.pricing.toUpperCase()}</Text>
                 </View>
               </View>
-              <Text style={[styles.desc, { textAlign: align }]} numberOfLines={3}>
+              <Text style={[styles.desc, { textAlign: align, writingDirection }]} numberOfLines={3}>
                 {isHe ? item.shortDescHe : item.shortDescEn}
               </Text>
               <View style={[styles.footerRow, { flexDirection: rowDir }]}>

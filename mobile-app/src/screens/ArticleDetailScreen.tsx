@@ -15,6 +15,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS } from '../theme';
 import { ArticleItem } from '../services/firestoreApi';
 import { useApp } from '../context/AppContext';
+import { getRtlLayout } from '../utils/rtl';
 
 export const ArticleDetailScreen: React.FC = () => {
   const route = useRoute<any>();
@@ -23,8 +24,7 @@ export const ArticleDetailScreen: React.FC = () => {
   const article: ArticleItem = route.params.article;
 
   const isHe = article.language === 'he';
-  const align = isHe ? 'right' : 'left';
-  const rowDir = isHe ? 'row-reverse' : 'row';
+  const { align, rowDir, writingDirection, autoStartMargin, endAlignItems } = getRtlLayout(isHe);
   const saved = isBookmarked(article.id);
 
   const onShare = async () => {
@@ -71,13 +71,13 @@ export const ArticleDetailScreen: React.FC = () => {
             </Text>
           </View>
 
-          <Text style={[styles.title, { textAlign: align }]}>{article.title}</Text>
-          <Text style={[styles.author, { textAlign: align }]}>{article.author}</Text>
+          <Text style={[styles.title, { textAlign: align, writingDirection }]}>{article.title}</Text>
+          <Text style={[styles.author, { textAlign: align, writingDirection }]}>{article.author}</Text>
 
           <View style={styles.divider} />
 
           {article.paragraphs.map((p, idx) => (
-            <Text key={idx} style={[styles.paragraph, { textAlign: align }]}>
+            <Text key={idx} style={[styles.paragraph, { textAlign: align, writingDirection }]}>
               {p}
             </Text>
           ))}

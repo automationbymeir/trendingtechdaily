@@ -72,6 +72,7 @@ const EN_RSS_SOURCES = [
   { url: 'https://www.bleepingcomputer.com/feed/', name: 'Bleeping Computer', lang: 'en' },
   { url: 'https://www.androidpolice.com/feed/', name: 'Android Police', lang: 'en' },
   { url: 'https://9to5mac.com/feed/', name: '9to5Mac', lang: 'en' },
+  { url: 'https://joho-todai.com/en/rss/', name: 'Joho no Todai', lang: 'en' },
 ];
 
 const ALL_RSS_SOURCES = [

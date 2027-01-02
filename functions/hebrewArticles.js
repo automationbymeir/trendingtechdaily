@@ -661,13 +661,16 @@ async function generateHebrewArticles(count = 2, trigger = 'scheduled') {
 
     // Keep only multi-source clusters: ≥2 DISTINCT outlets must report the story.
     // This is the user's hard requirement: never generate from a single source.
-    const multiSourceClusters = clusters
+    let multiSourceClusters = clusters
       .filter(c => new Set(c.items.map(i => i.source)).size >= 2)
       .map(c => ({
         ...c,
         sourceCount: new Set(c.items.map(i => i.source)).size,
       }))
       .sort((a, b) => b.sourceCount - a.sourceCount); // most-corroborated first
+
+    // Content Strategy: prioritize focus-topic clusters (e.g. Iran cyber warfare)
+    multiSourceClusters = contentStrategy.prioritizeClusters(multiSourceClusters, 'he');
 
     logger.info(`Multi-source clusters: ${multiSourceClusters.length} (from ${clusters.length} total clusters)`);
     if (multiSourceClusters.length === 0) {

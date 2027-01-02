@@ -318,7 +318,7 @@ async function generateTrendingArticles(count = 2, trigger = 'scheduled') {
     { url: 'https://www.zdnet.com/news/rss.xml',              name: 'ZDNet' },
     { url: 'https://hnrss.org/frontpage',                     name: 'Hacker News' },
     // Content strategy: additional AI-coding focused sources
-    ...contentStrategy.getAdditionalRssSources().map(s => ({ url: s.url, name: s.name })),
+    ...contentStrategy.getAdditionalRssSources('en').map(s => ({ url: s.url, name: s.name })),
   ];
 
   const rssResults = await Promise.allSettled(

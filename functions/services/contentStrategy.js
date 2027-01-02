@@ -60,12 +60,12 @@ const CYBER_KEYWORDS_EN = [
   'cyber', 'cyberattack', 'cyber attack', 'cyberwar', 'cyber war', 'cyber warfare',
   'hacker', 'hackers', 'hacking', 'hacktivist', 'malware', 'wiper', 'ransomware',
   'ddos', 'phishing', 'spear-phishing', 'zero-day', '0-day', 'botnet',
-  'critical infrastructure', 'scada', 'ics', 'power grid', 'water utility',
-  'gps spoofing', 'gps jamming', 'electronic warfare', 'ew ', 'signal jamming',
+  'critical infrastructure', 'scada', 'industrial control', 'ot security', 'power grid', 'water utility',
+  'gps spoofing', 'gps jamming', 'electronic warfare', 'signal jamming',
   'disinformation', 'influence operation', 'deepfake', 'propaganda bot',
   'satellite', 'starlink', 'telecom', 'internet blackout', 'internet shutdown',
   'espionage', 'threat actor', 'nation-state', 'state-sponsored',
-  'infosec', 'cybersecurity', 'cyber defense', 'cyber defence', 'cisa', 'inid',
+  'infosec', 'cybersecurity', 'cyber defense', 'cyber defence', 'cisa', 'national cyber directorate',
 ];
 
 const CYBER_KEYWORDS_HE = [
